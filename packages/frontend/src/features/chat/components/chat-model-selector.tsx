@@ -1,10 +1,11 @@
 import type {
+  ChatAgentProfile,
   ChatConfigOption,
   ChatConfigSelectOption,
   ChatConfigValue,
 } from "@darkwrite/common";
 import { ChevronDownIcon, SlidersHorizontalIcon } from "lucide-react";
-import { Fragment } from "react";
+import { Fragment, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   DropdownMenu,
@@ -18,13 +19,23 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ai-elements/dropdown-menu";
 import { InputGroupButton } from "@/components/ai-elements/input-group";
+import {
+  ModelPicker,
+  type ModelPickerModel,
+  type ModelPickerProvider,
+} from "@/components/ai-elements/model-picker";
 
 type SelectOption = Extract<ChatConfigOption, { type: "select" }>;
 type BooleanOption = Extract<ChatConfigOption, { type: "boolean" }>;
 
-/** Settings shown as their own menu, in this order. Other select settings
- * and every boolean setting go into the overflow menu. */
-const PRIMARY_CATEGORIES = ["model", "thought_level", "mode"];
+/** Settings shown as their own menu, in this order, after the model picker.
+ * Other select settings and every boolean setting go into the overflow
+ * menu. */
+const PRIMARY_CATEGORIES = ["thought_level", "mode"];
+
+/** Claude's fast mode and ultracode settings, which the composer leaves
+ * out. */
+const HIDDEN_OPTIONS = new Set(["fast", "ultracode"]);
 
 const rank = (option: ChatConfigOption) => {
   const index = PRIMARY_CATEGORIES.indexOf(option.category ?? "");
@@ -38,6 +49,106 @@ function groupsOf(options: ChatConfigSelectOption[]) {
     groups.set(key, [...(groups.get(key) ?? []), option]);
   }
   return [...groups];
+}
+
+/** Claude lists a "Default (recommended)" model whose description names the
+ * model it stands for. The picker leaves it out. */
+const DEFAULT_MODEL = "default";
+
+/** Agents list models as one flat select. ACP groups name the provider;
+ * without them, OpenCode's "Provider / Model" names do. */
+const modelsOf = (option: SelectOption | undefined): ModelPickerModel[] =>
+  (option?.options ?? [])
+    .filter((item) => item.value !== DEFAULT_MODEL)
+    .map((item) => {
+      const [prefix, ...rest] = item.name.split(" / ");
+      const split = !item.group && rest.length > 0;
+      return {
+        id: item.value,
+        name: split ? rest.join(" / ") : item.name,
+        description: item.description,
+        group: item.group ?? (split ? prefix : undefined),
+      };
+    });
+
+/** The selected model, with the default entry resolved to the model it
+ * names. */
+function currentModelOf(option: SelectOption | undefined) {
+  if (option?.currentValue !== DEFAULT_MODEL) return option?.currentValue;
+  const fallback = option.options.find((o) => o.value === DEFAULT_MODEL);
+  return option.options.find(
+    (o) => o.value !== DEFAULT_MODEL && o.name === fallback?.description,
+  )?.value;
+}
+
+/** The model picker. Its rail lists the agents (harnesses); picking another
+ * one switches the chat group to it, and its models show once its session
+ * is open. */
+function ModelMenu({
+  option,
+  agents,
+  agentId,
+  running,
+  disabled,
+  onChange,
+  onAgentChange,
+}: {
+  option: SelectOption | undefined;
+  agents: ChatAgentProfile[];
+  agentId: string;
+  running: boolean;
+  disabled: boolean;
+  onChange: (value: string) => void;
+  onAgentChange: (agentId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const providers = useMemo(
+    (): ModelPickerProvider[] =>
+      agents.map((agent) => {
+        const active = agent.id === agentId;
+        return {
+          id: agent.id,
+          name: agent.name,
+          loading: active && !running,
+          models: active && running ? modelsOf(option) : [],
+        };
+      }),
+    [agents, agentId, running, option],
+  );
+  const agentName = agents.find((agent) => agent.id === agentId)?.name;
+  return (
+    <ModelPicker
+      providers={providers}
+      value={running ? currentModelOf(option) : undefined}
+      defaultProviderId={agentId}
+      onValueChange={(modelId) => onChange(modelId)}
+      onProviderChange={(id) => {
+        if (id !== agentId) onAgentChange(id);
+      }}
+      disabled={disabled}
+      render={
+        <InputGroupButton
+          size="sm"
+          variant="ghost"
+          className="max-w-48 shrink-0"
+        />
+      }
+      labels={{
+        placeholder: agentName ?? option?.name ?? t("chat.model.model"),
+        search: t("chat.model.search"),
+        clearSearch: t("chat.model.clearSearch"),
+        providers: t("chat.model.agents"),
+        noModels: t("chat.model.noModels"),
+        loading: t("chat.model.loading"),
+        results: (count) => t("chat.model.results", { count }),
+        noMatches: (query) => t("chat.model.noMatches", { query }),
+        capabilities: {
+          reasoning: t("chat.model.reasoning"),
+          image: t("chat.model.image"),
+        },
+      }}
+    />
+  );
 }
 
 function SelectMenu({
@@ -64,9 +175,7 @@ function SelectMenu({
           />
         }
       >
-        {option.category !== "model" && (
-          <span className="text-muted-foreground">{option.name}</span>
-        )}
+        <span className="text-muted-foreground">{option.name}</span>
         <span className="truncate">{label}</span>
         <ChevronDownIcon />
       </DropdownMenuTrigger>
@@ -172,31 +281,59 @@ function OverflowMenu({
   );
 }
 
-/** The agent's session settings in the prompt input: the model, the effort
- * and the mode get their own menus, the rest share an overflow menu. Built
- * after the AI Elements Model Selector. */
+/** The agent and its session settings in the prompt input: the agent and
+ * the model share the model picker, the effort and the mode get their own
+ * menus, the rest share an overflow menu. */
 export function ChatModelSelector({
   options,
+  agents,
+  agentId,
+  running,
   disabled,
   onChange,
+  onAgentChange,
 }: {
+  /** The open session's settings, empty while there is none. */
   options: ChatConfigOption[];
+  agents: ChatAgentProfile[];
+  /** The chat group's agent. */
+  agentId: string;
+  /** Whether the open session is the chat group's agent. False while the
+   * session starts, or still belongs to the agent switched away from. */
+  running: boolean;
   disabled: boolean;
   onChange: (configId: string, value: ChatConfigValue) => void;
+  onAgentChange: (agentId: string) => void;
 }) {
-  const selects = options.filter(
-    (o): o is SelectOption => o.type === "select" && o.options.length > 1,
+  const current = running
+    ? options.filter((o) => !HIDDEN_OPTIONS.has(o.id))
+    : [];
+  const model = current.find(
+    (o): o is SelectOption => o.type === "select" && o.category === "model",
+  );
+  const selects = current.filter(
+    (o): o is SelectOption =>
+      o.type === "select" && o !== model && o.options.length > 1,
   );
   const primary = selects
     .filter((o) => rank(o) < PRIMARY_CATEGORIES.length)
     .toSorted((a, b) => rank(a) - rank(b));
   const secondary = selects.filter((o) => !primary.includes(o));
-  const toggles = options.filter(
+  const toggles = current.filter(
     (o): o is BooleanOption => o.type === "boolean",
   );
 
   return (
     <>
+      <ModelMenu
+        option={model}
+        agents={agents}
+        agentId={agentId}
+        running={running}
+        disabled={disabled}
+        onChange={(value) => model && onChange(model.id, value)}
+        onAgentChange={onAgentChange}
+      />
       {primary.map((option) => (
         <SelectMenu
           key={option.id}

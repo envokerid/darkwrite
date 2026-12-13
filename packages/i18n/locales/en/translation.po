@@ -1029,6 +1029,38 @@ msgstr "Remove the messages after this point. Files stay as they are."
 msgid "chat.config.more"
 msgstr "More settings"
 
+msgid "chat.model.agents"
+msgstr "Agents"
+
+msgid "chat.model.model"
+msgstr "Model"
+
+msgid "chat.model.loading"
+msgstr "Starting the agent…"
+
+msgid "chat.model.search"
+msgstr "Search models"
+
+msgid "chat.model.clearSearch"
+msgstr "Clear search"
+
+msgid "chat.model.noModels"
+msgstr "No models available"
+
+msgid "chat.model.results"
+msgid_plural "chat.model.results"
+msgstr[0] "{{count}} result"
+msgstr[1] "{{count}} results"
+
+msgid "chat.model.noMatches"
+msgstr "No models match \"{{query}}\""
+
+msgid "chat.model.reasoning"
+msgstr "Reasoning"
+
+msgid "chat.model.image"
+msgstr "Image"
+
 msgid "chat.context.cached"
 msgstr "Cached"
 

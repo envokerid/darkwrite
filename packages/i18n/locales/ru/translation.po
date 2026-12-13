@@ -1028,6 +1028,39 @@ msgstr "Удалить сообщения после этой точки. Фай
 msgid "chat.config.more"
 msgstr "Другие настройки"
 
+msgid "chat.model.agents"
+msgstr "Агенты"
+
+msgid "chat.model.model"
+msgstr "Модель"
+
+msgid "chat.model.loading"
+msgstr "Запуск агента…"
+
+msgid "chat.model.search"
+msgstr "Поиск моделей"
+
+msgid "chat.model.clearSearch"
+msgstr "Очистить поиск"
+
+msgid "chat.model.noModels"
+msgstr "Нет доступных моделей"
+
+msgid "chat.model.results"
+msgid_plural "chat.model.results"
+msgstr[0] "{{count}} результат"
+msgstr[1] "{{count}} результата"
+msgstr[2] "{{count}} результатов"
+
+msgid "chat.model.noMatches"
+msgstr "Нет моделей по запросу «{{query}}»"
+
+msgid "chat.model.reasoning"
+msgstr "Рассуждение"
+
+msgid "chat.model.image"
+msgstr "Изображения"
+
 msgid "chat.context.cached"
 msgstr "Из кэша"
 

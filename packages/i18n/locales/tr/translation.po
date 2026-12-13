@@ -1035,6 +1035,38 @@ msgstr "Bu noktadan sonraki mesajları kaldırır. Dosyalar olduğu gibi kalır.
 msgid "chat.config.more"
 msgstr "Diğer ayarlar"
 
+msgid "chat.model.agents"
+msgstr "Ajanlar"
+
+msgid "chat.model.model"
+msgstr "Model"
+
+msgid "chat.model.loading"
+msgstr "Ajan başlatılıyor…"
+
+msgid "chat.model.search"
+msgstr "Model ara"
+
+msgid "chat.model.clearSearch"
+msgstr "Aramayı temizle"
+
+msgid "chat.model.noModels"
+msgstr "Kullanılabilir model yok"
+
+msgid "chat.model.results"
+msgid_plural "chat.model.results"
+msgstr[0] "{{count}} sonuç"
+msgstr[1] "{{count}} sonuç"
+
+msgid "chat.model.noMatches"
+msgstr "\"{{query}}\" ile eşleşen model yok"
+
+msgid "chat.model.reasoning"
+msgstr "Akıl yürütme"
+
+msgid "chat.model.image"
+msgstr "Görsel"
+
 msgid "chat.context.cached"
 msgstr "Önbellekten"
 

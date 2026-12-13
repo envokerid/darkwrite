@@ -337,8 +337,11 @@ export function ChatStreamService(deps: {
       )
         return okAsync(existing);
 
+      // The group may switch agents while a session starts. Check again once
+      // it is up, so the caller does not get the agent switched away from.
       const pending = opening.get(threadId);
-      if (pending && !options.fresh) return pending;
+      if (pending && !options.fresh)
+        return pending.andThen(() => sessionFor(threadId));
 
       if (existing) closeSession(existing);
       const created = createSession(threadId)
