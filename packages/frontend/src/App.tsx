@@ -1,5 +1,7 @@
 import { Provider } from "react-redux";
 import { HashRouter, Route, Routes } from "react-router-dom";
+import { ChatView } from "@/features/chat/components/chat-view";
+import { CHAT_ROUTE } from "@/features/chat/lib/chat-navigation";
 import { Layout } from "@/features/layout";
 import { EditorErrorBoundary } from "./features/editor/components/editor-error-boundary";
 import { EditorViewRouteHandler } from "./features/editor/editor-view";
@@ -24,6 +26,7 @@ function App({ store }: { store: AppStore }) {
                   </EditorErrorBoundary>
                 }
               ></Route>
+              <Route path={CHAT_ROUTE} element={<ChatView />} />
               <Route path="settings" element={<></>}></Route>
             </Route>
           </Routes>

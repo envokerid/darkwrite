@@ -56,6 +56,10 @@ export const BACKUP_CACHE_DIR = join(CACHE_DIR, pathConfig.dir.cache.backup);
 export const RESTORE_CACHE_DIR = join(CACHE_DIR, pathConfig.dir.cache.restore);
 /** Directory to store user defined themes */
 export const THEME_DIR = join(DATA_DIR, pathConfig.dir.theme);
+
+/** Folders the chat agents work in, one per chat group. */
+export const CHAT_WORKSPACES_DIR = join(DATA_DIR, "chat-workspaces/");
+export const CHAT_AGENTS_PATH = join(DATA_DIR, "chat-agents.json");
 /** Directory to store user uploaded files */
 export const EMBED_DIR = join(DATA_DIR, pathConfig.dir.blob);
 
@@ -102,6 +106,8 @@ export const Paths = {
   RESTORE_CACHE_DIR,
   THEME_DIR,
   EMBED_DIR,
+  CHAT_WORKSPACES_DIR,
+  CHAT_AGENTS_PATH,
   initialize,
   SESSION_DATA_DIR,
   ONBOARD_FLAG_PATH,

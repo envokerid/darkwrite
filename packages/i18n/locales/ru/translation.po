@@ -892,3 +892,306 @@ msgstr "Сбой редактора."
 
 msgid "editor.error.description"
 msgstr "Произошла ошибка, вызвавшая сбой редактора. Если проблема сохраняется после перезагрузки, пожалуйста, сообщите о ней на GitHub, приложив следующую информацию об ошибке. Приносим извинения за неудобства."
+
+msgid "sidebar.title.chats"
+msgstr "Чаты"
+
+msgid "sidebar.chats.newChat"
+msgstr "Новый чат"
+
+msgid "sidebar.chats.startChat"
+msgstr "Начать чат"
+
+msgid "sidebar.chats.newThread"
+msgstr "Новая ветка"
+
+msgid "sidebar.chats.options"
+msgstr "Другие действия"
+
+msgid "sidebar.chats.rename"
+msgstr "Переименовать"
+
+msgid "sidebar.chats.delete"
+msgstr "Удалить"
+
+msgid "chat.group.defaultTitle"
+msgstr "Новый чат"
+
+msgid "chat.group.settings"
+msgstr "Настройки чата"
+
+msgid "chat.thread.defaultTitle"
+msgstr "Новая ветка"
+
+msgid "chat.dialog.cancel"
+msgstr "Отмена"
+
+msgid "chat.dialog.save"
+msgstr "Сохранить"
+
+msgid "chat.dialog.delete"
+msgstr "Удалить"
+
+msgid "chat.dialog.renameChat"
+msgstr "Переименовать чат"
+
+msgid "chat.dialog.renameThread"
+msgstr "Переименовать ветку"
+
+msgid "chat.dialog.deleteChat"
+msgstr "Удалить «{{title}}»?"
+
+msgid "chat.dialog.deleteChatDescription"
+msgstr "Чат будет удалён вместе со всеми ветками и сообщениями. Файлы, которые агент создал в папке чата, останутся."
+
+msgid "chat.dialog.deleteThread"
+msgstr "Удалить «{{title}}»?"
+
+msgid "chat.dialog.deleteThreadDescription"
+msgstr "Ветка будет удалена вместе с сообщениями."
+
+msgid "chat.settings.description"
+msgstr "Эти настройки действуют для всех веток чата."
+
+msgid "chat.settings.name"
+msgstr "Название"
+
+msgid "chat.settings.agent"
+msgstr "Агент"
+
+msgid "chat.settings.agentMissing"
+msgstr "Выберите агента"
+
+msgid "chat.settings.instructions"
+msgstr "Инструкции"
+
+msgid "chat.settings.instructionsPlaceholder"
+msgstr "Например: отвечай кратко и указывай заметки, которые использовал."
+
+msgid "chat.settings.instructionsHint"
+msgstr "Изменения применятся со следующего сообщения. Агент начнёт заново с историей ветки."
+
+msgid "chat.empty.title"
+msgstr "Что хотите исследовать?"
+
+msgid "chat.empty.description"
+msgstr "Сообщения в этой ветке получает {{agent}}."
+
+msgid "chat.input.placeholder"
+msgstr "Спросите что угодно…"
+
+msgid "chat.input.stop"
+msgstr "Остановить"
+
+msgid "chat.input.send"
+msgstr "Отправить"
+
+msgid "chat.message.copy"
+msgstr "Копировать"
+
+msgid "chat.message.retry"
+msgstr "Повторить"
+
+msgid "chat.reasoning.thinking"
+msgstr "Думает"
+
+msgid "chat.reasoning.thought"
+msgstr "Размышления"
+
+msgid "chat.tool.denied"
+msgstr "Отклонено: {{title}}"
+
+msgid "chat.permission.title"
+msgstr "Разрешить это действие?"
+
+msgid "chat.permission.expired"
+msgstr "Этот запрос больше не ждёт ответа."
+
+msgid "chat.chain.working"
+msgstr "Работаю"
+
+msgid "chat.chain.worked"
+msgstr "Выполнено шагов: {{count}}"
+
+msgid "chat.chain.workedFailed"
+msgstr "Выполнено шагов: {{count}}, с ошибкой: {{failed}}"
+
+msgid "chat.checkpoint.label"
+msgstr "Контрольная точка · изменено файлов: {{count}}"
+
+msgid "chat.checkpoint.restore"
+msgstr "Восстановить"
+
+msgid "chat.checkpoint.restoreHint"
+msgstr "Удалить сообщения после этой точки. Файлы останутся без изменений."
+
+msgid "chat.config.more"
+msgstr "Другие настройки"
+
+msgid "chat.context.cached"
+msgstr "Из кэша"
+
+msgid "chat.context.cost"
+msgstr "Стоимость"
+
+msgid "chat.context.input"
+msgstr "Ввод"
+
+msgid "chat.context.label"
+msgstr "Использовано {{percent}}% контекста"
+
+msgid "chat.context.lastAnswer"
+msgstr "Последний ответ"
+
+msgid "chat.context.output"
+msgstr "Вывод"
+
+msgid "chat.context.reasoning"
+msgstr "Рассуждение"
+
+msgid "chat.context.title"
+msgstr "Контекст"
+
+msgid "chat.context.used"
+msgstr "Использованный контекст"
+
+msgid "chat.files.changed"
+msgstr "Изменено файлов: {{count}} (+{{additions}} −{{deletions}})"
+
+msgid "chat.files.reveal"
+msgstr "Показать в папке"
+
+msgid "chat.input.attach"
+msgstr "Прикрепить файлы"
+
+msgid "chat.input.fileTooBig"
+msgstr "Файл {{name}} больше 20 МБ."
+
+msgid "chat.input.fileUnreadable"
+msgstr "Не удалось прочитать прикреплённые файлы."
+
+msgid "chat.input.queue"
+msgstr "Поставить в очередь"
+
+msgid "chat.input.removeFile"
+msgstr "Убрать {{name}}"
+
+msgid "chat.message.copied"
+msgstr "Скопировано"
+
+msgid "chat.message.edit"
+msgstr "Изменить"
+
+msgid "chat.message.resend"
+msgstr "Отправить"
+
+msgid "chat.permission.cancel"
+msgstr "Отмена"
+
+msgid "chat.plan.completed"
+msgstr "Готово ({{count}})"
+
+msgid "chat.plan.proposed"
+msgstr "Предложенный план"
+
+msgid "chat.plan.todo"
+msgstr "Осталось ({{count}})"
+
+msgid "chat.question.answered"
+msgstr "Ответ · {{answer}}"
+
+msgid "chat.question.cancelled"
+msgstr "Вопрос отменён"
+
+msgid "chat.question.decline"
+msgstr "Отклонить"
+
+msgid "chat.question.declined"
+msgstr "Без ответа"
+
+msgid "chat.question.expired"
+msgstr "Этот вопрос больше не ждёт ответа."
+
+msgid "chat.question.no"
+msgstr "Нет"
+
+msgid "chat.question.other"
+msgstr "Другой ответ (необязательно)"
+
+msgid "chat.question.placeholder"
+msgstr "Введите ответ"
+
+msgid "chat.question.submit"
+msgstr "Отправить ответ"
+
+msgid "chat.question.yes"
+msgstr "Да"
+
+msgid "chat.queue.remove"
+msgstr "Убрать из очереди"
+
+msgid "chat.queue.title"
+msgstr "Сообщения в очереди ({{count}})"
+
+msgid "chat.reasoning.thoughtFor"
+msgstr "Размышлял {{duration}}"
+
+msgid "chat.sources.newTab"
+msgstr "(откроется в браузере)"
+
+msgid "chat.sources.used"
+msgstr "Источники ({{count}})"
+
+msgid "chat.stack.frame"
+msgstr "{{name}} в {{file}}"
+
+msgid "chat.stack.libraryFrames"
+msgstr "Кадры библиотек ({{count}})"
+
+msgid "chat.subagent.done"
+msgstr "Субагент: {{title}}"
+
+msgid "chat.subagent.failed"
+msgstr "Субагент завершился с ошибкой: {{title}}"
+
+msgid "chat.subagent.running"
+msgstr "Субагент работает: {{title}}"
+
+msgid "chat.task.explored"
+msgstr "Изучено (шагов: {{count}})"
+
+msgid "chat.task.exploring"
+msgstr "Изучаю"
+
+msgid "chat.terminal.exited"
+msgstr "{{command}} завершилась с кодом {{code}}"
+
+msgid "chat.terminal.failed"
+msgstr "Не удалось выполнить {{command}}"
+
+msgid "chat.terminal.ran"
+msgstr "Выполнено: {{command}}"
+
+msgid "chat.terminal.running"
+msgstr "Выполняется: {{command}}"
+
+msgid "chat.tests.failed"
+msgstr "с ошибкой: {{count}}"
+
+msgid "chat.tests.ran"
+msgstr "Тесты: {{summary}}"
+
+msgid "chat.tests.skipped"
+msgstr "пропущено: {{count}}"
+
+msgid "chat.tests.skippedTest"
+msgstr "Пропущен {{name}}"
+
+msgid "chat.tests.total"
+msgstr "тестов: {{count}}"
+
+msgid "chat.tool.fullOutput"
+msgstr "Показать все строки ({{count}})"
+
+msgid "chat.tool.lines"
+msgstr "Строк: {{count}}"

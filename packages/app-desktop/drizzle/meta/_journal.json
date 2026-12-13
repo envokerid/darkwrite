@@ -50,6 +50,20 @@
       "when": 1787703177472,
       "tag": "0006_classy_tag",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797151018479,
+      "tag": "0007_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797153193298,
+      "tag": "0008_chat_agent_config",
+      "breakpoints": true
     }
   ]
 }

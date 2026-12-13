@@ -11,6 +11,7 @@ import { TextTooltip } from "@/components/ui/tooltip";
 import { useSidebar } from "@/features/layout/hooks/use-sidebar";
 import { useLayoutStore } from "@/features/layout/layout-store";
 import { cn } from "@/lib/utils";
+import { ChatDialogs } from "../chat/components/chat-dialogs";
 import { FlatNoteList } from "../note/components/flat-note-list";
 import { TrashWidget } from "../note/components/trash";
 import { showSearch } from "../search/search-state";
@@ -72,6 +73,7 @@ export function Sidebar(props: SidebarProps) {
         <SidebarNavigation />
       </div>
       <FlatNoteList />
+      <ChatDialogs />
       <div
         style={{ boxShadow: "0px -2px 12px var(--background)" }}
         className="p-2 pb-2 gap-1 grid grid-cols-[1fr_auto] z-1 bg-background"

@@ -893,3 +893,306 @@ msgstr "Editor crashed."
 msgid "editor.error.description"
 msgstr "There was a bug that caused the editor to crash. If the issue persists after a reload, please report the problem on GitHub with the following error information. Sorry for the inconvenience."
 
+
+msgid "sidebar.title.chats"
+msgstr "Chats"
+
+msgid "sidebar.chats.newChat"
+msgstr "New chat"
+
+msgid "sidebar.chats.startChat"
+msgstr "Start a chat"
+
+msgid "sidebar.chats.newThread"
+msgstr "New thread"
+
+msgid "sidebar.chats.options"
+msgstr "More options"
+
+msgid "sidebar.chats.rename"
+msgstr "Rename"
+
+msgid "sidebar.chats.delete"
+msgstr "Delete"
+
+msgid "chat.group.defaultTitle"
+msgstr "New chat"
+
+msgid "chat.group.settings"
+msgstr "Chat settings"
+
+msgid "chat.thread.defaultTitle"
+msgstr "New thread"
+
+msgid "chat.dialog.cancel"
+msgstr "Cancel"
+
+msgid "chat.dialog.save"
+msgstr "Save"
+
+msgid "chat.dialog.delete"
+msgstr "Delete"
+
+msgid "chat.dialog.renameChat"
+msgstr "Rename chat"
+
+msgid "chat.dialog.renameThread"
+msgstr "Rename thread"
+
+msgid "chat.dialog.deleteChat"
+msgstr "Delete \"{{title}}\"?"
+
+msgid "chat.dialog.deleteChatDescription"
+msgstr "This deletes the chat with all of its threads and messages. Files the agent wrote in the chat's folder are kept."
+
+msgid "chat.dialog.deleteThread"
+msgstr "Delete \"{{title}}\"?"
+
+msgid "chat.dialog.deleteThreadDescription"
+msgstr "This deletes the thread and its messages."
+
+msgid "chat.settings.description"
+msgstr "Every thread in this chat uses these settings."
+
+msgid "chat.settings.name"
+msgstr "Name"
+
+msgid "chat.settings.agent"
+msgstr "Agent"
+
+msgid "chat.settings.agentMissing"
+msgstr "Choose an agent"
+
+msgid "chat.settings.instructions"
+msgstr "Instructions"
+
+msgid "chat.settings.instructionsPlaceholder"
+msgstr "For example: answer briefly and name the notes you used."
+
+msgid "chat.settings.instructionsHint"
+msgstr "Changes apply from the next message. The agent then starts over with the thread's history."
+
+msgid "chat.empty.title"
+msgstr "What do you want to explore?"
+
+msgid "chat.empty.description"
+msgstr "Messages in this thread go to {{agent}}."
+
+msgid "chat.input.placeholder"
+msgstr "Ask anything…"
+
+msgid "chat.input.stop"
+msgstr "Stop"
+
+msgid "chat.input.send"
+msgstr "Send"
+
+msgid "chat.message.copy"
+msgstr "Copy"
+
+msgid "chat.message.retry"
+msgstr "Retry"
+
+msgid "chat.reasoning.thinking"
+msgstr "Thinking"
+
+msgid "chat.reasoning.thought"
+msgstr "Thought"
+
+msgid "chat.tool.denied"
+msgstr "Denied: {{title}}"
+
+msgid "chat.permission.title"
+msgstr "Allow this action?"
+
+msgid "chat.permission.expired"
+msgstr "This request is no longer waiting for an answer."
+
+msgid "chat.chain.working"
+msgstr "Working"
+
+msgid "chat.chain.worked"
+msgstr "Worked through {{count}} steps"
+
+msgid "chat.chain.workedFailed"
+msgstr "Worked through {{count}} steps, {{failed}} failed"
+
+msgid "chat.checkpoint.label"
+msgstr "Checkpoint · {{count}} files changed"
+
+msgid "chat.checkpoint.restore"
+msgstr "Restore"
+
+msgid "chat.checkpoint.restoreHint"
+msgstr "Remove the messages after this point. Files stay as they are."
+
+msgid "chat.config.more"
+msgstr "More settings"
+
+msgid "chat.context.cached"
+msgstr "Cached"
+
+msgid "chat.context.cost"
+msgstr "Cost"
+
+msgid "chat.context.input"
+msgstr "Input"
+
+msgid "chat.context.label"
+msgstr "{{percent}}% of the context used"
+
+msgid "chat.context.lastAnswer"
+msgstr "Last answer"
+
+msgid "chat.context.output"
+msgstr "Output"
+
+msgid "chat.context.reasoning"
+msgstr "Reasoning"
+
+msgid "chat.context.title"
+msgstr "Context"
+
+msgid "chat.context.used"
+msgstr "Context used"
+
+msgid "chat.files.changed"
+msgstr "Changed files: {{count}} (+{{additions}} −{{deletions}})"
+
+msgid "chat.files.reveal"
+msgstr "Show in folder"
+
+msgid "chat.input.attach"
+msgstr "Attach files"
+
+msgid "chat.input.fileTooBig"
+msgstr "{{name}} is larger than 20 MB."
+
+msgid "chat.input.fileUnreadable"
+msgstr "Could not read the attached files."
+
+msgid "chat.input.queue"
+msgstr "Queue message"
+
+msgid "chat.input.removeFile"
+msgstr "Remove {{name}}"
+
+msgid "chat.message.copied"
+msgstr "Copied"
+
+msgid "chat.message.edit"
+msgstr "Edit"
+
+msgid "chat.message.resend"
+msgstr "Send"
+
+msgid "chat.permission.cancel"
+msgstr "Cancel"
+
+msgid "chat.plan.completed"
+msgstr "Completed ({{count}})"
+
+msgid "chat.plan.proposed"
+msgstr "Proposed plan"
+
+msgid "chat.plan.todo"
+msgstr "To do ({{count}})"
+
+msgid "chat.question.answered"
+msgstr "Answered · {{answer}}"
+
+msgid "chat.question.cancelled"
+msgstr "The question was cancelled"
+
+msgid "chat.question.decline"
+msgstr "Decline"
+
+msgid "chat.question.declined"
+msgstr "Declined to answer"
+
+msgid "chat.question.expired"
+msgstr "This question is no longer waiting for an answer."
+
+msgid "chat.question.no"
+msgstr "No"
+
+msgid "chat.question.other"
+msgstr "Other answer (optional)"
+
+msgid "chat.question.placeholder"
+msgstr "Type your answer"
+
+msgid "chat.question.submit"
+msgstr "Send answer"
+
+msgid "chat.question.yes"
+msgstr "Yes"
+
+msgid "chat.queue.remove"
+msgstr "Remove from queue"
+
+msgid "chat.queue.title"
+msgstr "Queued messages ({{count}})"
+
+msgid "chat.reasoning.thoughtFor"
+msgstr "Thought for {{duration}}"
+
+msgid "chat.sources.newTab"
+msgstr "(opens in your browser)"
+
+msgid "chat.sources.used"
+msgstr "Sources ({{count}})"
+
+msgid "chat.stack.frame"
+msgstr "{{name}} in {{file}}"
+
+msgid "chat.stack.libraryFrames"
+msgstr "Library frames ({{count}})"
+
+msgid "chat.subagent.done"
+msgstr "Subagent: {{title}}"
+
+msgid "chat.subagent.failed"
+msgstr "Subagent failed: {{title}}"
+
+msgid "chat.subagent.running"
+msgstr "Subagent working: {{title}}"
+
+msgid "chat.task.explored"
+msgstr "Explored ({{count}} steps)"
+
+msgid "chat.task.exploring"
+msgstr "Exploring"
+
+msgid "chat.terminal.exited"
+msgstr "{{command}} exited with code {{code}}"
+
+msgid "chat.terminal.failed"
+msgstr "Failed to run {{command}}"
+
+msgid "chat.terminal.ran"
+msgstr "Ran {{command}}"
+
+msgid "chat.terminal.running"
+msgstr "Running {{command}}"
+
+msgid "chat.tests.failed"
+msgstr "{{count}} failed"
+
+msgid "chat.tests.ran"
+msgstr "Ran tests: {{summary}}"
+
+msgid "chat.tests.skipped"
+msgstr "{{count}} skipped"
+
+msgid "chat.tests.skippedTest"
+msgstr "Skipped {{name}}"
+
+msgid "chat.tests.total"
+msgstr "{{count}} tests"
+
+msgid "chat.tool.fullOutput"
+msgstr "Show all {{count}} lines"
+
+msgid "chat.tool.lines"
+msgstr "{{count}} lines"
