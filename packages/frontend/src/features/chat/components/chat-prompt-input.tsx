@@ -97,7 +97,7 @@ function CommandList({
   return (
     <div
       role="listbox"
-      className="absolute inset-x-0 bottom-full z-10 mb-2 max-h-64 overflow-y-auto rounded-xl border bg-popover p-1 shadow-md"
+      className="absolute inset-x-0 bottom-full z-10 mb-3 max-h-64 overflow-y-auto rounded-xl border bg-popover p-1.5 shadow-md"
     >
       {commands.map((command, index) => (
         <Item
@@ -144,7 +144,7 @@ function QueuedMessages({
   const { t } = useTranslation();
   if (queued.length === 0) return null;
   return (
-    <Trace className="mb-2 rounded-xl border bg-view-2 px-3 py-2">
+    <Trace className="mb-3 rounded-xl border bg-view-2 px-4 py-2.5">
       <TraceLine>
         <TraceIcon>
           <ListPlusIcon />
@@ -310,7 +310,10 @@ export function ChatPromptInput({
       />
       <InputGroup className="rounded-xl bg-view-2">
         {files.length > 0 && (
-          <InputGroupAddon align="block-start" className="flex-wrap">
+          <InputGroupAddon
+            align="block-start"
+            className="flex-wrap px-3.5 pt-3.5"
+          >
             {files.map((file, index) => (
               <Attachment
                 // Files have no id; the same file may be added twice.
@@ -359,9 +362,9 @@ export function ChatPromptInput({
           onKeyDown={onKeyDown}
           onPaste={onPaste}
           placeholder={t("chat.input.placeholder")}
-          className="max-h-48 min-h-16"
+          className="max-h-48 min-h-20 px-4 py-3"
         />
-        <InputGroupAddon align="block-end" className="gap-1">
+        <InputGroupAddon align="block-end" className="gap-0.5 px-3 pt-1 pb-3">
           <InputGroupButton
             size="icon-sm"
             variant="ghost"
@@ -370,7 +373,7 @@ export function ChatPromptInput({
           >
             <PlusIcon />
           </InputGroupButton>
-          <div className="flex min-w-0 scroll-fade-x scrollbar-none items-center gap-1 overflow-x-auto">
+          <div className="flex min-w-0 scroll-fade-x scrollbar-none items-center gap-0.5 overflow-x-auto">
             <ChatModelSelector
               options={session?.configOptions ?? []}
               agents={agents}
@@ -385,7 +388,7 @@ export function ChatPromptInput({
               onAgentChange={onAgentChange}
             />
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-1">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5">
             {session?.usage && (
               <ChatContext usage={session.usage} tokens={tokens} />
             )}

@@ -130,7 +130,7 @@ function ModelMenu({
         <InputGroupButton
           size="sm"
           variant="ghost"
-          className="max-w-48 shrink-0"
+          className="max-w-48 shrink-0 px-2"
         />
       }
       labels={{
@@ -171,7 +171,7 @@ function SelectMenu({
             size="sm"
             variant="ghost"
             aria-label={`${option.name}: ${label}`}
-            className="max-w-48 shrink-0"
+            className="max-w-48 shrink-0 px-2"
           />
         }
       >
