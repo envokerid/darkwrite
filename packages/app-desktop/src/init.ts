@@ -148,8 +148,14 @@ export async function init() {
       for (const window of BrowserWindow.getAllWindows())
         window.webContents.send(WindowEvent.CHAT_SESSION_STATE, state);
     },
+    broadcastCatalog: (catalog) => {
+      for (const window of BrowserWindow.getAllWindows())
+        window.webContents.send(WindowEvent.CHAT_AGENT_CATALOG, catalog);
+    },
   });
   app.on("will-quit", chatStreamService.dispose);
+  // Start the agents now, so their settings are known before a chat opens.
+  chatStreamService.warmUp();
 
   const apiBridge: HandlerImplements<DarkwriteIPCBridge> = {
     theme: ThemeAPI(themeService),

@@ -8,6 +8,7 @@ import {
   ChevronDownIcon,
   ImageIcon,
   type LucideIcon,
+  RefreshCwIcon,
   SearchIcon,
   XIcon,
 } from "lucide-react";
@@ -241,6 +242,7 @@ export type ModelPickerLabels = {
   providers: string;
   noModels: string;
   loading: string;
+  refresh: string;
   /** The heading above search results. */
   results: (count: number) => string;
   noMatches: (query: string) => string;
@@ -254,6 +256,7 @@ export const defaultModelPickerLabels: ModelPickerLabels = {
   providers: "Providers",
   noModels: "No models available",
   loading: "Loading models",
+  refresh: "Refresh models",
   results: (count) => `${count} ${count === 1 ? "result" : "results"}`,
   noMatches: (query) => `No models match "${query}"`,
   capabilities: { reasoning: "Reasoning", image: "Image" },
@@ -268,6 +271,10 @@ export type ModelPickerProps = {
   defaultProviderId?: string;
   /** Called when a rail entry is picked, e.g. to load its models. */
   onProviderChange?: (providerId: string) => void;
+  /** Shows a refresh button that asks for the models again. */
+  onRefresh?: () => void;
+  /** The refresh is running. Spins the button and disables it. */
+  refreshing?: boolean;
   /** Close the popover as soon as a model is picked. */
   closeOnSelect?: boolean;
   open?: boolean;
@@ -439,6 +446,8 @@ export function ModelPicker({
   onValueChange,
   defaultProviderId,
   onProviderChange,
+  onRefresh,
+  refreshing = false,
   closeOnSelect = true,
   open,
   defaultOpen = false,
@@ -777,6 +786,31 @@ export function ModelPicker({
                         >
                           <XIcon aria-hidden="true" className="size-3" />
                         </button>
+                      )}
+                      {onRefresh && (
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={<button type="button" />}
+                            aria-label={labels.refresh}
+                            disabled={refreshing}
+                            onClick={onRefresh}
+                            className={cn(
+                              "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-popover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-default disabled:hover:bg-transparent",
+                              EASE,
+                            )}
+                          >
+                            <RefreshCwIcon
+                              aria-hidden="true"
+                              className={cn(
+                                "size-3.5",
+                                refreshing && "animate-spin",
+                              )}
+                            />
+                          </TooltipTrigger>
+                          <TooltipContent side="top">
+                            {labels.refresh}
+                          </TooltipContent>
+                        </Tooltip>
                       )}
                     </div>
                     <div

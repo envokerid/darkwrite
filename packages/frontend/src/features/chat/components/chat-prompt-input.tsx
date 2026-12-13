@@ -1,6 +1,7 @@
 import type {
   ChatAgentCommand,
   ChatAgentProfile,
+  ChatConfigOption,
   ChatConfigValue,
   ChatSessionState,
   ChatTokenUsage,
@@ -178,6 +179,8 @@ function QueuedMessages({
 export function ChatPromptInput({
   busy,
   session,
+  agentSettings,
+  commands: agentCommands,
   agents,
   agentId,
   tokens,
@@ -190,6 +193,11 @@ export function ChatPromptInput({
 }: {
   busy: boolean;
   session: ChatSessionState | undefined;
+  /** The agent's settings, from its session or the catalog. Undefined while
+   * the agent has not reported them yet. */
+  agentSettings: ChatConfigOption[] | undefined;
+  /** The agent's slash commands. */
+  commands: ChatAgentCommand[];
   agents: ChatAgentProfile[];
   /** The chat group's agent. */
   agentId: string;
@@ -212,7 +220,7 @@ export function ChatPromptInput({
   const commands =
     query === undefined || commandsDismissed
       ? []
-      : (session?.commands ?? []).filter((c) =>
+      : agentCommands.filter((c) =>
           c.name.toLowerCase().startsWith(query.toLowerCase()),
         );
   const active = Math.min(activeCommand, Math.max(0, commands.length - 1));
@@ -375,14 +383,10 @@ export function ChatPromptInput({
           </InputGroupButton>
           <div className="flex min-w-0 scroll-fade-x scrollbar-none items-center gap-0.5 overflow-x-auto">
             <ChatModelSelector
-              options={session?.configOptions ?? []}
+              options={agentSettings ?? []}
               agents={agents}
               agentId={agentId}
-              running={
-                session !== undefined &&
-                session.agentName ===
-                  agents.find((agent) => agent.id === agentId)?.name
-              }
+              running={agentSettings !== undefined}
               disabled={busy}
               onChange={onConfigChange}
               onAgentChange={onAgentChange}

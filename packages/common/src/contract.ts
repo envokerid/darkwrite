@@ -1,5 +1,6 @@
 import type { ResultAsync } from "neverthrow";
 import type {
+  ChatAgentCatalog,
   ChatAgentProfile,
   ChatAnswerValue,
   ChatConfigValue,
@@ -191,17 +192,23 @@ export interface IChatStreamAPI {
   ) => ApiResult<void>;
 }
 
-/** The agent session behind a thread. Sessions are opened on demand and
- * pushed to the renderer through `WindowEvents.onChatSessionState`. */
+/** The agent session behind a thread. A session opens with the thread's
+ * first message and is pushed to the renderer through
+ * `WindowEvents.onChatSessionState`. */
 export interface IChatSessionAPI {
-  /** Opens the thread's session if it is not open yet. */
-  open: (threadId: string) => ApiResult<ChatSessionState>;
-  /** Changes a session setting, such as the model. */
+  /** What each agent offers, as far as it is known yet. Later changes
+   * arrive through `WindowEvents.onChatAgentCatalog`. */
+  getCatalog: () => ApiResult<ChatAgentCatalog>;
+  /** Asks every agent again, with a fresh process. */
+  refreshCatalog: () => ApiResult<ChatAgentCatalog>;
+  /** Changes a setting, such as the model, of the thread's session. Does
+   * not open a session: without one this does nothing and returns null, and
+   * the setting is applied when the session opens. */
   setConfigOption: (
     threadId: string,
     configId: string,
     value: ChatConfigValue,
-  ) => ApiResult<ChatSessionState>;
+  ) => ApiResult<ChatSessionState | null>;
 }
 
 export interface IChatAPI {
@@ -267,6 +274,7 @@ export interface WindowEvents {
   /** Fired for every chunk of a running chat turn, and once when it ends. */
   onChatStreamEvent: (callback: (event: ChatStreamEvent) => void) => void;
   onChatSessionState: (callback: (state: ChatSessionState) => void) => void;
+  onChatAgentCatalog: (callback: (catalog: ChatAgentCatalog) => void) => void;
   menu: {
     onCreateNote: (callback: () => void) => void;
   };

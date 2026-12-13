@@ -1002,6 +1002,9 @@ msgstr "模型"
 msgid "chat.model.loading"
 msgstr "正在启动智能体…"
 
+msgid "chat.model.refresh"
+msgstr "刷新模型"
+
 msgid "chat.model.search"
 msgstr "搜索模型"
 

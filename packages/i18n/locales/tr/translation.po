@@ -1044,6 +1044,9 @@ msgstr "Model"
 msgid "chat.model.loading"
 msgstr "Ajan başlatılıyor…"
 
+msgid "chat.model.refresh"
+msgstr "Modelleri yenile"
+
 msgid "chat.model.search"
 msgstr "Model ara"
 

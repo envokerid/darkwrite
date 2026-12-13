@@ -9,7 +9,10 @@ import type {
   SessionUpdate,
 } from "@agentclientprotocol/sdk";
 import {
+  type ChatAgentCatalog,
+  type ChatAgentCatalogEntry,
   type ChatAgentConfig,
+  type ChatAgentProfile,
   type ChatAnswerValue,
   type ChatConfigValue,
   type ChatMessageMetadata,
@@ -98,7 +101,8 @@ const tokensOf = (usage: AcpPromptUsage | null) =>
 /** Runs chat turns against ACP agents and streams them to the renderer.
  * Keeps one agent process per profile and one ACP session per thread. Every
  * change to a session's settings, commands or context usage is pushed to the
- * renderer through `broadcast`. */
+ * renderer through `broadcast`, and every change to the agents' catalog of
+ * settings through `broadcastCatalog`. */
 export function ChatStreamService(deps: {
   chatService: IChatService;
   agentProfiles: IAgentProfileService;
@@ -106,8 +110,10 @@ export function ChatStreamService(deps: {
   workspacesDir: string;
   clientVersion: string;
   broadcast: (state: ChatSessionState) => void;
+  broadcastCatalog: (catalog: ChatAgentCatalog) => void;
 }) {
   const connections = new Map<string, IAcpAgentConnection>();
+  let catalog: ChatAgentCatalog = {};
   const sessions = new Map<string, Session>();
   const opening = new Map<string, DwResultAsync<Session>>();
   const streams = new Map<string, Session>();
@@ -121,22 +127,149 @@ export function ChatStreamService(deps: {
       sessions.delete(session.threadId);
   };
 
+  /** Starts an agent process. When it exits, the sessions on it close and
+   * it stops being the profile's connection. */
+  const spawnConnection = (profile: ChatAgentProfile) => {
+    const connection = AcpAgentConnection(profile, {
+      clientVersion: deps.clientVersion,
+      onExit: () => {
+        if (connections.get(profile.id) === connection)
+          connections.delete(profile.id);
+        for (const session of [...sessions.values()])
+          if (session.connection === connection) closeSession(session);
+      },
+    });
+    return connection;
+  };
+
   const connectionFor = (profileId: string) => {
     const existing = connections.get(profileId);
     if (existing?.isAlive()) return okAsync(existing);
     const profile = deps.agentProfiles.getById(profileId);
     if (!profile) return dwErrAsync<IAcpAgentConnection>("Unknown agent.");
-    const connection = AcpAgentConnection(profile, {
-      clientVersion: deps.clientVersion,
-      onExit: () => {
-        connections.delete(profileId);
-        for (const session of [...sessions.values()])
-          if (session.connection === connection) closeSession(session);
-      },
-    });
+    const connection = spawnConnection(profile);
     connections.set(profileId, connection);
     return okAsync(connection);
   };
+
+  // --- Agent catalog -------------------------------------------------------
+
+  /** How long a throwaway session waits for the agent's slash commands,
+   * which arrive as a notification after the session opens. */
+  const COMMANDS_WAIT_MS = 3000;
+
+  /** Opens a throwaway session to read what the agent offers, then closes
+   * it. */
+  const probe = (
+    connection: IAcpAgentConnection,
+    cwd: string,
+  ): DwResultAsync<ChatAgentCatalogEntry> =>
+    connection.newSession(cwd, null).andThen((created) => {
+      const entry: ChatAgentCatalogEntry = {
+        configOptions: configOptionsOf(created.configOptions),
+        commands: [],
+      };
+      const done = new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, COMMANDS_WAIT_MS);
+        connection.attach(created.sessionId, {
+          onUpdate: (update) => {
+            if (update.sessionUpdate === "config_option_update")
+              entry.configOptions = configOptionsOf(update.configOptions);
+            if (update.sessionUpdate !== "available_commands_update") return;
+            entry.commands = commandsOf(update.availableCommands);
+            clearTimeout(timer);
+            resolve();
+          },
+          onPermission: () =>
+            Promise.resolve({ outcome: { outcome: "cancelled" } }),
+          onElicitation: () => Promise.resolve({ action: "cancel" }),
+        });
+      });
+      return ResultAsync.fromSafePromise(done).map(() => {
+        connection.closeSession(created.sessionId);
+        return entry;
+      });
+    });
+
+  /** Asks one agent, keeping a failure in the catalog so the composer can
+   * stop waiting for it. */
+  const entryOf = (
+    profile: ChatAgentProfile,
+    connection: DwResultAsync<IAcpAgentConnection>,
+    cwd: string,
+  ) =>
+    connection
+      .andThen((c) => probe(c, cwd))
+      .orElse((error) => {
+        log.warn(`Could not read what "${profile.name}" offers`, error);
+        return okAsync<ChatAgentCatalogEntry>({
+          configOptions: [],
+          commands: [],
+          error: error.message,
+        });
+      })
+      .map((entry) => {
+        catalog = { ...catalog, [profile.id]: entry };
+        deps.broadcastCatalog(catalog);
+      });
+
+  const catalogDir = join(deps.workspacesDir, ".catalog");
+
+  const prepare = () =>
+    deps.agentProfiles
+      .load()
+      .andThen(() => ensureDir(catalogDir))
+      .map(() => {
+        // Drop agents the user removed from the profiles file.
+        const ids = new Set(deps.agentProfiles.getAll().map((p) => p.id));
+        catalog = Object.fromEntries(
+          Object.entries(catalog).filter(([id]) => ids.has(id)),
+        );
+        return deps.agentProfiles.getAll();
+      });
+
+  /** Called once when the app starts. Starts every agent and reads what it
+   * offers. The agent processes stay running for the threads that need
+   * them later, but no thread gets a session until its first message. */
+  const warmUp = () => {
+    prepare()
+      .andThen((profiles) =>
+        ResultAsync.combine(
+          profiles.map((profile) =>
+            entryOf(profile, connectionFor(profile.id), catalogDir),
+          ),
+        ),
+      )
+      .mapErr((error) => log.warn("Could not start the chat agents", error));
+  };
+
+  /** Asks every agent again, each with a fresh process so changes to its
+   * own config show. The fresh process replaces the running one when no
+   * session uses that, so later sessions see the same models. */
+  const refreshCatalog = () =>
+    prepare()
+      .andThen((profiles) =>
+        ResultAsync.combine(
+          profiles.map((profile) => {
+            const fresh = spawnConnection(profile);
+            return entryOf(profile, okAsync(fresh), catalogDir).map(() => {
+              const current = connections.get(profile.id);
+              const inUse = [...sessions.values()].some(
+                (session) => session.connection === current,
+              );
+              if (!fresh.isAlive() || (current?.isAlive() && inUse)) {
+                fresh.dispose();
+                return;
+              }
+              current?.dispose();
+              connections.set(profile.id, fresh);
+            });
+          }),
+        ),
+      )
+      .map(() => catalog);
+
+  const getCatalog = () => okAsync(catalog);
 
   // --- Session traffic -----------------------------------------------------
 
@@ -512,23 +645,28 @@ export function ChatStreamService(deps: {
 
   // --- Session API ---------------------------------------------------------
 
-  const open = (threadId: string) =>
-    sessionFor(threadId).map((session) => session.state);
-
+  /** Changes a setting of the thread's session, if it has one. A session
+   * that is still opening gets it once it is up. Never opens a session: the
+   * renderer saves the setting to the group, and a new session applies it. */
   const setConfigOption = (
     threadId: string,
     configId: string,
     value: ChatConfigValue,
-  ) =>
-    sessionFor(threadId).andThen((session) =>
+  ): DwResultAsync<ChatSessionState | null> => {
+    const set = (session: Session) =>
       session.connection
         .setConfigOption(session.sessionId, configId, value)
         .map((options) => {
           session.state.configOptions = configOptionsOf(options);
           push(session);
           return session.state;
-        }),
-    );
+        });
+    const pending = opening.get(threadId);
+    if (pending) return pending.andThen(set);
+    const existing = sessions.get(threadId);
+    if (existing?.connection.isAlive()) return set(existing);
+    return okAsync(null);
+  };
 
   /** Drops the sessions of a deleted thread or group. */
   const forget = (match: { threadId?: string; groupId?: string }) => {
@@ -553,11 +691,13 @@ export function ChatStreamService(deps: {
   };
 
   return {
+    warmUp,
+    getCatalog,
+    refreshCatalog,
     start,
     cancel,
     respondPermission,
     respondQuestion,
-    open,
     setConfigOption,
     forget,
     dispose,
