@@ -88,6 +88,50 @@ cd packages/app-desktop
 pnpm test:run src/lib/some.test.ts
 ```
 
+## Starting the App
+
+The user means two different things:
+
+- **"Start the app"**: start a new instance next to whatever is already
+  running, with a fresh profile. Other worktrees often run their own
+  Darkwrite at the same time.
+- **"Start the daily app"**: start the user's daily driver, with the
+  existing data in `~/.config/Darkwrite/darkwrite-data-nightly`.
+
+Darkwrite takes a single-instance lock on its user data folder. A second
+instance with the same folder hands off to the running window and quits. The
+dev renderer also defaults to port 5173, which another worktree may hold.
+
+### "Start the app": a parallel instance
+
+Use a free port and a profile folder named after the worktree:
+
+```bash
+# 1. Build the main process and preload script
+cd packages/app-desktop
+pnpm exec vite build
+
+# 2. Run the frontend on a free port (5173 is often taken)
+cd packages/frontend
+pnpm exec vite --port 5176 --strictPort
+
+# 3. Start Electron against that port, with its own profile
+cd packages/app-desktop
+PROFILE=/tmp/darkwrite-<worktree>
+ELECTRON_RENDERER_URL=http://localhost:5176 DARKWRITE_ROOT_OVERRIDE=$PROFILE \
+  pnpm exec electron . --no-sandbox --user-data-dir=$PROFILE
+```
+
+Run steps 2 and 3 in the background. Main process changes need step 1 again
+and a restart.
+
+### "Start the daily app": the daily driver
+
+Run `pnpm dev` in `packages/frontend`, then `pnpm dev` in
+`packages/app-desktop`. This uses port 5173 and the default user data
+folder. Only one instance can run with it. If another Darkwrite instance
+holds port 5173 or that folder, ask the user before stopping it.
+
 ## Code Style Guidelines
 
 ### General Rules
@@ -152,6 +196,10 @@ Do NOT mention, reference, acknowledge, or allude to any issue that Biome can au
 - Test files use Vitest with `@testing-library`
 - Follow existing test patterns in each package
 - If testing requires the mocking of Electron APIs, check if the subject code can be architected in a more testable manner.
+- Write a few high-impact tests, not many. Each test should cover behavior that would hurt users if it broke: core logic, data persistence, state transitions, and regressions for fixed bugs.
+- Do not cover every branch, edge case, or prop combination. One test that exercises the important path beats several that restate it.
+- Do not write tests for UI layout, styling, trivial components, simple selectors, or code that only wires existing pieces together.
+- Do not create a new test file when an existing one covers the area.
 
 ### Editor Configuration
 - `.editorconfig` handles basic formatting
