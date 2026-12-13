@@ -23,8 +23,8 @@ import { reportChatError } from "../lib/report-chat-error";
 import {
   createChatGroup,
   createChatThread,
-  openChatGroup,
   setChatsSectionOpen,
+  toggleChatGroup,
 } from "../store/chat.thunk";
 import {
   selectChatGroupById,
@@ -165,7 +165,15 @@ function ChatsEmpty() {
   );
 }
 
-function ChatGroupRow({ id, expanded }: { id: string; expanded: boolean }) {
+function ChatGroupRow({
+  id,
+  active,
+  expanded,
+}: {
+  id: string;
+  active: boolean;
+  expanded: boolean;
+}) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const group = useAppSelector((state) => selectChatGroupById(state, id));
@@ -176,13 +184,28 @@ function ChatGroupRow({ id, expanded }: { id: string; expanded: boolean }) {
       tabIndex={0}
       onClick={() =>
         reportChatError(
-          dispatch(openChatGroup(id, t("chat.thread.defaultTitle"))),
+          dispatch(
+            toggleChatGroup({
+              groupId: id,
+              active,
+              expanded,
+              newThreadTitle: t("chat.thread.defaultTitle"),
+            }),
+          ),
         )
       }
       className={rowClass}
     >
+      {/* The icon turns into a fold chevron on hover, like note rows. */}
       <span className="flex size-5 shrink-0 items-center justify-center">
-        <MessagesSquare className="size-4" />
+        <ChevronRight
+          className={cn(
+            "hidden size-4 transition-transform duration-100",
+            "group-hover:block",
+            expanded && "rotate-90",
+          )}
+        />
+        <MessagesSquare className="size-4 group-hover:hidden" />
       </span>
       <span
         className={cn(
@@ -319,7 +342,13 @@ export function ChatSidebarRow({
     case "chatsEmpty":
       return <ChatsEmpty />;
     case "chatGroup":
-      return <ChatGroupRow id={item.id} expanded={item.expanded} />;
+      return (
+        <ChatGroupRow
+          id={item.id}
+          active={item.active}
+          expanded={item.expanded}
+        />
+      );
     case "chatThread":
       return (
         <ChatThreadRow
