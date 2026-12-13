@@ -137,6 +137,9 @@ catalogs:
     tailwindcss:
       specifier: ^4.2
       version: 4.2.1
+    tsrs:
+      specifier: 7.1.0-rc.4
+      version: 7.1.0-rc.4
     tsx:
       specifier: ^4.21.0
       version: 4.21.0
@@ -326,6 +329,9 @@ importers:
       electron-devtools-installer:
         specifier: ^3.2.1
         version: 3.2.1
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0-rc.4
       vite-plugin-electron:
         specifier: ^1.1.2
         version: 1.1.2(vite@8.4.1(@types/node@24.12.2)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.0))
@@ -372,6 +378,9 @@ importers:
       '@types/showdown':
         specifier: ^2.0.6
         version: 2.0.6
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0-rc.4
       vite-plugin-dts:
         specifier: ^4.5.4
         version: 4.5.4(@types/node@24.12.2)(rollup@4.59.0)(supports-color@8.1.1)(typescript@5.9.3)(vite@8.4.1(@types/node@24.12.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -693,6 +702,9 @@ importers:
       tailwindcss:
         specifier: 'catalog:'
         version: 4.2.1
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0-rc.4
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -4009,6 +4021,58 @@ packages:
       prosemirror-view: 1.42.3
       y-protocols: ^1.0.1
       yjs: ^13.5.38
+
+  '@tsrs/darwin-arm64@7.1.0-rc.4':
+    resolution: {integrity: sha512-lURTnUpShqa6uD23hEal3+IrQDLQ9D/0x2VI0k1lMremoIeDlN1Blu2KANz3uuHeanRgvtBMgwge5xHZz38nJA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@tsrs/darwin-x64@7.1.0-rc.4':
+    resolution: {integrity: sha512-puQdLK/GrgeUgndWlwBCTvDapSoLg5I1bK58b6l/6Y6W8B7X9rlbzR/T2A4V3NlgKf1Yl1AC/nMn9191w18Ysw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@tsrs/linux-arm64-gnu@7.1.0-rc.4':
+    resolution: {integrity: sha512-fsO8XCuw7vhlem30YmRRWN/su6a4ExIS4yo1XfXzRYIsLf1xjgoowW8Z9fwyn1eDaoHhp0Gf8MJO2Z4Qo8uQ4A==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@tsrs/linux-arm64-musl@7.1.0-rc.4':
+    resolution: {integrity: sha512-3Taho+mJlEaumlPb5iphxHzimVSHyOYvNMPddPqPFprRdvc+t8pWg+pKF61bPX0sAM7zZ2utTLN1EWatnfyfpQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@tsrs/linux-x64-gnu@7.1.0-rc.4':
+    resolution: {integrity: sha512-zhT4y88aiGjwR8uKEyHX59MvjedMwnFUHrjN+tpvb5FhU2x/pDeZMbX7is2eDR/M4rKCruDpb5ldq/xlXzUUMw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@tsrs/linux-x64-musl@7.1.0-rc.4':
+    resolution: {integrity: sha512-h7w7tUA9xQRw7swL0fJoGcl9G5Ys7ZCUSUqg69uRSyNRmiQ6RS+gPDiGM66xG1FztoiHxFLwaWida1+bs9gbEQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@tsrs/win32-arm64@7.1.0-rc.4':
+    resolution: {integrity: sha512-NAnnhiPTGvC6G/CKojbysfQxYQLVW9FgBuZgSfM98ZPVy0IOO6Tjl/lltY9JfOiQl0nHMlUxJ/fC3Coh4ORl8A==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@tsrs/win32-x64@7.1.0-rc.4':
+    resolution: {integrity: sha512-TcazP783qpNvNZYO2Ps7tkC1KpoqabzQ3dYqZR6ywXVpRDoNA9HwJjvVN1jmEW64TmrTApGZcbRzGBMI/wPXhA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [win32]
 
   '@turbo/darwin-64@2.10.9':
     resolution: {integrity: sha512-Jh+pTGXLNz8+1tkUU13TI/f+ZOI+OvC4YbHi1H+57iSpLt5DR3xgptd+4sA07RdjdRR/RX/01uQQu2OkbzIefA==}
@@ -7781,6 +7845,11 @@ packages:
   tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
 
+  tsrs@7.1.0-rc.4:
+    resolution: {integrity: sha512-cYdi6Igv2A1dlXwXtmPwMqj9Ndx/4s7QSujUkomrqyDRJSR5twcFnrC9d+ijsEkeXJbvGN7gMGDE9Yt1gs9K5A==}
+    engines: {node: '>=16.20.0'}
+    hasBin: true
+
   tsx@4.21.0:
     resolution: {integrity: sha512-5C1sg4USs1lfG0GFb2RLXsdpXqBSEhAaA/0kPL01wxzpMqLILNxIxIOKiILz+cdg/pLnOUxFYOR5yhHU666wbw==}
     engines: {node: '>=18.0.0'}
@@ -11302,6 +11371,30 @@ snapshots:
       prosemirror-view: 1.42.3
       y-protocols: 1.0.7(yjs@13.6.30)
       yjs: 13.6.30
+
+  '@tsrs/darwin-arm64@7.1.0-rc.4':
+    optional: true
+
+  '@tsrs/darwin-x64@7.1.0-rc.4':
+    optional: true
+
+  '@tsrs/linux-arm64-gnu@7.1.0-rc.4':
+    optional: true
+
+  '@tsrs/linux-arm64-musl@7.1.0-rc.4':
+    optional: true
+
+  '@tsrs/linux-x64-gnu@7.1.0-rc.4':
+    optional: true
+
+  '@tsrs/linux-x64-musl@7.1.0-rc.4':
+    optional: true
+
+  '@tsrs/win32-arm64@7.1.0-rc.4':
+    optional: true
+
+  '@tsrs/win32-x64@7.1.0-rc.4':
+    optional: true
 
   '@turbo/darwin-64@2.10.9':
     optional: true
@@ -15930,6 +16023,17 @@ snapshots:
       utf8-byte-length: 1.0.5
 
   tslib@2.8.1: {}
+
+  tsrs@7.1.0-rc.4:
+    optionalDependencies:
+      '@tsrs/darwin-arm64': 7.1.0-rc.4
+      '@tsrs/darwin-x64': 7.1.0-rc.4
+      '@tsrs/linux-arm64-gnu': 7.1.0-rc.4
+      '@tsrs/linux-arm64-musl': 7.1.0-rc.4
+      '@tsrs/linux-x64-gnu': 7.1.0-rc.4
+      '@tsrs/linux-x64-musl': 7.1.0-rc.4
+      '@tsrs/win32-arm64': 7.1.0-rc.4
+      '@tsrs/win32-x64': 7.1.0-rc.4
 
   tsx@4.21.0:
     dependencies:

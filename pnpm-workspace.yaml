@@ -18,6 +18,7 @@ catalog:
   react: ^19.2.4
   react-dom: ^19.2.4
   tailwindcss: ^4.2
+  tsrs: 7.1.0-rc.4
   tsx: ^4.21.0
   turbo: ^2.10.9
   typescript: ^5.9.3
