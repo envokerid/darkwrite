@@ -78,7 +78,8 @@ export function ChatAPI(
       ),
     },
     session: {
-      open: handler((threadId: string) => streamService.open(threadId)),
+      getCatalog: handler(() => streamService.getCatalog()),
+      refreshCatalog: handler(() => streamService.refreshCatalog()),
       setConfigOption: handler(
         (threadId: string, configId: string, value: ChatConfigValue) =>
           streamService.setConfigOption(threadId, configId, value),

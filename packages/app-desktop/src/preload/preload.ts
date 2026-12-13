@@ -1,4 +1,5 @@
 import {
+  type ChatAgentCatalog,
   type ChatSessionState,
   type ChatStreamEvent,
   deepAssign,
@@ -72,6 +73,10 @@ const events: WindowEvents = {
   onChatSessionState: (callback: (state: ChatSessionState) => void) =>
     ipcRenderer.on(WindowEvent.CHAT_SESSION_STATE, (_, state) =>
       callback(state),
+    ),
+  onChatAgentCatalog: (callback: (catalog: ChatAgentCatalog) => void) =>
+    ipcRenderer.on(WindowEvent.CHAT_AGENT_CATALOG, (_, catalog) =>
+      callback(catalog),
     ),
   menu: {
     onCreateNote: (callback: () => void) =>

@@ -5,7 +5,7 @@ import type {
   ChatConfigValue,
 } from "@darkwrite/common";
 import { ChevronDownIcon, SlidersHorizontalIcon } from "lucide-react";
-import { Fragment, useMemo } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   DropdownMenu,
@@ -24,6 +24,10 @@ import {
   type ModelPickerModel,
   type ModelPickerProvider,
 } from "@/components/ai-elements/model-picker";
+import { useAppDispatch, useAppSelector } from "@/features/store/hooks";
+import { reportChatError } from "../lib/report-chat-error";
+import { refreshChatAgentCatalog } from "../store/chat.thunk";
+import { selectChatAgentCatalog } from "../store/chat-selectors";
 
 type SelectOption = Extract<ChatConfigOption, { type: "select" }>;
 type BooleanOption = Extract<ChatConfigOption, { type: "boolean" }>;
@@ -82,8 +86,9 @@ function currentModelOf(option: SelectOption | undefined) {
 }
 
 /** The model picker. Its rail lists the agents (harnesses); picking another
- * one switches the chat group to it, and its models show once its session
- * is open. */
+ * one switches the chat group to it. Every agent's models come from the
+ * catalog read at app start, so browsing and switching never wait for an
+ * agent. */
 function ModelMenu({
   option,
   agents,
@@ -102,19 +107,37 @@ function ModelMenu({
   onAgentChange: (agentId: string) => void;
 }) {
   const { t } = useTranslation();
+  const dispatch = useAppDispatch();
+  const catalog = useAppSelector(selectChatAgentCatalog);
+  const [refreshing, setRefreshing] = useState(false);
   const providers = useMemo(
     (): ModelPickerProvider[] =>
       agents.map((agent) => {
-        const active = agent.id === agentId;
+        const entry = catalog[agent.id];
+        // The group's agent shows its current values; the others show the
+        // catalog's.
+        const models =
+          agent.id === agentId
+            ? option
+            : entry?.configOptions.find(
+                (o): o is SelectOption =>
+                  o.type === "select" && o.category === "model",
+              );
         return {
           id: agent.id,
           name: agent.name,
-          loading: active && !running,
-          models: active && running ? modelsOf(option) : [],
+          loading: !entry,
+          models: modelsOf(models),
         };
       }),
-    [agents, agentId, running, option],
+    [agents, agentId, option, catalog],
   );
+  const refresh = () => {
+    setRefreshing(true);
+    reportChatError(dispatch(refreshChatAgentCatalog())).then(() =>
+      setRefreshing(false),
+    );
+  };
   const agentName = agents.find((agent) => agent.id === agentId)?.name;
   return (
     <ModelPicker
@@ -125,6 +148,8 @@ function ModelMenu({
       onProviderChange={(id) => {
         if (id !== agentId) onAgentChange(id);
       }}
+      onRefresh={refresh}
+      refreshing={refreshing}
       disabled={disabled}
       render={
         <InputGroupButton
@@ -140,6 +165,7 @@ function ModelMenu({
         providers: t("chat.model.agents"),
         noModels: t("chat.model.noModels"),
         loading: t("chat.model.loading"),
+        refresh: t("chat.model.refresh"),
         results: (count) => t("chat.model.results", { count }),
         noMatches: (query) => t("chat.model.noMatches", { query }),
         capabilities: {
@@ -298,8 +324,8 @@ export function ChatModelSelector({
   agents: ChatAgentProfile[];
   /** The chat group's agent. */
   agentId: string;
-  /** Whether the open session is the chat group's agent. False while the
-   * session starts, or still belongs to the agent switched away from. */
+  /** Whether the agent's settings are known, from its session or from the
+   * catalog read at app start. */
   running: boolean;
   disabled: boolean;
   onChange: (configId: string, value: ChatConfigValue) => void;

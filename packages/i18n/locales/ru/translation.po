@@ -1037,6 +1037,9 @@ msgstr "Модель"
 msgid "chat.model.loading"
 msgstr "Запуск агента…"
 
+msgid "chat.model.refresh"
+msgstr "Обновить модели"
+
 msgid "chat.model.search"
 msgstr "Поиск моделей"
 

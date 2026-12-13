@@ -27,6 +27,9 @@ export const selectChatDialog = (state: RootState) => state.chat.dialog;
 export const selectChatSession = (state: RootState, threadId: string) =>
   state.chat.sessions[threadId];
 
+export const selectChatAgentCatalog = (state: RootState) =>
+  state.chat.agentCatalog;
+
 export const selectSortedChatGroups = createSelector(
   [selectAllChatGroups],
   (groups) => groups.toSorted((a, b) => Rank.sorter(a.orderHint, b.orderHint)),

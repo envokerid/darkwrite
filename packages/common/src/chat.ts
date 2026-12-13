@@ -240,6 +240,20 @@ export interface ChatAgentCommand {
   hint?: string;
 }
 
+/** What one agent offers, read from a throwaway session. */
+export interface ChatAgentCatalogEntry {
+  /** The agent's settings, with its own defaults as current values. */
+  configOptions: ChatConfigOption[];
+  commands: ChatAgentCommand[];
+  /** Set when the agent could not be started or asked. */
+  error?: string;
+}
+
+/** What each agent offers, keyed by agent profile id. Read when the app
+ * starts and when the user refreshes it, so the composer never waits for an
+ * agent. */
+export type ChatAgentCatalog = Record<string, ChatAgentCatalogEntry>;
+
 /** What the renderer knows about a thread's agent session. */
 export interface ChatSessionState {
   threadId: string;

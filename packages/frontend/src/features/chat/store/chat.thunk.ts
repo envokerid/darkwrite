@@ -148,12 +148,12 @@ export const saveChatAgentProfiles =
       .saveAgentProfiles(profiles)
       .andTee(() => dispatch(chatActions.setAgentProfiles(profiles)));
 
-/** Opens the thread's agent session, so its settings and commands show
- * before the first turn. Later changes arrive as session events. */
-export const openChatSession = (threadId: string) => (dispatch: AppDispatch) =>
+/** Asks every agent again what it offers, e.g. after the user changed an
+ * agent's models. */
+export const refreshChatAgentCatalog = () => (dispatch: AppDispatch) =>
   DarkwriteAPIClient.chat.session
-    .open(threadId)
-    .map((session) => dispatch(chatActions.setSession(session)));
+    .refreshCatalog()
+    .map((catalog) => dispatch(chatActions.setAgentCatalog(catalog)));
 
 /** Changes a setting of the thread's session, such as the model, and keeps
  * it for every thread of the group. */
@@ -167,18 +167,25 @@ export const setChatConfigOption =
   (dispatch: AppDispatch, getState: AppGetState) => {
     const group = selectChatGroupById(getState(), params.groupId);
     if (!group) return dwErrAsync("Chat not found.");
-    return DarkwriteAPIClient.chat.session
-      .setConfigOption(params.threadId, params.configId, params.value)
-      .andThen((session) => {
-        dispatch(chatActions.setSession(session));
-        return dispatch(
-          updateChatGroup({
-            id: group.id,
-            agentConfig: {
-              ...group.agentConfig,
-              [params.configId]: params.value,
-            },
-          }),
-        );
+    // Save first: the composer shows the saved value at once. A thread
+    // without a session gets it when its first message opens one.
+    return dispatch(
+      updateChatGroup({
+        id: group.id,
+        agentConfig: {
+          ...group.agentConfig,
+          [params.configId]: params.value,
+        },
+      }),
+    )
+      .andThen(() =>
+        DarkwriteAPIClient.chat.session.setConfigOption(
+          params.threadId,
+          params.configId,
+          params.value,
+        ),
+      )
+      .map((session) => {
+        if (session) dispatch(chatActions.setSession(session));
       });
   };

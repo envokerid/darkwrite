@@ -11,6 +11,7 @@ export const WindowEvent = {
   FILE_LINK_CREATED: "file-link-created",
   CHAT_STREAM_EVENT: "chat-stream-event",
   CHAT_SESSION_STATE: "chat-session-state",
+  CHAT_AGENT_CATALOG: "chat-agent-catalog",
 } as const;
 
 export const AppMenuEvent = {

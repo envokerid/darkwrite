@@ -28,16 +28,17 @@ import {
 } from "@/components/ai-elements/message-scroller";
 import { Spinner } from "@/components/ai-elements/spinner";
 import { useAppDispatch, useAppSelector } from "@/features/store/hooks";
+import { agentOfferOf } from "../lib/agent-settings";
 import { getThreadChat } from "../lib/chat-registry";
 import { turnBody } from "../lib/ipc-chat-transport";
 import { reportChatError } from "../lib/report-chat-error";
 import {
-  openChatSession,
   setChatConfigOption,
   updateChatGroup,
   updateChatThread,
 } from "../store/chat.thunk";
 import {
+  selectChatAgentCatalog,
   selectChatAgentProfiles,
   selectChatGroupById,
   selectChatSession,
@@ -86,6 +87,13 @@ function ThreadConversation({
   const agentName =
     profiles.find((p) => p.id === group?.agentProfileId)?.name ??
     session?.agentName;
+  const catalog = useAppSelector(selectChatAgentCatalog);
+  const offer = agentOfferOf({
+    session,
+    agentName: profiles.find((p) => p.id === group?.agentProfileId)?.name,
+    entry: group ? catalog[group.agentProfileId] : undefined,
+    saved: group?.agentConfig ?? null,
+  });
   const busy = status === "submitted" || status === "streaming";
   const [queued, setQueued] = useState<QueuedChatMessage[]>([]);
   // The message scroller only remembers anchors it scrolled to itself. Older
@@ -95,12 +103,7 @@ function ThreadConversation({
   const [history] = useState(() => new Set(messages.map((m) => m.id)));
   const body = turnBody(group?.agentConfig ?? null);
 
-  // Open the agent session early, so its models and commands show before
-  // the first message. Switching the group's agent opens the new one.
   const agentProfileId = group?.agentProfileId;
-  useEffect(() => {
-    if (agentProfileId) reportChatError(dispatch(openChatSession(threadId)));
-  }, [dispatch, threadId, agentProfileId]);
 
   const dispatchTurn = ({ text, files }: ChatPromptSubmission) => {
     // Name a fresh thread after its first message, as AnythingLLM does.
@@ -253,6 +256,8 @@ function ThreadConversation({
         <ChatPromptInput
           busy={busy}
           session={session}
+          agentSettings={offer?.settings}
+          commands={offer?.commands ?? []}
           agents={profiles}
           agentId={agentProfileId ?? ""}
           tokens={lastAnswer?.metadata?.tokens}

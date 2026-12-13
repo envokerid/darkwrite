@@ -1,4 +1,5 @@
 import type {
+  ChatAgentCatalog,
   ChatAgentProfile,
   ChatGroup,
   ChatGroupPatch,
@@ -45,6 +46,8 @@ export const chatSlice = createSlice({
     /** The agent session behind each thread that has one open, as the main
      * process last reported it. */
     sessions: {} as Record<string, ChatSessionState>,
+    /** The settings each agent offers, read when the app starts. */
+    agentCatalog: {} as ChatAgentCatalog,
   },
   reducers: {
     setAll: (
@@ -105,6 +108,9 @@ export const chatSlice = createSlice({
     },
     setSession: (state, action: PayloadAction<ChatSessionState>) => {
       state.sessions[action.payload.threadId] = action.payload;
+    },
+    setAgentCatalog: (state, action: PayloadAction<ChatAgentCatalog>) => {
+      state.agentCatalog = action.payload;
     },
   },
 });
