@@ -20,14 +20,14 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
 function Ring({ percent }: { percent: number }) {
   return (
-    <svg viewBox="0 0 16 16" className="size-3.5 -rotate-90" aria-hidden="true">
+    <svg viewBox="0 0 16 16" className="size-5 -rotate-90" aria-hidden="true">
       <circle
         cx="8"
         cy="8"
         r={RING_RADIUS}
         fill="none"
         strokeWidth="2"
-        className="stroke-muted"
+        className="stroke-neutral-700"
       />
       <circle
         cx="8"
@@ -38,7 +38,8 @@ function Ring({ percent }: { percent: number }) {
         strokeLinecap="round"
         strokeDasharray={RING_LENGTH}
         strokeDashoffset={RING_LENGTH * (1 - percent / 100)}
-        className="stroke-current"
+        // Nearly full turns red through the trigger's text color.
+        className={percent >= 90 ? "stroke-current" : "stroke-neutral-300"}
       />
     </svg>
   );
@@ -75,7 +76,7 @@ export function ChatContext({
         closeDelay={100}
         render={
           <InputGroupButton
-            size="sm"
+            size="icon-sm"
             variant="ghost"
             aria-label={t("chat.context.label", { percent: shown })}
             className={percent >= 90 ? "text-destructive" : undefined}
@@ -83,7 +84,6 @@ export function ChatContext({
         }
       >
         <Ring percent={percent} />
-        {shown}%
       </HoverCardTrigger>
       <HoverCardContent className="flex w-64 flex-col gap-3">
         <div className="flex items-center justify-between gap-3 text-sm">
