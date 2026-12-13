@@ -24,7 +24,6 @@ import {
   createChatGroup,
   createChatThread,
   setChatsSectionOpen,
-  toggleChatGroup,
 } from "../store/chat.thunk";
 import {
   selectChatGroupById,
@@ -182,18 +181,7 @@ function ChatGroupRow({
   return (
     <div
       tabIndex={0}
-      onClick={() =>
-        reportChatError(
-          dispatch(
-            toggleChatGroup({
-              groupId: id,
-              active,
-              expanded,
-              newThreadTitle: t("chat.thread.defaultTitle"),
-            }),
-          ),
-        )
-      }
+      onClick={() => dispatch(chatActions.toggleGroup(id))}
       className={rowClass}
     >
       {/* The icon turns into a fold chevron on hover, like note rows. */}
@@ -210,7 +198,7 @@ function ChatGroupRow({
       <span
         className={cn(
           "grow truncate",
-          expanded ? "font-medium" : "opacity-75 group-hover:opacity-100",
+          active ? "font-medium" : "opacity-75 group-hover:opacity-100",
         )}
       >
         {group.title}
