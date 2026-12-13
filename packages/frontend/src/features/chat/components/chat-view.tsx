@@ -34,6 +34,7 @@ import { reportChatError } from "../lib/report-chat-error";
 import {
   openChatSession,
   setChatConfigOption,
+  updateChatGroup,
   updateChatThread,
 } from "../store/chat.thunk";
 import {
@@ -83,8 +84,8 @@ function ThreadConversation({
   const session = useAppSelector((s) => selectChatSession(s, threadId));
   const profiles = useAppSelector(selectChatAgentProfiles);
   const agentName =
-    session?.agentName ??
-    profiles.find((p) => p.id === group?.agentProfileId)?.name;
+    profiles.find((p) => p.id === group?.agentProfileId)?.name ??
+    session?.agentName;
   const busy = status === "submitted" || status === "streaming";
   const [queued, setQueued] = useState<QueuedChatMessage[]>([]);
   // The message scroller only remembers anchors it scrolled to itself. Older
@@ -95,10 +96,11 @@ function ThreadConversation({
   const body = turnBody(group?.agentConfig ?? null);
 
   // Open the agent session early, so its models and commands show before
-  // the first message.
+  // the first message. Switching the group's agent opens the new one.
+  const agentProfileId = group?.agentProfileId;
   useEffect(() => {
-    reportChatError(dispatch(openChatSession(threadId)));
-  }, [dispatch, threadId]);
+    if (agentProfileId) reportChatError(dispatch(openChatSession(threadId)));
+  }, [dispatch, threadId, agentProfileId]);
 
   const dispatchTurn = ({ text, files }: ChatPromptSubmission) => {
     // Name a fresh thread after its first message, as AnythingLLM does.
@@ -251,7 +253,8 @@ function ThreadConversation({
         <ChatPromptInput
           busy={busy}
           session={session}
-          agentName={agentName}
+          agents={profiles}
+          agentId={agentProfileId ?? ""}
           tokens={lastAnswer?.metadata?.tokens}
           queued={queued}
           onSubmit={submit}
@@ -260,6 +263,11 @@ function ThreadConversation({
           }
           onStop={() => stop()}
           onConfigChange={changeConfig}
+          onAgentChange={(id) =>
+            reportChatError(
+              dispatch(updateChatGroup({ id: groupId, agentProfileId: id })),
+            )
+          }
         />
       </div>
     </div>

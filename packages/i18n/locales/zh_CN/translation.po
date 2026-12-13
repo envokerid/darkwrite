@@ -993,6 +993,37 @@ msgstr "删除此处之后的消息。文件保持不变。"
 msgid "chat.config.more"
 msgstr "更多设置"
 
+msgid "chat.model.agents"
+msgstr "智能体"
+
+msgid "chat.model.model"
+msgstr "模型"
+
+msgid "chat.model.loading"
+msgstr "正在启动智能体…"
+
+msgid "chat.model.search"
+msgstr "搜索模型"
+
+msgid "chat.model.clearSearch"
+msgstr "清除搜索"
+
+msgid "chat.model.noModels"
+msgstr "没有可用的模型"
+
+msgid "chat.model.results"
+msgid_plural "chat.model.results"
+msgstr[0] "{{count}} 个结果"
+
+msgid "chat.model.noMatches"
+msgstr "没有与“{{query}}”匹配的模型"
+
+msgid "chat.model.reasoning"
+msgstr "推理"
+
+msgid "chat.model.image"
+msgstr "图像"
+
 msgid "chat.context.cached"
 msgstr "缓存"
 

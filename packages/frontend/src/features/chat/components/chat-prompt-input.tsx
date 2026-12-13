@@ -1,5 +1,6 @@
 import type {
   ChatAgentCommand,
+  ChatAgentProfile,
   ChatConfigValue,
   ChatSessionState,
   ChatTokenUsage,
@@ -36,7 +37,6 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
-  InputGroupText,
   InputGroupTextarea,
 } from "@/components/ai-elements/input-group";
 import {
@@ -178,23 +178,28 @@ function QueuedMessages({
 export function ChatPromptInput({
   busy,
   session,
-  agentName,
+  agents,
+  agentId,
   tokens,
   queued,
   onSubmit,
   onRemoveQueued,
   onStop,
   onConfigChange,
+  onAgentChange,
 }: {
   busy: boolean;
   session: ChatSessionState | undefined;
-  agentName: string | undefined;
+  agents: ChatAgentProfile[];
+  /** The chat group's agent. */
+  agentId: string;
   tokens: ChatTokenUsage | undefined;
   queued: QueuedChatMessage[];
   onSubmit: (submission: ChatPromptSubmission) => void;
   onRemoveQueued: (id: string) => void;
   onStop: () => void;
   onConfigChange: (configId: string, value: ChatConfigValue) => void;
+  onAgentChange: (agentId: string) => void;
 }) {
   const { t } = useTranslation();
   const [text, setText] = useState("");
@@ -366,15 +371,19 @@ export function ChatPromptInput({
             <PaperclipIcon />
           </InputGroupButton>
           <div className="flex min-w-0 scroll-fade-x scrollbar-none items-center gap-1 overflow-x-auto">
-            {session ? (
-              <ChatModelSelector
-                options={session.configOptions}
-                disabled={busy}
-                onChange={onConfigChange}
-              />
-            ) : (
-              agentName && <InputGroupText>{agentName}</InputGroupText>
-            )}
+            <ChatModelSelector
+              options={session?.configOptions ?? []}
+              agents={agents}
+              agentId={agentId}
+              running={
+                session !== undefined &&
+                session.agentName ===
+                  agents.find((agent) => agent.id === agentId)?.name
+              }
+              disabled={busy}
+              onChange={onConfigChange}
+              onAgentChange={onAgentChange}
+            />
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-1">
             {session?.usage && (
