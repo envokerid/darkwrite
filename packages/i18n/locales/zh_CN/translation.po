@@ -857,3 +857,306 @@ msgstr "In a week"
 
 msgid "settings.appearance.openThemeFolder"
 msgstr "Open theme folder"
+
+msgid "sidebar.title.chats"
+msgstr "对话"
+
+msgid "sidebar.chats.newChat"
+msgstr "新对话"
+
+msgid "sidebar.chats.startChat"
+msgstr "开始对话"
+
+msgid "sidebar.chats.newThread"
+msgstr "新话题"
+
+msgid "sidebar.chats.options"
+msgstr "更多选项"
+
+msgid "sidebar.chats.rename"
+msgstr "重命名"
+
+msgid "sidebar.chats.delete"
+msgstr "删除"
+
+msgid "chat.group.defaultTitle"
+msgstr "新对话"
+
+msgid "chat.group.settings"
+msgstr "对话设置"
+
+msgid "chat.thread.defaultTitle"
+msgstr "新话题"
+
+msgid "chat.dialog.cancel"
+msgstr "取消"
+
+msgid "chat.dialog.save"
+msgstr "保存"
+
+msgid "chat.dialog.delete"
+msgstr "删除"
+
+msgid "chat.dialog.renameChat"
+msgstr "重命名对话"
+
+msgid "chat.dialog.renameThread"
+msgstr "重命名话题"
+
+msgid "chat.dialog.deleteChat"
+msgstr "删除“{{title}}”？"
+
+msgid "chat.dialog.deleteChatDescription"
+msgstr "将删除此对话及其所有话题和消息。智能体在对话文件夹中写入的文件会保留。"
+
+msgid "chat.dialog.deleteThread"
+msgstr "删除“{{title}}”？"
+
+msgid "chat.dialog.deleteThreadDescription"
+msgstr "将删除此话题及其消息。"
+
+msgid "chat.settings.description"
+msgstr "此对话中的所有话题都使用这些设置。"
+
+msgid "chat.settings.name"
+msgstr "名称"
+
+msgid "chat.settings.agent"
+msgstr "智能体"
+
+msgid "chat.settings.agentMissing"
+msgstr "选择智能体"
+
+msgid "chat.settings.instructions"
+msgstr "指令"
+
+msgid "chat.settings.instructionsPlaceholder"
+msgstr "例如：简要回答，并注明你引用的笔记。"
+
+msgid "chat.settings.instructionsHint"
+msgstr "更改从下一条消息起生效。智能体会带着话题的历史记录重新开始。"
+
+msgid "chat.empty.title"
+msgstr "你想探索什么？"
+
+msgid "chat.empty.description"
+msgstr "此话题中的消息将发送给 {{agent}}。"
+
+msgid "chat.input.placeholder"
+msgstr "随便问点什么…"
+
+msgid "chat.input.stop"
+msgstr "停止"
+
+msgid "chat.input.send"
+msgstr "发送"
+
+msgid "chat.message.copy"
+msgstr "复制"
+
+msgid "chat.message.retry"
+msgstr "重试"
+
+msgid "chat.reasoning.thinking"
+msgstr "思考中"
+
+msgid "chat.reasoning.thought"
+msgstr "思考过程"
+
+msgid "chat.tool.denied"
+msgstr "已拒绝：{{title}}"
+
+msgid "chat.permission.title"
+msgstr "允许此操作吗？"
+
+msgid "chat.permission.expired"
+msgstr "此请求已不再等待回复。"
+
+msgid "chat.chain.working"
+msgstr "正在处理"
+
+msgid "chat.chain.worked"
+msgstr "已完成 {{count}} 个步骤"
+
+msgid "chat.chain.workedFailed"
+msgstr "已完成 {{count}} 个步骤，{{failed}} 个失败"
+
+msgid "chat.checkpoint.label"
+msgstr "检查点 · 已更改 {{count}} 个文件"
+
+msgid "chat.checkpoint.restore"
+msgstr "恢复"
+
+msgid "chat.checkpoint.restoreHint"
+msgstr "删除此处之后的消息。文件保持不变。"
+
+msgid "chat.config.more"
+msgstr "更多设置"
+
+msgid "chat.context.cached"
+msgstr "缓存"
+
+msgid "chat.context.cost"
+msgstr "费用"
+
+msgid "chat.context.input"
+msgstr "输入"
+
+msgid "chat.context.label"
+msgstr "已使用 {{percent}}% 的上下文"
+
+msgid "chat.context.lastAnswer"
+msgstr "上一个回答"
+
+msgid "chat.context.output"
+msgstr "输出"
+
+msgid "chat.context.reasoning"
+msgstr "推理"
+
+msgid "chat.context.title"
+msgstr "上下文"
+
+msgid "chat.context.used"
+msgstr "已用上下文"
+
+msgid "chat.files.changed"
+msgstr "已更改文件：{{count}}（+{{additions}} −{{deletions}}）"
+
+msgid "chat.files.reveal"
+msgstr "在文件夹中显示"
+
+msgid "chat.input.attach"
+msgstr "附加文件"
+
+msgid "chat.input.fileTooBig"
+msgstr "{{name}} 超过 20 MB。"
+
+msgid "chat.input.fileUnreadable"
+msgstr "无法读取附加的文件。"
+
+msgid "chat.input.queue"
+msgstr "加入队列"
+
+msgid "chat.input.removeFile"
+msgstr "移除 {{name}}"
+
+msgid "chat.message.copied"
+msgstr "已复制"
+
+msgid "chat.message.edit"
+msgstr "编辑"
+
+msgid "chat.message.resend"
+msgstr "发送"
+
+msgid "chat.permission.cancel"
+msgstr "取消"
+
+msgid "chat.plan.completed"
+msgstr "已完成（{{count}}）"
+
+msgid "chat.plan.proposed"
+msgstr "建议的计划"
+
+msgid "chat.plan.todo"
+msgstr "待办（{{count}}）"
+
+msgid "chat.question.answered"
+msgstr "已回答 · {{answer}}"
+
+msgid "chat.question.cancelled"
+msgstr "问题已取消"
+
+msgid "chat.question.decline"
+msgstr "拒绝"
+
+msgid "chat.question.declined"
+msgstr "已拒绝回答"
+
+msgid "chat.question.expired"
+msgstr "此问题已不再等待回答。"
+
+msgid "chat.question.no"
+msgstr "否"
+
+msgid "chat.question.other"
+msgstr "其他回答（可选）"
+
+msgid "chat.question.placeholder"
+msgstr "输入你的回答"
+
+msgid "chat.question.submit"
+msgstr "发送回答"
+
+msgid "chat.question.yes"
+msgstr "是"
+
+msgid "chat.queue.remove"
+msgstr "从队列中移除"
+
+msgid "chat.queue.title"
+msgstr "排队的消息（{{count}}）"
+
+msgid "chat.reasoning.thoughtFor"
+msgstr "思考了 {{duration}}"
+
+msgid "chat.sources.newTab"
+msgstr "（在浏览器中打开）"
+
+msgid "chat.sources.used"
+msgstr "来源（{{count}}）"
+
+msgid "chat.stack.frame"
+msgstr "{{file}} 中的 {{name}}"
+
+msgid "chat.stack.libraryFrames"
+msgstr "库调用帧（{{count}}）"
+
+msgid "chat.subagent.done"
+msgstr "子代理：{{title}}"
+
+msgid "chat.subagent.failed"
+msgstr "子代理失败：{{title}}"
+
+msgid "chat.subagent.running"
+msgstr "子代理正在处理：{{title}}"
+
+msgid "chat.task.explored"
+msgstr "已查看（{{count}} 个步骤）"
+
+msgid "chat.task.exploring"
+msgstr "正在查看"
+
+msgid "chat.terminal.exited"
+msgstr "{{command}} 以代码 {{code}} 退出"
+
+msgid "chat.terminal.failed"
+msgstr "无法运行 {{command}}"
+
+msgid "chat.terminal.ran"
+msgstr "已运行 {{command}}"
+
+msgid "chat.terminal.running"
+msgstr "正在运行 {{command}}"
+
+msgid "chat.tests.failed"
+msgstr "{{count}} 个失败"
+
+msgid "chat.tests.ran"
+msgstr "已运行测试：{{summary}}"
+
+msgid "chat.tests.skipped"
+msgstr "{{count}} 个跳过"
+
+msgid "chat.tests.skippedTest"
+msgstr "已跳过 {{name}}"
+
+msgid "chat.tests.total"
+msgstr "{{count}} 个测试"
+
+msgid "chat.tool.fullOutput"
+msgstr "显示全部 {{count}} 行"
+
+msgid "chat.tool.lines"
+msgstr "{{count}} 行"

@@ -899,3 +899,306 @@ msgstr "Düzenleyici çöktü."
 msgid "editor.error.description"
 msgstr "Bir hatadan dolayı düzenleyici çöktü. Eğer düzenleyici yeniden yükledikten sonra sorun çıkmaya devam ederse, lütfen aşağıdaki hata bilgileriyle beraber GitHub'da durumu bildirin. Rahatsızlık için özür dileriz."
 
+
+msgid "sidebar.title.chats"
+msgstr "Sohbetler"
+
+msgid "sidebar.chats.newChat"
+msgstr "Yeni sohbet"
+
+msgid "sidebar.chats.startChat"
+msgstr "Sohbet başlat"
+
+msgid "sidebar.chats.newThread"
+msgstr "Yeni konu"
+
+msgid "sidebar.chats.options"
+msgstr "Diğer seçenekler"
+
+msgid "sidebar.chats.rename"
+msgstr "Yeniden adlandır"
+
+msgid "sidebar.chats.delete"
+msgstr "Sil"
+
+msgid "chat.group.defaultTitle"
+msgstr "Yeni sohbet"
+
+msgid "chat.group.settings"
+msgstr "Sohbet ayarları"
+
+msgid "chat.thread.defaultTitle"
+msgstr "Yeni konu"
+
+msgid "chat.dialog.cancel"
+msgstr "İptal"
+
+msgid "chat.dialog.save"
+msgstr "Kaydet"
+
+msgid "chat.dialog.delete"
+msgstr "Sil"
+
+msgid "chat.dialog.renameChat"
+msgstr "Sohbeti yeniden adlandır"
+
+msgid "chat.dialog.renameThread"
+msgstr "Konuyu yeniden adlandır"
+
+msgid "chat.dialog.deleteChat"
+msgstr "\"{{title}}\" silinsin mi?"
+
+msgid "chat.dialog.deleteChatDescription"
+msgstr "Sohbet, tüm konuları ve mesajlarıyla birlikte silinir. Ajanın sohbet klasörüne yazdığı dosyalar korunur."
+
+msgid "chat.dialog.deleteThread"
+msgstr "\"{{title}}\" silinsin mi?"
+
+msgid "chat.dialog.deleteThreadDescription"
+msgstr "Konu ve mesajları silinir."
+
+msgid "chat.settings.description"
+msgstr "Bu sohbetteki tüm konular bu ayarları kullanır."
+
+msgid "chat.settings.name"
+msgstr "Ad"
+
+msgid "chat.settings.agent"
+msgstr "Ajan"
+
+msgid "chat.settings.agentMissing"
+msgstr "Bir ajan seçin"
+
+msgid "chat.settings.instructions"
+msgstr "Talimatlar"
+
+msgid "chat.settings.instructionsPlaceholder"
+msgstr "Örneğin: kısa yanıt ver ve kullandığın notları belirt."
+
+msgid "chat.settings.instructionsHint"
+msgstr "Değişiklikler bir sonraki mesajdan itibaren geçerli olur. Ajan, konunun geçmişiyle yeniden başlar."
+
+msgid "chat.empty.title"
+msgstr "Neyi keşfetmek istersiniz?"
+
+msgid "chat.empty.description"
+msgstr "Bu konudaki mesajlar {{agent}} ajanına gider."
+
+msgid "chat.input.placeholder"
+msgstr "Bir şey sorun…"
+
+msgid "chat.input.stop"
+msgstr "Durdur"
+
+msgid "chat.input.send"
+msgstr "Gönder"
+
+msgid "chat.message.copy"
+msgstr "Kopyala"
+
+msgid "chat.message.retry"
+msgstr "Yeniden dene"
+
+msgid "chat.reasoning.thinking"
+msgstr "Düşünüyor"
+
+msgid "chat.reasoning.thought"
+msgstr "Düşünce"
+
+msgid "chat.tool.denied"
+msgstr "Reddedildi: {{title}}"
+
+msgid "chat.permission.title"
+msgstr "Bu işleme izin verilsin mi?"
+
+msgid "chat.permission.expired"
+msgstr "Bu istek artık yanıt beklemiyor."
+
+msgid "chat.chain.working"
+msgstr "Çalışıyor"
+
+msgid "chat.chain.worked"
+msgstr "{{count}} adımda çalıştı"
+
+msgid "chat.chain.workedFailed"
+msgstr "{{count}} adımda çalıştı, {{failed}} başarısız"
+
+msgid "chat.checkpoint.label"
+msgstr "Kontrol noktası · {{count}} dosya değişti"
+
+msgid "chat.checkpoint.restore"
+msgstr "Geri yükle"
+
+msgid "chat.checkpoint.restoreHint"
+msgstr "Bu noktadan sonraki mesajları kaldırır. Dosyalar olduğu gibi kalır."
+
+msgid "chat.config.more"
+msgstr "Diğer ayarlar"
+
+msgid "chat.context.cached"
+msgstr "Önbellekten"
+
+msgid "chat.context.cost"
+msgstr "Maliyet"
+
+msgid "chat.context.input"
+msgstr "Girdi"
+
+msgid "chat.context.label"
+msgstr "Bağlamın %{{percent}} kadarı kullanıldı"
+
+msgid "chat.context.lastAnswer"
+msgstr "Son yanıt"
+
+msgid "chat.context.output"
+msgstr "Çıktı"
+
+msgid "chat.context.reasoning"
+msgstr "Akıl yürütme"
+
+msgid "chat.context.title"
+msgstr "Bağlam"
+
+msgid "chat.context.used"
+msgstr "Kullanılan bağlam"
+
+msgid "chat.files.changed"
+msgstr "Değişen dosyalar: {{count}} (+{{additions}} −{{deletions}})"
+
+msgid "chat.files.reveal"
+msgstr "Klasörde göster"
+
+msgid "chat.input.attach"
+msgstr "Dosya ekle"
+
+msgid "chat.input.fileTooBig"
+msgstr "{{name}} 20 MB'tan büyük."
+
+msgid "chat.input.fileUnreadable"
+msgstr "Eklenen dosyalar okunamadı."
+
+msgid "chat.input.queue"
+msgstr "Mesajı sıraya ekle"
+
+msgid "chat.input.removeFile"
+msgstr "{{name}} dosyasını kaldır"
+
+msgid "chat.message.copied"
+msgstr "Kopyalandı"
+
+msgid "chat.message.edit"
+msgstr "Düzenle"
+
+msgid "chat.message.resend"
+msgstr "Gönder"
+
+msgid "chat.permission.cancel"
+msgstr "İptal"
+
+msgid "chat.plan.completed"
+msgstr "Tamamlanan ({{count}})"
+
+msgid "chat.plan.proposed"
+msgstr "Önerilen plan"
+
+msgid "chat.plan.todo"
+msgstr "Yapılacak ({{count}})"
+
+msgid "chat.question.answered"
+msgstr "Yanıtlandı · {{answer}}"
+
+msgid "chat.question.cancelled"
+msgstr "Soru iptal edildi"
+
+msgid "chat.question.decline"
+msgstr "Reddet"
+
+msgid "chat.question.declined"
+msgstr "Yanıtlanmadı"
+
+msgid "chat.question.expired"
+msgstr "Bu soru artık yanıt beklemiyor."
+
+msgid "chat.question.no"
+msgstr "Hayır"
+
+msgid "chat.question.other"
+msgstr "Başka bir yanıt (isteğe bağlı)"
+
+msgid "chat.question.placeholder"
+msgstr "Yanıtınızı yazın"
+
+msgid "chat.question.submit"
+msgstr "Yanıtı gönder"
+
+msgid "chat.question.yes"
+msgstr "Evet"
+
+msgid "chat.queue.remove"
+msgstr "Sıradan kaldır"
+
+msgid "chat.queue.title"
+msgstr "Sıradaki mesajlar ({{count}})"
+
+msgid "chat.reasoning.thoughtFor"
+msgstr "{{duration}} düşündü"
+
+msgid "chat.sources.newTab"
+msgstr "(tarayıcıda açılır)"
+
+msgid "chat.sources.used"
+msgstr "Kaynaklar ({{count}})"
+
+msgid "chat.stack.frame"
+msgstr "{{file}} içinde {{name}}"
+
+msgid "chat.stack.libraryFrames"
+msgstr "Kütüphane çerçeveleri ({{count}})"
+
+msgid "chat.subagent.done"
+msgstr "Alt ajan: {{title}}"
+
+msgid "chat.subagent.failed"
+msgstr "Alt ajan başarısız oldu: {{title}}"
+
+msgid "chat.subagent.running"
+msgstr "Alt ajan çalışıyor: {{title}}"
+
+msgid "chat.task.explored"
+msgstr "İncelendi ({{count}} adım)"
+
+msgid "chat.task.exploring"
+msgstr "İnceleniyor"
+
+msgid "chat.terminal.exited"
+msgstr "{{command}} {{code}} koduyla sonlandı"
+
+msgid "chat.terminal.failed"
+msgstr "{{command}} çalıştırılamadı"
+
+msgid "chat.terminal.ran"
+msgstr "Çalıştırıldı: {{command}}"
+
+msgid "chat.terminal.running"
+msgstr "Çalışıyor: {{command}}"
+
+msgid "chat.tests.failed"
+msgstr "{{count}} başarısız"
+
+msgid "chat.tests.ran"
+msgstr "Testler çalıştırıldı: {{summary}}"
+
+msgid "chat.tests.skipped"
+msgstr "{{count}} atlandı"
+
+msgid "chat.tests.skippedTest"
+msgstr "Atlandı: {{name}}"
+
+msgid "chat.tests.total"
+msgstr "{{count}} test"
+
+msgid "chat.tool.fullOutput"
+msgstr "Tüm {{count}} satırı göster"
+
+msgid "chat.tool.lines"
+msgstr "{{count}} satır"

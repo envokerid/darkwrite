@@ -2,6 +2,7 @@ import {
   type CheckUpdateFn,
   type DarkwriteIPCBridge,
   hydrateResultAsync,
+  type IChatAPI,
   type IDesktopAPI,
   type IEmbedAPI,
   type IFileLinkAPI,
@@ -34,6 +35,7 @@ export class DarkwriteAPIClient {
   static backup: typeof window.api.backup;
   static fileLink: IFileLinkAPI;
   static checkUpdate: CheckUpdateFn;
+  static chat: IChatAPI;
 
   static initialize() {
     const api = resultHydrationMiddleware(window.api);
@@ -47,5 +49,6 @@ export class DarkwriteAPIClient {
     DarkwriteAPIClient.backup = api.backup;
     DarkwriteAPIClient.fileLink = api.fileLink;
     DarkwriteAPIClient.checkUpdate = api.checkUpdate;
+    DarkwriteAPIClient.chat = api.chat;
   }
 }

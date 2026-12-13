@@ -1,4 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
+import { chatSlice } from "../chat/store/chat-slice";
 import { clientSlice } from "../client/store/client-slice";
 import editorMiddleware from "../editor/store/editor-middleware";
 import { editorSlice } from "../editor/store/editor-slice";
@@ -28,6 +29,7 @@ export function createAppStore() {
       [clientSlice.name]: clientSlice.reducer,
       [notesUiSlice.name]: notesUiSlice.reducer,
       [fileLinkSlice.name]: fileLinkSlice.reducer,
+      [chatSlice.name]: chatSlice.reducer,
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware()

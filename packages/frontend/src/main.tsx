@@ -15,6 +15,7 @@ import {
   checkForUpdatesOnStartup,
   correctWorkspaceState,
   initializeUserPrefs,
+  loadInitialChats,
   loadInitialClientInfo,
   loadInitialFileLinks,
   loadInitialNotes,
@@ -27,6 +28,7 @@ const renderApp = () =>
   correctWorkspaceState(store)
     .andThen(loadInitialFileLinks)
     .andThen(loadInitialNotes)
+    .andThen(loadInitialChats)
     .andThen(loadInitialClientInfo)
     .andThen(checkForUpdatesOnStartup)
     .andTee(() =>

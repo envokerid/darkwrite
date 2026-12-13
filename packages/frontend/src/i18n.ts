@@ -21,5 +21,8 @@ i18n
     detection: {
       caches: ["localStorage"],
     },
+    // React escapes rendered text. Escaping here as well would show values
+    // like "a && b" as "a &amp;&amp; b". Never pass t() output to raw HTML.
+    interpolation: { escapeValue: false },
   });
 export default i18n;

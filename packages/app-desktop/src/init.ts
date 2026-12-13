@@ -11,6 +11,10 @@ import log from "electron-log/main.js";
 import { okAsync } from "neverthrow";
 import { embedProtocolHandler } from "@/embed/embed-protocol-handler";
 import { BackupApiBridge } from "./api/backup.electron";
+import { AgentProfileService } from "./chat/agent-profile.service";
+import { ChatAPI } from "./chat/chat.handler";
+import { ChatService } from "./chat/chat.service";
+import { ChatStreamService } from "./chat/chat-stream.service";
 import { setupCsp } from "./csp";
 import { db, initDatabase, migrateDatabaseOrExit } from "./db";
 import { initDevtools } from "./debug/server";
@@ -38,6 +42,7 @@ import { SettingsService } from "./settings/settings.service";
 import { ThemeAPI } from "./theme/theme.handler";
 import { ThemeService } from "./theme/theme.service";
 import { type HandlerImplements, handler } from "./types";
+import { WindowEvent } from "./types/window-events";
 import {
   constructWindow,
   setupWindowEvents as setupBrowserWindowEvents,
@@ -132,6 +137,19 @@ export async function init() {
   const fileLinkService = FileLinkService(db);
   const noteQueryService = NoteQueryService(db);
   const noteService = NoteService(db, documentService);
+  const chatService = ChatService(db);
+  const agentProfileService = AgentProfileService(Paths.CHAT_AGENTS_PATH);
+  const chatStreamService = ChatStreamService({
+    chatService,
+    agentProfiles: agentProfileService,
+    workspacesDir: Paths.CHAT_WORKSPACES_DIR,
+    clientVersion: app.getVersion(),
+    broadcast: (state) => {
+      for (const window of BrowserWindow.getAllWindows())
+        window.webContents.send(WindowEvent.CHAT_SESSION_STATE, state);
+    },
+  });
+  app.on("will-quit", chatStreamService.dispose);
 
   const apiBridge: HandlerImplements<DarkwriteIPCBridge> = {
     theme: ThemeAPI(themeService),
@@ -144,6 +162,7 @@ export async function init() {
     embed: EmbedAPI(embedService),
     workspace: WorkspaceAPI(workspaceService),
     note: NoteAPI(noteService, noteQueryService, documentService),
+    chat: ChatAPI(chatService, chatStreamService, agentProfileService),
     checkUpdate: updateCheckHandler,
     showAppMenu: handler(() => {
       showAppMenu();
@@ -157,7 +176,8 @@ export async function init() {
   await workspaceService
     .initializeDefaultWorkspace()
     .orElse(bail)
-    .andThen(settingsService.loadFromFile);
+    .andThen(settingsService.loadFromFile)
+    .andThen(agentProfileService.load);
 
   // must happen after settings are loaded and before the menu is built
   initI18n(settingsService.getSettings().client.language);

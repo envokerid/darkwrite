@@ -1,5 +1,19 @@
 import type { ResultAsync } from "neverthrow";
 import type {
+  ChatAgentProfile,
+  ChatAnswerValue,
+  ChatConfigValue,
+  ChatGroup,
+  ChatGroupPatch,
+  ChatListResponseDTO,
+  ChatSessionState,
+  ChatStreamEvent,
+  ChatStreamStartRequest,
+  ChatThread,
+  ChatThreadPatch,
+  DarkwriteChatMessage,
+} from "./chat";
+import type {
   DarkwriteDesktopClientInfo,
   UpdateServerResponse,
 } from "./client";
@@ -155,6 +169,63 @@ export interface IFileLinkAPI {
   getAll: () => ApiResult<FileLinkMetadata[]>;
 }
 
+export interface IChatStreamAPI {
+  /** Starts an agent turn. Chunks arrive through
+   * `WindowEvents.onChatStreamEvent` with the same `streamId`. Resolves once
+   * the turn has been handed to the agent, not when it ends. */
+  start: (request: ChatStreamStartRequest) => ApiResult<void>;
+  cancel: (streamId: string) => NoReturn;
+  /** Answers a permission request the agent raised during a turn. Pass
+   * `null` to cancel the request. */
+  respondPermission: (
+    streamId: string,
+    approvalId: string,
+    optionId: string | null,
+  ) => ApiResult<void>;
+  /** Answers a question the agent asked during a turn. Pass `null` to
+   * decline it. */
+  respondQuestion: (
+    streamId: string,
+    questionId: string,
+    answers: Record<string, ChatAnswerValue> | null,
+  ) => ApiResult<void>;
+}
+
+/** The agent session behind a thread. Sessions are opened on demand and
+ * pushed to the renderer through `WindowEvents.onChatSessionState`. */
+export interface IChatSessionAPI {
+  /** Opens the thread's session if it is not open yet. */
+  open: (threadId: string) => ApiResult<ChatSessionState>;
+  /** Changes a session setting, such as the model. */
+  setConfigOption: (
+    threadId: string,
+    configId: string,
+    value: ChatConfigValue,
+  ) => ApiResult<ChatSessionState>;
+}
+
+export interface IChatAPI {
+  getAll: () => ApiResult<ChatListResponseDTO>;
+  createGroup: (group: ChatGroup, firstThread: ChatThread) => ApiResult<void>;
+  updateGroup: (patch: ChatGroupPatch) => ApiResult<void>;
+  /** Deletes the group with its threads and messages. */
+  deleteGroup: (id: string) => ApiResult<void>;
+  createThread: (thread: ChatThread) => ApiResult<void>;
+  updateThread: (patch: ChatThreadPatch) => ApiResult<void>;
+  /** Deletes the thread with its messages. */
+  deleteThread: (id: string) => ApiResult<void>;
+  getMessages: (threadId: string) => ApiResult<DarkwriteChatMessage[]>;
+  /** Replaces every stored message of the thread. */
+  saveMessages: (
+    threadId: string,
+    messages: DarkwriteChatMessage[],
+  ) => ApiResult<void>;
+  getAgentProfiles: () => ApiResult<ChatAgentProfile[]>;
+  saveAgentProfiles: (profiles: ChatAgentProfile[]) => ApiResult<void>;
+  stream: IChatStreamAPI;
+  session: IChatSessionAPI;
+}
+
 /** Desktop specific bridge. This is decorated with IEmbedAPI on the frontend */
 export interface DesktopEmbedAPI {
   createFromLocalFile: (
@@ -181,6 +252,7 @@ export type DarkwriteIPCBridge = {
   backup: IBackupAPI;
   onboarding: IOnboardingAPI;
   fileLink: IFileLinkAPI;
+  chat: IChatAPI;
   checkUpdate: CheckUpdateFn;
   showAppMenu: () => NoReturn;
 };
@@ -192,6 +264,9 @@ export interface WindowEvents {
   /** Fired whenever a file link is created in any window, so every
    * window can keep its in-memory file link list in sync. */
   onFileLinkCreated: (callback: (link: FileLinkMetadata) => void) => void;
+  /** Fired for every chunk of a running chat turn, and once when it ends. */
+  onChatStreamEvent: (callback: (event: ChatStreamEvent) => void) => void;
+  onChatSessionState: (callback: (state: ChatSessionState) => void) => void;
   menu: {
     onCreateNote: (callback: () => void) => void;
   };
