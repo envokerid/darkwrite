@@ -11,7 +11,7 @@ import {
   FileTextIcon,
   ImageIcon,
   ListPlusIcon,
-  PaperclipIcon,
+  PlusIcon,
   SquareIcon,
   XIcon,
 } from "lucide-react";
@@ -368,7 +368,7 @@ export function ChatPromptInput({
             aria-label={t("chat.input.attach")}
             onClick={() => fileInput.current?.click()}
           >
-            <PaperclipIcon />
+            <PlusIcon />
           </InputGroupButton>
           <div className="flex min-w-0 scroll-fade-x scrollbar-none items-center gap-1 overflow-x-auto">
             <ChatModelSelector
