@@ -9,7 +9,7 @@
     "format": "biome format --write .",
     "test": "vitest run",
     "test:watch": "vitest watch",
-    "typecheck": "tsc --noEmit --project tsconfig.json"
+    "typecheck": "tsrs --noEmit --fast --project tsconfig.json"
   },
   "dependencies": {
     "@ai-sdk/react": "4.0.201",
@@ -118,6 +118,7 @@
     "postcss": "^8.5.6",
     "postcss-import": "^16.1.1",
     "tailwindcss": "catalog:",
+    "tsrs": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-svgr": "^5.2.0",

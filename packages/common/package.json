@@ -12,7 +12,7 @@
   "scripts": {
     "format": "biome format --write .",
     "lint": "biome lint --error-on-warnings .",
-    "typecheck": "tsc --noEmit --project tsconfig.json",
+    "typecheck": "tsrs --noEmit --fast --project tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest watch",
     "build": "vite build"
@@ -33,6 +33,7 @@
     "@types/lodash": "catalog:",
     "@types/node": "catalog:",
     "@types/showdown": "^2.0.6",
+    "tsrs": "catalog:",
     "vite-plugin-dts": "^4.5.4"
   },
   "packageManager": "pnpm@12.3.4"
