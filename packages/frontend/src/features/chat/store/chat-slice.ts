@@ -39,6 +39,9 @@ export const chatSlice = createSlice({
     threads: chatThreadAdapter.getInitialState(),
     agentProfiles: [] as ChatAgentProfile[],
     sectionOpen: true,
+    /** The open group, when its threads are folded away in the sidebar.
+     * Only the open group can show its threads, so one id is enough. */
+    collapsedGroupId: null as string | null,
     dialog: null as ChatDialog | null,
     /** The agent session behind each thread that has one open, as the main
      * process last reported it. */
@@ -82,6 +85,9 @@ export const chatSlice = createSlice({
     },
     setSectionOpen: (state, action: PayloadAction<boolean>) => {
       state.sectionOpen = action.payload;
+    },
+    setCollapsedGroup: (state, action: PayloadAction<string | null>) => {
+      state.collapsedGroupId = action.payload;
     },
     openDialog: (state, action: PayloadAction<ChatDialog>) => {
       state.dialog = action.payload;
