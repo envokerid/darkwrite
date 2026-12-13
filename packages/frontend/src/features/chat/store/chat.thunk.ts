@@ -5,11 +5,9 @@ import {
   type ChatGroupPatch,
   ChatThread,
   type ChatThreadPatch,
-  type DwResultAsync,
   dwErrAsync,
   Rank,
 } from "@darkwrite/common";
-import { okAsync } from "neverthrow";
 import { DarkwriteAPIClient } from "@/api/api-client";
 import { navigateHome } from "@/features/navigation/navigator";
 import type { AppDispatch, AppGetState } from "@/features/store/types";
@@ -110,7 +108,7 @@ export const deleteChatGroup =
 export const createChatThread =
   (groupId: string, title: string) => (dispatch: AppDispatch) => {
     const thread = ChatThread.new({ groupId, title });
-    dispatch(chatActions.setCollapsedGroup(null));
+    dispatch(chatActions.expandGroup(groupId));
     dispatch(chatActions.upsertThreads([thread]));
     return DarkwriteAPIClient.chat
       .createThread(thread)
@@ -142,40 +140,6 @@ export const deleteChatThread =
     return DarkwriteAPIClient.chat
       .deleteThread(id)
       .orTee(() => dispatch(chatActions.upsertThreads([thread])));
-  };
-
-/** Folds the open group's threads away in the sidebar, or shows them
- * again. Expanding any other group opens it. */
-export const toggleChatGroup =
-  (params: {
-    groupId: string;
-    active: boolean;
-    expanded: boolean;
-    newThreadTitle: string;
-  }) =>
-  (dispatch: AppDispatch): DwResultAsync<unknown> => {
-    const { groupId, active, expanded, newThreadTitle } = params;
-    if (expanded) {
-      dispatch(chatActions.setCollapsedGroup(groupId));
-      return okAsync(undefined);
-    }
-    if (active) {
-      dispatch(chatActions.setCollapsedGroup(null));
-      return okAsync(undefined);
-    }
-    return dispatch(openChatGroup(groupId, newThreadTitle));
-  };
-
-/** Opens the newest thread of a group, or starts one if it has none. */
-export const openChatGroup =
-  (groupId: string, newThreadTitle: string) =>
-  (dispatch: AppDispatch, getState: AppGetState): DwResultAsync<ChatThread> => {
-    dispatch(chatActions.setCollapsedGroup(null));
-    const threads = selectThreadsOfGroup(getState(), groupId);
-    const latest = threads.at(-1);
-    if (!latest) return dispatch(createChatThread(groupId, newThreadTitle));
-    navigateToChatThread(groupId, latest.id);
-    return okAsync(latest);
   };
 
 export const saveChatAgentProfiles =

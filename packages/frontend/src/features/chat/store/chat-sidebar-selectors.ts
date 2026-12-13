@@ -1,7 +1,7 @@
 import { createSelector } from "@reduxjs/toolkit";
 import type { RootState } from "@/features/store/types";
 import {
-  selectChatCollapsedGroupId,
+  selectChatExpandedGroupIds,
   selectChatsSectionOpen,
   selectSortedChatGroups,
   selectThreadsByGroup,
@@ -28,22 +28,22 @@ export const CHAT_TREE_TYPES = new Set<string>([
 export const isChatTreeItem = (item: { type: string }): item is ChatTreeItem =>
   CHAT_TREE_TYPES.has(item.type);
 
-/** Like AnythingLLM, only the active group shows its threads, unless they
- * are folded away. A "New thread" row closes each tree, so its connector is
- * the only L-shaped one. */
+/** Each group shows its threads while it is expanded, independently of the
+ * others. A "New thread" row closes each tree, so its connector is the only
+ * L-shaped one. */
 export const selectChatSidebarTree = createSelector(
   [
     selectChatsSectionOpen,
     selectSortedChatGroups,
     selectThreadsByGroup,
-    selectChatCollapsedGroupId,
+    selectChatExpandedGroupIds,
     (_: RootState, activeGroupId: string | null) => activeGroupId,
   ],
   (
     open,
     groups,
     threadsByGroup,
-    collapsedGroupId,
+    expandedGroupIds,
     activeGroupId,
   ): ChatTreeItem[] => {
     const items: ChatTreeItem[] = [
@@ -57,7 +57,7 @@ export const selectChatSidebarTree = createSelector(
     }
     for (const group of groups) {
       const active = group.id === activeGroupId;
-      const expanded = active && group.id !== collapsedGroupId;
+      const expanded = expandedGroupIds.includes(group.id);
       items.push({ type: "chatGroup", id: group.id, active, expanded });
       if (!expanded) continue;
       for (const thread of threadsByGroup[group.id] ?? [])
