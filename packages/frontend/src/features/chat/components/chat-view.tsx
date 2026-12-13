@@ -5,7 +5,7 @@ import {
   generateId,
 } from "@darkwrite/common";
 import type { FileUIPart } from "ai";
-import { MessagesSquareIcon, RotateCcwIcon, Settings2Icon } from "lucide-react";
+import { MessagesSquareIcon, RotateCcwIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -27,7 +27,6 @@ import {
   MessageScrollerViewport,
 } from "@/components/ai-elements/message-scroller";
 import { Spinner } from "@/components/ai-elements/spinner";
-import { TextTooltip } from "@/components/ui/tooltip";
 import { useAppDispatch, useAppSelector } from "@/features/store/hooks";
 import { getThreadChat } from "../lib/chat-registry";
 import { turnBody } from "../lib/ipc-chat-transport";
@@ -43,7 +42,6 @@ import {
   selectChatSession,
   selectChatThreadById,
 } from "../store/chat-selectors";
-import { chatActions } from "../store/chat-slice";
 import { ChatMessage } from "./chat-message";
 import {
   ChatPromptInput,
@@ -176,20 +174,6 @@ function ThreadConversation({
             {agentName && ` · ${agentName}`}
           </div>
         </div>
-        <TextTooltip text={t("chat.group.settings")}>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("chat.group.settings")}
-            onClick={() =>
-              dispatch(
-                chatActions.openDialog({ kind: "groupSettings", id: groupId }),
-              )
-            }
-          >
-            <Settings2Icon />
-          </Button>
-        </TextTooltip>
       </div>
       <MessageScrollerProvider autoScroll defaultScrollPosition="end">
         <MessageScroller className="grow">
