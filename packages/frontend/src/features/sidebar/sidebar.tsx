@@ -16,6 +16,7 @@ import { FlatNoteList } from "../note/components/flat-note-list";
 import { TrashWidget } from "../note/components/trash";
 import { showSearch } from "../search/search-state";
 import SettingsDialog from "../settings/settings-dialog";
+import { UndoBar } from "../undo/components/undo-bar";
 import AppMenu from "./app-menu";
 import { CreateChatButton } from "./create-chat-button";
 import { CreatePageButton } from "./create-page-button";
@@ -80,6 +81,7 @@ export function Sidebar(props: SidebarProps) {
         style={{ boxShadow: "0px -2px 12px var(--background)" }}
         className="p-2 pb-2 gap-1 grid grid-cols-[1fr_auto] z-1 bg-background"
       >
+        <UndoBar className="col-span-2" />
         <TrashWidget />
         <WorkspaceSwitcher />
         <SettingsDialog>

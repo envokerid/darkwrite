@@ -12,8 +12,6 @@ export const clearTrashSuccessToast = () =>
 export const clearTrashFailToast = () =>
   notify.error(t("toast.clearTrash.error"));
 
-export const trashSuccessToast = () =>
-  notify.success(t("toast.trashPage.success"));
 export const trashFailToast = () => notify.error(t("toast.trashPage.error"));
 
 export const restoreSuccessToast = () =>

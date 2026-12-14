@@ -2,10 +2,6 @@ import type React from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
   Button,
   Dialog,
   DialogContent,
@@ -23,12 +19,7 @@ import {
 } from "@/components/ui";
 import { useAppDispatch, useAppSelector } from "@/features/store/hooks";
 import { reportChatError } from "../lib/report-chat-error";
-import {
-  deleteChatGroup,
-  deleteChatThread,
-  updateChatGroup,
-  updateChatThread,
-} from "../store/chat.thunk";
+import { updateChatGroup, updateChatThread } from "../store/chat.thunk";
 import {
   selectChatAgentProfiles,
   selectChatDialog,
@@ -90,42 +81,6 @@ function RenameDialog({
   );
 }
 
-function DeleteDialog({
-  title,
-  description,
-  onDelete,
-}: {
-  title: string;
-  description: string;
-  onDelete: () => void;
-}) {
-  const { t } = useTranslation();
-  const close = useCloseDialog();
-  return (
-    <AlertDialog open onOpenChange={(open) => !open && close()}>
-      <AlertDialogContent className="max-w-96!">
-        <AlertDialogTitle>{title}</AlertDialogTitle>
-        <AlertDialogDescription>{description}</AlertDialogDescription>
-        <div className="flex justify-end gap-2">
-          <Button variant="secondary" className="w-1/2" onClick={close}>
-            {t("chat.dialog.cancel")}
-          </Button>
-          <Button
-            variant="destructive"
-            className="w-1/2"
-            onClick={() => {
-              onDelete();
-              close();
-            }}
-          >
-            {t("chat.dialog.delete")}
-          </Button>
-        </div>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
-
 function RenameGroupDialog({ id }: { id: string }) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
@@ -154,34 +109,6 @@ function RenameThreadDialog({ id }: { id: string }) {
       onSave={(title) =>
         reportChatError(dispatch(updateChatThread({ id, title })))
       }
-    />
-  );
-}
-
-function DeleteGroupDialog({ id }: { id: string }) {
-  const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-  const group = useAppSelector((state) => selectChatGroupById(state, id));
-  if (!group) return null;
-  return (
-    <DeleteDialog
-      title={t("chat.dialog.deleteChat", { title: group.title })}
-      description={t("chat.dialog.deleteChatDescription")}
-      onDelete={() => reportChatError(dispatch(deleteChatGroup(id)))}
-    />
-  );
-}
-
-function DeleteThreadDialog({ id }: { id: string }) {
-  const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-  const thread = useAppSelector((state) => selectChatThreadById(state, id));
-  if (!thread) return null;
-  return (
-    <DeleteDialog
-      title={t("chat.dialog.deleteThread", { title: thread.title })}
-      description={t("chat.dialog.deleteThreadDescription")}
-      onDelete={() => reportChatError(dispatch(deleteChatThread(id)))}
     />
   );
 }
@@ -302,10 +229,6 @@ export function ChatDialogs() {
       return <RenameGroupDialog key={key} id={dialog.id} />;
     case "renameThread":
       return <RenameThreadDialog key={key} id={dialog.id} />;
-    case "deleteGroup":
-      return <DeleteGroupDialog key={key} id={dialog.id} />;
-    case "deleteThread":
-      return <DeleteThreadDialog key={key} id={dialog.id} />;
     case "groupSettings":
       return <GroupSettingsDialog key={key} id={dialog.id} />;
   }

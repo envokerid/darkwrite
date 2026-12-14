@@ -14,6 +14,9 @@ export interface ChatGroup {
   /** Session config the agent should use, such as its model and effort,
    * keyed by ACP config option id. Applied to every thread of the group. */
   agentConfig: ChatAgentConfig | null;
+  /** Set while the group is archived: hidden from the sidebar, kept on
+   * disk, restorable. */
+  archivedAt: string | null;
   createdAt: string;
   modifiedAt: string;
 }
@@ -27,6 +30,9 @@ export interface ChatThread {
   id: string;
   groupId: string;
   title: string;
+  /** Set while the thread is archived: hidden from the sidebar, kept on
+   * disk, restorable. */
+  archivedAt: string | null;
   createdAt: string;
   modifiedAt: string;
 }
@@ -299,6 +305,7 @@ export const ChatGroup = {
       id: generateId(),
       systemPrompt: null,
       agentConfig: null,
+      archivedAt: null,
       createdAt: now,
       modifiedAt: now,
       ...params,
@@ -309,7 +316,13 @@ export const ChatGroup = {
 export const ChatThread = {
   new: (params: Pick<ChatThread, "groupId" | "title">): ChatThread => {
     const now = new Date().toISOString();
-    return { id: generateId(), createdAt: now, modifiedAt: now, ...params };
+    return {
+      id: generateId(),
+      archivedAt: null,
+      createdAt: now,
+      modifiedAt: now,
+      ...params,
+    };
   },
 };
 

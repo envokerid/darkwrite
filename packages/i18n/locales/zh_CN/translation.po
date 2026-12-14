@@ -17,7 +17,7 @@ msgid "sidebar.button.settings"
 msgstr "设置"
 
 msgid "sidebar.button.trash"
-msgstr "回收站"
+msgstr "已归档"
 
 msgid "sidebar.button.hideSidebar"
 msgstr "隐藏侧边栏"
@@ -74,7 +74,7 @@ msgid "sidebar.trash.delete"
 msgstr "永久删除"
 
 msgid "sidebar.trash.search"
-msgstr "在回收站中搜索"
+msgstr "在已归档中搜索"
 
 msgid "sidebar.trash.empty"
 msgstr "清空回收站"
@@ -685,9 +685,6 @@ msgstr "页面已删除。"
 msgid "toast.deletePage.error"
 msgstr "删除页面失败"
 
-msgid "toast.trashPage.success"
-msgstr "页面已移入回收站。"
-
 msgid "toast.trashPage.error"
 msgstr "将页面移入回收站失败。"
 
@@ -873,11 +870,8 @@ msgstr "新话题"
 msgid "sidebar.chats.options"
 msgstr "更多选项"
 
-msgid "sidebar.chats.rename"
-msgstr "重命名"
-
-msgid "sidebar.chats.delete"
-msgstr "删除"
+msgid "sidebar.chats.archive"
+msgstr "归档"
 
 msgid "chat.group.defaultTitle"
 msgstr "新对话"
@@ -894,26 +888,11 @@ msgstr "取消"
 msgid "chat.dialog.save"
 msgstr "保存"
 
-msgid "chat.dialog.delete"
-msgstr "删除"
-
 msgid "chat.dialog.renameChat"
 msgstr "重命名对话"
 
 msgid "chat.dialog.renameThread"
 msgstr "重命名话题"
-
-msgid "chat.dialog.deleteChat"
-msgstr "删除“{{title}}”？"
-
-msgid "chat.dialog.deleteChatDescription"
-msgstr "将删除此对话及其所有话题和消息。智能体在对话文件夹中写入的文件会保留。"
-
-msgid "chat.dialog.deleteThread"
-msgstr "删除“{{title}}”？"
-
-msgid "chat.dialog.deleteThreadDescription"
-msgstr "将删除此话题及其消息。"
 
 msgid "chat.settings.description"
 msgstr "此对话中的所有话题都使用这些设置。"
@@ -1194,3 +1173,24 @@ msgstr "显示全部 {{count}} 行"
 
 msgid "chat.tool.lines"
 msgstr "{{count}} 行"
+
+msgid "undo.undo"
+msgstr "撤销"
+
+msgid "undo.chatArchived"
+msgstr "对话已归档"
+
+msgid "undo.threadArchived"
+msgstr "话题已归档"
+
+msgid "undo.chatDeleted"
+msgstr "对话已删除"
+
+msgid "undo.threadDeleted"
+msgstr "话题已删除"
+
+msgid "undo.noteTrashed"
+msgstr "笔记已归档"
+
+msgid "undo.noteDeleted"
+msgstr "笔记已删除"

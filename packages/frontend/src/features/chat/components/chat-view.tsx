@@ -5,7 +5,13 @@ import {
   generateId,
 } from "@darkwrite/common";
 import type { FileUIPart } from "ai";
-import { MessagesSquareIcon, RotateCcwIcon } from "lucide-react";
+import {
+  Ellipsis,
+  MessagesSquareIcon,
+  Pencil,
+  RotateCcwIcon,
+  Settings2,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -27,6 +33,13 @@ import {
   MessageScrollerViewport,
 } from "@/components/ai-elements/message-scroller";
 import { Spinner } from "@/components/ai-elements/spinner";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui";
+import { TextTooltip } from "@/components/ui/tooltip";
 import { useAppDispatch, useAppSelector } from "@/features/store/hooks";
 import { agentOfferOf } from "../lib/agent-settings";
 import { getThreadChat } from "../lib/chat-registry";
@@ -44,6 +57,7 @@ import {
   selectChatSession,
   selectChatThreadById,
 } from "../store/chat-selectors";
+import { type ChatDialog, chatActions } from "../store/chat-slice";
 import { ChatMessage } from "./chat-message";
 import {
   ChatPromptInput,
@@ -55,6 +69,54 @@ const TITLE_LENGTH = 60;
 
 const ENTER_ANIMATION =
   "animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none";
+
+/** Settings and renaming for the open chat and thread. */
+function ChatHeaderMenu({
+  groupId,
+  threadId,
+}: {
+  groupId: string;
+  threadId: string;
+}) {
+  const { t } = useTranslation();
+  const dispatch = useAppDispatch();
+  const open = (dialog: ChatDialog) => dispatch(chatActions.openDialog(dialog));
+  return (
+    <DropdownMenu modal={false}>
+      <TextTooltip text={t("sidebar.chats.options")}>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("sidebar.chats.options")}
+          >
+            <Ellipsis />
+          </Button>
+        </DropdownMenuTrigger>
+      </TextTooltip>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem
+          onSelect={() => open({ kind: "groupSettings", id: groupId })}
+        >
+          <Settings2 />
+          {t("chat.group.settings")}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onSelect={() => open({ kind: "renameGroup", id: groupId })}
+        >
+          <Pencil />
+          {t("chat.dialog.renameChat")}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onSelect={() => open({ kind: "renameThread", id: threadId })}
+        >
+          <Pencil />
+          {t("chat.dialog.renameThread")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 const filesOf = (message: DarkwriteChatMessage) =>
   message.parts.filter((p): p is FileUIPart => p.type === "file");
@@ -179,6 +241,7 @@ function ThreadConversation({
             {agentName && ` · ${agentName}`}
           </div>
         </div>
+        <ChatHeaderMenu groupId={groupId} threadId={threadId} />
       </div>
       <MessageScrollerProvider autoScroll defaultScrollPosition="end">
         <MessageScroller className="grow">

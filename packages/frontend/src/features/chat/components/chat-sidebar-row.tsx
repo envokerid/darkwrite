@@ -1,33 +1,24 @@
-import {
-  ChevronRight,
-  Ellipsis,
-  MessagesSquare,
-  Pencil,
-  Plus,
-  Settings2,
-  Trash2,
-} from "lucide-react";
+import { Archive, ChevronRight, MessagesSquare, Plus } from "lucide-react";
 import type React from "react";
 import { useTranslation } from "react-i18next";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui";
 import { TextTooltip } from "@/components/ui/tooltip";
 import { useAppDispatch, useAppSelector } from "@/features/store/hooks";
 import { cn } from "@/lib/utils";
 import { useNewChat } from "../hooks/use-new-chat";
 import { type ChatRoute, navigateToChatThread } from "../lib/chat-navigation";
 import { reportChatError } from "../lib/report-chat-error";
-import { createChatThread, setChatsSectionOpen } from "../store/chat.thunk";
+import {
+  archiveChatGroup,
+  archiveChatThread,
+  createChatThread,
+  setChatsSectionOpen,
+} from "../store/chat.thunk";
 import {
   selectChatGroupById,
   selectChatThreadById,
 } from "../store/chat-selectors";
 import type { ChatTreeItem } from "../store/chat-sidebar-selectors";
-import { type ChatDialog, chatActions } from "../store/chat-slice";
+import { chatActions } from "../store/chat-slice";
 
 const rowClass =
   "group flex h-full w-full min-w-0 items-center gap-2 rounded-md p-1.5 " +
@@ -42,38 +33,22 @@ const rowButtonClass =
 
 const stop = (event: React.SyntheticEvent) => event.stopPropagation();
 
-type MenuEntry = {
-  label: string;
-  icon: React.ReactNode;
-  dialog: ChatDialog;
-  destructive?: boolean;
-};
-
-function RowMenu({ label, entries }: { label: string; entries: MenuEntry[] }) {
-  const dispatch = useAppDispatch();
+/** Hides a row's group or thread from the sidebar. Shown on hover. */
+function ArchiveButton({ onArchive }: { onArchive: () => void }) {
+  const { t } = useTranslation();
   return (
-    // Non-modal, so closing it never leaves pointer events off when the
-    // chosen entry opens a dialog.
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <button aria-label={label} onClick={stop} className={rowButtonClass}>
-          <Ellipsis className="size-4" />
-        </button>
-      </DropdownMenuTrigger>
-      {/* React events bubble through portals; keep them off the row. */}
-      <DropdownMenuContent align="start" onClick={stop} onKeyDown={stop}>
-        {entries.map((entry) => (
-          <DropdownMenuItem
-            key={entry.dialog.kind}
-            variant={entry.destructive ? "destructive" : "default"}
-            onSelect={() => dispatch(chatActions.openDialog(entry.dialog))}
-          >
-            {entry.icon}
-            {entry.label}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <TextTooltip text={t("sidebar.chats.archive")}>
+      <button
+        aria-label={t("sidebar.chats.archive")}
+        onClick={(event) => {
+          stop(event);
+          onArchive();
+        }}
+        className={rowButtonClass}
+      >
+        <Archive className="size-4" />
+      </button>
+    </TextTooltip>
   );
 }
 
@@ -198,26 +173,8 @@ function ChatGroupRow({
           <Plus className="size-4" />
         </button>
       </TextTooltip>
-      <RowMenu
-        label={t("sidebar.chats.options")}
-        entries={[
-          {
-            label: t("chat.group.settings"),
-            icon: <Settings2 />,
-            dialog: { kind: "groupSettings", id },
-          },
-          {
-            label: t("sidebar.chats.rename"),
-            icon: <Pencil />,
-            dialog: { kind: "renameGroup", id },
-          },
-          {
-            label: t("sidebar.chats.delete"),
-            icon: <Trash2 />,
-            dialog: { kind: "deleteGroup", id },
-            destructive: true,
-          },
-        ]}
+      <ArchiveButton
+        onArchive={() => reportChatError(dispatch(archiveChatGroup(id)))}
       />
     </div>
   );
@@ -232,7 +189,7 @@ function ChatThreadRow({
   groupId: string;
   active: boolean;
 }) {
-  const { t } = useTranslation();
+  const dispatch = useAppDispatch();
   const thread = useAppSelector((state) => selectChatThreadById(state, id));
   if (!thread) return null;
 
@@ -252,21 +209,8 @@ function ChatThreadRow({
         >
           {thread.title}
         </span>
-        <RowMenu
-          label={t("sidebar.chats.options")}
-          entries={[
-            {
-              label: t("sidebar.chats.rename"),
-              icon: <Pencil />,
-              dialog: { kind: "renameThread", id },
-            },
-            {
-              label: t("sidebar.chats.delete"),
-              icon: <Trash2 />,
-              dialog: { kind: "deleteThread", id },
-              destructive: true,
-            },
-          ]}
+        <ArchiveButton
+          onArchive={() => reportChatError(dispatch(archiveChatThread(id)))}
         />
       </div>
     </div>

@@ -381,6 +381,16 @@ body,
   }
 }
 
+/* The undo bar's countdown: a line that runs out with the undo window. */
+@keyframes undo-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @utility app-fade-in {
   animation: app-fade-in 0.2s cubic-bezier(0.1, 1, 0.5, 1);
   animation-fill-mode: forwards;

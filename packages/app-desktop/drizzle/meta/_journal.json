@@ -64,6 +64,13 @@
       "when": 1797153193298,
       "tag": "0008_chat_agent_config",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797251028259,
+      "tag": "0009_chat_archive",
+      "breakpoints": true
     }
   ]
 }

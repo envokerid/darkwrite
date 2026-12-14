@@ -17,7 +17,7 @@ msgid "sidebar.button.settings"
 msgstr "Ayarlar"
 
 msgid "sidebar.button.trash"
-msgstr "Çöp kutusu"
+msgstr "Arşivlenenler"
 
 msgid "sidebar.button.hideSidebar"
 msgstr "Kenar çubuğunu gizle"
@@ -76,7 +76,7 @@ msgid "sidebar.trash.delete"
 msgstr "Kalıcı olarak sil"
 
 msgid "sidebar.trash.search"
-msgstr "Çöpte ara"
+msgstr "Arşivde ara"
 
 msgid "sidebar.trash.empty"
 msgstr "Çöp kutusunu boşalt"
@@ -696,9 +696,6 @@ msgstr "Sayfa kalıcı olarak silindi."
 msgid "toast.deletePage.error"
 msgstr "Sayfayı kalıcı olarak silemedik."
 
-msgid "toast.trashPage.success"
-msgstr "Sayfa çöp kutusuna taşındı."
-
 msgid "toast.trashPage.error"
 msgstr "Sayfayı çöp kutusuna taşıyamadık."
 
@@ -915,11 +912,8 @@ msgstr "Yeni konu"
 msgid "sidebar.chats.options"
 msgstr "Diğer seçenekler"
 
-msgid "sidebar.chats.rename"
-msgstr "Yeniden adlandır"
-
-msgid "sidebar.chats.delete"
-msgstr "Sil"
+msgid "sidebar.chats.archive"
+msgstr "Arşivle"
 
 msgid "chat.group.defaultTitle"
 msgstr "Yeni sohbet"
@@ -936,26 +930,11 @@ msgstr "İptal"
 msgid "chat.dialog.save"
 msgstr "Kaydet"
 
-msgid "chat.dialog.delete"
-msgstr "Sil"
-
 msgid "chat.dialog.renameChat"
 msgstr "Sohbeti yeniden adlandır"
 
 msgid "chat.dialog.renameThread"
 msgstr "Konuyu yeniden adlandır"
-
-msgid "chat.dialog.deleteChat"
-msgstr "\"{{title}}\" silinsin mi?"
-
-msgid "chat.dialog.deleteChatDescription"
-msgstr "Sohbet, tüm konuları ve mesajlarıyla birlikte silinir. Ajanın sohbet klasörüne yazdığı dosyalar korunur."
-
-msgid "chat.dialog.deleteThread"
-msgstr "\"{{title}}\" silinsin mi?"
-
-msgid "chat.dialog.deleteThreadDescription"
-msgstr "Konu ve mesajları silinir."
 
 msgid "chat.settings.description"
 msgstr "Bu sohbetteki tüm konular bu ayarları kullanır."
@@ -1237,3 +1216,24 @@ msgstr "Tüm {{count}} satırı göster"
 
 msgid "chat.tool.lines"
 msgstr "{{count}} satır"
+
+msgid "undo.undo"
+msgstr "Geri al"
+
+msgid "undo.chatArchived"
+msgstr "Sohbet arşivlendi"
+
+msgid "undo.threadArchived"
+msgstr "Konu arşivlendi"
+
+msgid "undo.chatDeleted"
+msgstr "Sohbet silindi"
+
+msgid "undo.threadDeleted"
+msgstr "Konu silindi"
+
+msgid "undo.noteTrashed"
+msgstr "Not arşivlendi"
+
+msgid "undo.noteDeleted"
+msgstr "Not silindi"
