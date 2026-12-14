@@ -18,13 +18,10 @@ import {
 import { TextTooltip } from "@/components/ui/tooltip";
 import { useAppDispatch, useAppSelector } from "@/features/store/hooks";
 import { cn } from "@/lib/utils";
+import { useNewChat } from "../hooks/use-new-chat";
 import { type ChatRoute, navigateToChatThread } from "../lib/chat-navigation";
 import { reportChatError } from "../lib/report-chat-error";
-import {
-  createChatGroup,
-  createChatThread,
-  setChatsSectionOpen,
-} from "../store/chat.thunk";
+import { createChatThread, setChatsSectionOpen } from "../store/chat.thunk";
 import {
   selectChatGroupById,
   selectChatThreadById,
@@ -44,22 +41,6 @@ const rowButtonClass =
   "group-hover:flex hover:bg-secondary/50 data-[state=open]:flex";
 
 const stop = (event: React.SyntheticEvent) => event.stopPropagation();
-
-function useNewChat() {
-  const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-  return () => {
-    dispatch(setChatsSectionOpen(true));
-    reportChatError(
-      dispatch(
-        createChatGroup(
-          t("chat.group.defaultTitle"),
-          t("chat.thread.defaultTitle"),
-        ),
-      ),
-    );
-  };
-}
 
 type MenuEntry = {
   label: string;
