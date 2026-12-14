@@ -25,11 +25,7 @@ function HeadingItem({ item, className, ...props }: NoteItemProps) {
   const dispatch = useAppDispatch();
 
   const handleClick = () => {
-    const action =
-      item.type === "allNotesHeading"
-        ? appSessionSlice.actions.setAllNotesViewOpen
-        : appSessionSlice.actions.setFavoritesViewOpen;
-    dispatch(action(!item.expanded));
+    dispatch(appSessionSlice.actions.setAllNotesViewOpen(!item.expanded));
   };
 
   return (
@@ -42,13 +38,7 @@ function HeadingItem({ item, className, ...props }: NoteItemProps) {
       )}
       {...props}
     >
-      <span>
-        {t(
-          item.type === "allNotesHeading"
-            ? "sidebar.title.allNotes"
-            : "sidebar.title.favorites",
-        )}
-      </span>
+      <span>{t("sidebar.title.allNotes")}</span>
       <ChevronRight
         className={cn(
           "size-4 transition-transform duration-100 place-self-center",
@@ -96,23 +86,17 @@ export function NoteItem({ item, className, ...props }: NoteItemProps) {
     onDrop,
   } = useNoteItemDnD(item);
   const { t } = useTranslation();
-  if (item.type === "allNotesHeading" || item.type === "favoriteHeading")
+  if (item.type === "allNotesHeading")
     return <HeadingItem {...{ item, className, ...props }} />;
-  if (item.type === "spacer") return <div className="h-2" />;
   if (item.type === "createNew")
     return <CreateNew {...{ item, className, ...props }} />;
 
   if (!note) return null;
 
   const toggleCollapsed = () => {
-    const action =
-      item.type === "favorite"
-        ? item.expanded
-          ? notesUiSlice.actions.collapseFavorite
-          : notesUiSlice.actions.expandFavorite
-        : item.expanded
-          ? notesUiSlice.actions.collapseNote
-          : notesUiSlice.actions.expandNote;
+    const action = item.expanded
+      ? notesUiSlice.actions.collapseNote
+      : notesUiSlice.actions.expandNote;
 
     dispatch(action(item.id));
   };

@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
 import { ModificationDateLabel } from "./components/modification-date-label";
-import { ToggleFavoriteContextMenuItem } from "./components/toggle-favorite-item";
 import { useNoteContextMenu } from "./hooks/use-note-context-menu";
 
 export function NoteContextMenuContainer({
@@ -49,7 +48,6 @@ export function NoteContextMenuContainer({
         {children}
       </ContextMenuTrigger>
       <ContextMenuContent className="min-w-64">
-        <ToggleFavoriteContextMenuItem noteId={noteId} />{" "}
         <ContextMenuItem onSelect={actions.openInCenter}>
           <GalleryVertical className="opacity-75" size={20}></GalleryVertical>
           {t("openInCenter")}

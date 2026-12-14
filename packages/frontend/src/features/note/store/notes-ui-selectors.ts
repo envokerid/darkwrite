@@ -1,15 +1,8 @@
 import { type Note, stableSortByOrderKeyFn } from "@darkwrite/common";
 import { createSelector } from "@reduxjs/toolkit/react";
-import {
-  selectAllNotesViewOpen,
-  selectFavoritesViewOpen,
-} from "@/features/session/session-selectors";
+import { selectAllNotesViewOpen } from "@/features/session/session-selectors";
 import type { RootState } from "@/features/store/types";
-import {
-  selectAllNotes,
-  selectFavoriteIds,
-  selectNoteIdsByParentId,
-} from "./note-selectors";
+import { selectAllNotes, selectNoteIdsByParentId } from "./note-selectors";
 
 export const selectMoveNoteDialogState = (state: RootState) =>
   state.noteUi.moveNoteDialog;
@@ -20,19 +13,10 @@ export const selectClearTrashDialogState = (state: RootState) =>
 export const selectExpandedNotes = (state: RootState) =>
   state.noteUi.sidebar.expandedNotes;
 
-export const selectExpandedFavorites = (state: RootState) =>
-  state.noteUi.sidebar.expandedFavorites;
-
 export type NoteTreeItem = {
   id: string;
   depth: number;
-  type:
-    | "item"
-    | "favorite"
-    | "favoriteHeading"
-    | "allNotesHeading"
-    | "spacer"
-    | "createNew";
+  type: "item" | "allNotesHeading" | "createNew";
   expanded?: boolean;
 };
 
@@ -41,16 +25,10 @@ const EMPTY_IDS: string[] = [];
 const EMPTY_TREE: NoteTreeItem[] = [];
 
 const selectChildrenOfExpandedNotes = createSelector(
-  [
-    selectAllNotesViewOpen,
-    selectExpandedNotes,
-    selectExpandedFavorites,
-    selectAllNotes,
-    selectFavoritesViewOpen,
-  ],
-  (viewOpen, expanded, expandedFavorites, all, favoritesOpen) => {
-    if (!viewOpen && !favoritesOpen) return {}; // short circuit out
-    const expandedSet = new Set([...expanded, ...expandedFavorites]);
+  [selectAllNotesViewOpen, selectExpandedNotes, selectAllNotes],
+  (viewOpen, expanded, all) => {
+    if (!viewOpen) return {}; // short circuit out
+    const expandedSet = new Set(expanded);
 
     const buckets: Record<string, Note[]> = {};
     for (const note of all) {
@@ -104,25 +82,6 @@ const flattenNoteTree = (
     ];
   });
 
-const selectFavoritesView = createSelector(
-  [
-    (state: RootState) =>
-      selectFavoritesViewOpen(state)
-        ? selectChildrenOfExpandedNotes(state)
-        : null,
-    (state: RootState) =>
-      selectFavoriteIds(state, state.session.workspaceId ?? ""),
-    selectExpandedFavorites,
-  ],
-  (expandedChildren, favoriteIds, expandedIds) => {
-    if (!expandedChildren) return EMPTY_TREE;
-    const childrenOf = (id: string) => expandedChildren[id] ?? [];
-    const idSet = new Set(expandedIds);
-
-    return flattenNoteTree(favoriteIds, childrenOf, idSet, "favorite");
-  },
-);
-
 const selectAllNotesView = createSelector(
   [
     (state: RootState) =>
@@ -145,29 +104,14 @@ const selectAllNotesView = createSelector(
 );
 
 export const selectSidebarTree = createSelector(
-  [
-    selectFavoritesView,
-    selectAllNotesView,
-    selectAllNotesViewOpen,
-    selectFavoritesViewOpen,
+  [selectAllNotesView, selectAllNotesViewOpen],
+  (allNotes, allNotesOpen): NoteTreeItem[] => [
+    {
+      id: "allNotesHeading",
+      type: "allNotesHeading",
+      depth: 0,
+      expanded: allNotesOpen,
+    },
+    ...allNotes,
   ],
-  (favorites, allNotes, allNotesOpen, favoritesOpen): NoteTreeItem[] => {
-    return [
-      {
-        id: "favoriteHeading",
-        type: "favoriteHeading",
-        depth: 0,
-        expanded: favoritesOpen,
-      },
-      ...favorites,
-      { id: "spacer", type: "spacer", depth: 0 },
-      {
-        id: "allNotesHeading",
-        type: "allNotesHeading",
-        depth: 0,
-        expanded: allNotesOpen,
-      },
-      ...allNotes,
-    ];
-  },
 );

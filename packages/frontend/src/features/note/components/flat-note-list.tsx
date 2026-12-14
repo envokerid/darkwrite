@@ -18,14 +18,9 @@ type SidebarItem = NoteTreeItem | ChatTreeItem;
 const noteRowHeight = (item: NoteTreeItem) => {
   switch (item.type) {
     case "allNotesHeading":
-    case "favoriteHeading":
     case "item":
-    case "favorite":
     case "createNew":
       return 32;
-
-    case "spacer":
-      return 8;
   }
 };
 
