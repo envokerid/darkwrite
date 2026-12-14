@@ -6,7 +6,6 @@ import type {
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DarkwriteAPIClient } from "@/api/api-client";
-import { Button } from "@/components/ai-elements/button";
 import { Input } from "@/components/ai-elements/input";
 import {
   Questionnaire,
@@ -24,6 +23,7 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@/components/ai-elements/questionnaire";
+import { OynaButton } from "@/components/ui/oyna-button";
 import notify from "@/features/notifications/notify";
 import { getOpenStreamId } from "../lib/ipc-chat-transport";
 
@@ -158,15 +158,14 @@ export function ChatQuestionForm({
           <QuestionField key={question.id} question={question} />
         ))}
         <QuestionnaireActions>
-          <Button
-            type="button"
-            variant="ghost"
+          <OynaButton
             size="sm"
+            className="justify-self-start"
             disabled={sending}
             onClick={() => respond(null)}
           >
             {t("chat.question.decline")}
-          </Button>
+          </OynaButton>
           {several && <QuestionnairePrevious size="sm" />}
           {several && <QuestionnaireSkip size="sm" />}
           {several && <QuestionnaireNext size="sm" />}

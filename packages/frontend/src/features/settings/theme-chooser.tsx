@@ -1,7 +1,7 @@
 import { IconFolder, IconPlus, IconQuestionMark } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { DarkwriteAPIClient } from "@/api/api-client";
-import { Button, Label, Switch } from "@/components/ui";
+import { Button, Label, OynaButton, Switch } from "@/components/ui";
 import { ColorPicker } from "@/components/ui/color-picker";
 import {
   Select,
@@ -26,7 +26,7 @@ export function ThemeDropdown(props: {
   const entries = Object.values(themes);
   return (
     <Select value={props.value} onValueChange={props.onValueChange}>
-      <SelectTrigger className={cn(props.className, "max-w-fit")}>
+      <SelectTrigger look="button" className={cn(props.className, "max-w-fit")}>
         {themes[props.value].name}
       </SelectTrigger>
       <SelectContent>
@@ -67,18 +67,17 @@ export function ThemeChooser() {
   return (
     <>
       <div className="flex w-160 gap-2 items-center">
-        <Button variant={"secondary"} onClick={importTheme} size="sm">
+        <OynaButton onClick={importTheme} size="sm">
           <IconPlus size={18} />
           {t("settings.appearance.importTooltip")}
-        </Button>
-        <Button
-          variant="secondary"
+        </OynaButton>
+        <OynaButton
           size="sm"
           onClick={() => DarkwriteAPIClient.theme.openThemeFolder()}
         >
           <IconFolder size={18} />
           {t("settings.appearance.openThemeFolder")}
-        </Button>
+        </OynaButton>
         <div className="grow" />
         <Button
           variant="secondary"

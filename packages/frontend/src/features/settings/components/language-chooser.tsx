@@ -26,7 +26,7 @@ export function LanguageChooser({
 }: LangaugeChooserProps) {
   return (
     <Select value={value} onValueChange={onValueChange}>
-      <SelectTrigger className={cn("w-fit", className)}>
+      <SelectTrigger look="button" className={cn("w-fit", className)}>
         {LocaleNameMap[value]}
       </SelectTrigger>
       <SelectContent>

@@ -3,7 +3,6 @@ import { t } from "i18next";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import {
-  Button,
   type ControlledDialogProps,
   Dialog,
   DialogContent,
@@ -11,6 +10,7 @@ import {
   DialogTrigger,
   Input,
   Label,
+  OynaButton,
 } from "@/components/ui";
 import { useAppDispatch } from "@/features/store/hooks";
 import { useWorkspaceManager } from "@/features/workspaces/hooks/use-workspace-manager";
@@ -57,16 +57,17 @@ export default function NewWorkspaceDialog(
           placeholder="Workspace name"
         />
         <div className="grid grid-cols-[1fr_1fr] gap-2">
-          <Button
+          <OynaButton
+            variant="primary"
             onClick={() => handleCreate().finally(() => setLoading(false))}
-            className="transition-opacity duration-75"
-            disabled={name.trim().length < 1 || isLoading}
+            disabled={name.trim().length < 1}
+            loading={isLoading}
           >
             Create workspace
-          </Button>
-          <Button onClick={() => props.onOpenChange(false)} variant={"ghost"}>
+          </OynaButton>
+          <OynaButton onClick={() => props.onOpenChange(false)}>
             Cancel
-          </Button>
+          </OynaButton>
         </div>
       </DialogContent>
     </Dialog>

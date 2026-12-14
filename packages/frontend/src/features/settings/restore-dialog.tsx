@@ -10,7 +10,7 @@ import {
   AlertDialogFooter,
   AlertDialogTitle,
   AlertDialogTrigger,
-  Button,
+  OynaButton,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -35,12 +35,10 @@ export function RestoreDataDialog() {
       }}
     >
       <AlertDialogTrigger asChild>
-        <Button variant={"secondary"} className="shrink-0 w-fit">
-          <span className="flex gap-2 items-center">
-            <ArchiveRestore size={18} className="inline" />
-            {t("restoreButton")}
-          </span>
-        </Button>
+        <OynaButton className="shrink-0 w-fit">
+          <ArchiveRestore size={18} />
+          {t("restoreButton")}
+        </OynaButton>
       </AlertDialogTrigger>
       <AlertDialogContent className={cn("p-4 max-w-120")}>
         <AlertDialogTitle>{t("restoreDialog.title")}</AlertDialogTitle>
@@ -48,11 +46,10 @@ export function RestoreDataDialog() {
           {t("restoreDialog.description")}
           <strong>{t("restoreDialog.warningText")}</strong>
         </AlertDialogDescription>
-        <Button
+        <OynaButton
           onClick={chooseFile}
-          variant={"secondary"}
           className={cn(
-            "overflow-hidden border border-border",
+            "overflow-hidden",
             path && "grid grid-cols-[18px_auto] gap-2 text-start justify-start",
           )}
         >
@@ -66,20 +63,21 @@ export function RestoreDataDialog() {
           ) : (
             t("restoreDialog.chooseFile")
           )}
-        </Button>
+        </OynaButton>
         <AlertDialogFooter className="flex flex-row [&>button]:grow">
-          <AlertDialogCancel disabled={pending}>
-            {t("restoreDialog.cancel")}
+          <AlertDialogCancel asChild disabled={pending}>
+            <OynaButton>{t("restoreDialog.cancel")}</OynaButton>
           </AlertDialogCancel>
-          <Button
-            disabled={pending || path == null}
-            variant={"destructive"}
+          <OynaButton
+            disabled={path == null}
+            loading={pending}
+            variant="danger"
             onClick={() => {
               if (path) restore();
             }}
           >
             {t("restoreDialog.restore")}
-          </Button>
+          </OynaButton>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

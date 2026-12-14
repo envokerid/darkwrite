@@ -1,0 +1,221 @@
+/*
+ * Oyna button: the one place that decides how action buttons look.
+ * Ported from oyna-ui by azabroflovski (MIT), via 21st.dev.
+ *
+ * Change the tokens below to restyle every OynaButton at once. They point
+ * at the theme's own colours, so buttons follow light/dark and custom
+ * themes. The rules sit in the components layer, so a `className` with
+ * Tailwind utilities still wins for one-off tweaks.
+ */
+:root {
+  --o-accent: var(--primary);
+  --o-on-accent: var(--primary-foreground);
+  --o-danger: var(--destructive);
+  --o-text: var(--foreground);
+  --o-text-3: color-mix(in srgb, var(--foreground) 55%, transparent);
+  --o-fill-2: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --o-fill-3: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --o-key-fill: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --o-radius-sm: 8px;
+  --o-radius: 12px;
+  --o-radius-lg: 14px;
+  --o-duration: 100ms;
+  /* Dropdown menus: the secondary button grey, made solid so menus stay
+     readable over anything. The base is the card surface buttons sit on. */
+  --o-menu-bg: color-mix(
+    in srgb,
+    var(--foreground) 8%,
+    var(--color-neutral-50, #fafafa)
+  );
+  &.dark {
+    --o-menu-bg: color-mix(
+      in srgb,
+      var(--foreground) 8%,
+      var(--color-neutral-800, #262626)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --o-duration: 0s;
+  }
+}
+
+@layer components {
+  .o-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: var(--o-radius);
+    background: var(--o-fill-2);
+    color: var(--o-text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: default;
+    transition:
+      background-color var(--o-duration) ease,
+      color var(--o-duration) ease,
+      filter var(--o-duration) ease;
+  }
+  .o-button:hover {
+    background: var(--o-fill-3);
+  }
+  .o-button:focus-visible {
+    outline: 2px solid var(--o-accent);
+    outline-offset: 2px;
+  }
+  .o-button:disabled,
+  .o-button[aria-disabled="true"] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .o-button[aria-current]:not([aria-current="false"]) {
+    background: var(--o-text);
+    color: var(--background);
+  }
+
+  .o-button--primary {
+    background: var(--o-accent);
+    color: var(--o-on-accent);
+    font-weight: 700;
+  }
+  .o-button--primary:hover {
+    background: var(--o-accent);
+    filter: brightness(1.1);
+  }
+  .o-button--soft {
+    background: color-mix(in srgb, var(--o-accent) 15%, transparent);
+    color: color-mix(in oklab, var(--o-accent) 65%, var(--o-text));
+    font-weight: 700;
+  }
+  .o-button--soft:hover {
+    background: color-mix(in srgb, var(--o-accent) 24%, transparent);
+  }
+  .o-button--danger {
+    background: color-mix(in srgb, var(--o-danger) 15%, transparent);
+    color: var(--o-danger);
+    font-weight: 700;
+  }
+  .o-button--danger:hover {
+    background: color-mix(in srgb, var(--o-danger) 24%, transparent);
+  }
+  .o-button--ghost {
+    background: transparent;
+    color: var(--o-text-3);
+  }
+  .o-button--ghost:hover {
+    background: transparent;
+    color: var(--o-text);
+  }
+  .o-button--link {
+    padding: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: color-mix(in oklab, var(--o-accent) 65%, var(--o-text));
+    font-size: 13px;
+  }
+  .o-button--link:hover {
+    background: transparent;
+    filter: brightness(1.1);
+  }
+
+  .o-button--sm {
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: var(--o-radius-sm);
+    font-size: 13px;
+  }
+  .o-button--lg {
+    gap: 14px;
+    padding: 15px 30px;
+    border-radius: var(--o-radius-lg);
+    font-size: 20px;
+  }
+  .o-button--pill {
+    border-radius: 999px;
+  }
+  .o-button--icon {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+  }
+  .o-button--icon.o-button--sm {
+    width: 30px;
+    height: 30px;
+  }
+  .o-button--icon.o-button--lg {
+    width: 58px;
+    height: 58px;
+  }
+
+  .o-button--loading {
+    pointer-events: none;
+  }
+  .o-button svg {
+    flex-shrink: 0;
+    width: 1.2em;
+    height: 1.2em;
+  }
+  .o-button--flash {
+    filter: brightness(1.35);
+  }
+
+  .o-button__key {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--o-key-fill);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .o-button--primary .o-button__key,
+  .o-button[aria-current]:not([aria-current="false"]) .o-button__key {
+    background: rgb(0 0 0 / 0.15);
+  }
+
+  .o-spinner {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    vertical-align: middle;
+  }
+  .o-spinner__dot {
+    width: 0.35em;
+    height: 0.35em;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.25;
+    animation: o-spinner 1s ease-in-out infinite;
+  }
+  .o-spinner__dot:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .o-spinner__dot:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes o-spinner {
+  30% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .o-spinner__dot {
+    opacity: 0.6;
+    animation: none;
+  }
+}

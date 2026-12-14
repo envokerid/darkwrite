@@ -4,7 +4,7 @@
 :root {
   --muted: color-mix(in oklab, var(--view-2) 70%, var(--view-1));
   --card: var(--view-1);
-  --popover: var(--view-2);
+  --popover: var(--o-menu-bg);
   --popover-foreground: var(--foreground);
   --accent: var(--secondary);
   --accent-foreground: var(--foreground);

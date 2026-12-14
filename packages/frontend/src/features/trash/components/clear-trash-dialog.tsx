@@ -4,9 +4,8 @@ import {
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogTitle,
-  Button,
+  OynaButton,
 } from "@/components/ui";
-import { cn } from "@/lib/utils";
 import { useClearTrashDialog } from "../hooks/use-trash-dialog";
 
 export function ClearTrashDialog() {
@@ -21,22 +20,12 @@ export function ClearTrashDialog() {
         <AlertDialogTitle>{t("title")}</AlertDialogTitle>
         <AlertDialogDescription>{t("description")}</AlertDialogDescription>
         <div className="flex justify-end gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => {
-              hideClearTrashDialog();
-            }}
-            className="w-1/2"
-          >
+          <OynaButton onClick={() => hideClearTrashDialog()} className="w-1/2">
             {t("cancel")}
-          </Button>
-          <Button
-            onClick={clearTrash}
-            variant="destructive"
-            className={cn("w-1/2")}
-          >
+          </OynaButton>
+          <OynaButton onClick={clearTrash} variant="danger" className="w-1/2">
             {t("clear")}
-          </Button>
+          </OynaButton>
         </div>
       </AlertDialogContent>
     </AlertDialog>

@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { MinimalCard } from "@/components/ui/minimal-card";
 import { cn } from "@/lib/utils";
 
 type SettingsCardProps = React.ComponentProps<"div">;
@@ -8,13 +9,8 @@ export default function SettingsCard({
   children,
 }: SettingsCardProps) {
   return (
-    <div
-      className={cn(
-        "flex flex-col w-160 bg-view-2/75 p-4 gap-4 rounded-lg drop-shadow-sm top-highlight",
-        className,
-      )}
-    >
+    <MinimalCard className={cn("flex flex-col w-160 p-4 gap-4", className)}>
       {children}
-    </div>
+    </MinimalCard>
   );
 }

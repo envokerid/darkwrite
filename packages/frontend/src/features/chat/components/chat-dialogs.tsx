@@ -2,7 +2,6 @@ import type React from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -11,6 +10,7 @@ import {
   DialogTitle,
   Input,
   Label,
+  OynaButton,
   Select,
   SelectContent,
   SelectItem,
@@ -68,12 +68,10 @@ function RenameDialog({
             onChange={(event) => setValue(event.target.value)}
           />
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={close}>
-              {t("chat.dialog.cancel")}
-            </Button>
-            <Button type="submit" disabled={!trimmed}>
+            <OynaButton onClick={close}>{t("chat.dialog.cancel")}</OynaButton>
+            <OynaButton type="submit" variant="primary" disabled={!trimmed}>
               {t("chat.dialog.save")}
-            </Button>
+            </OynaButton>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -205,12 +203,10 @@ function GroupSettingsDialog({ id }: { id: string }) {
             </p>
           </div>
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={close}>
-              {t("chat.dialog.cancel")}
-            </Button>
-            <Button type="submit" disabled={!canSave}>
+            <OynaButton onClick={close}>{t("chat.dialog.cancel")}</OynaButton>
+            <OynaButton type="submit" variant="primary" disabled={!canSave}>
               {t("chat.dialog.save")}
-            </Button>
+            </OynaButton>
           </DialogFooter>
         </form>
       </DialogContent>

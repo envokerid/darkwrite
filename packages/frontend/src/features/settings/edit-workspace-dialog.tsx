@@ -11,6 +11,7 @@ import {
   Button,
   Input,
   Label,
+  OynaButton,
 } from "@/components/ui";
 import { WorkspaceLetterIcon } from "@/components/workspace-letter-icon";
 import { uploadImage } from "@/lib/upload-image";
@@ -84,20 +85,12 @@ export default function EditWorkspaceDialog(props: EditWorkspaceDialogProps) {
             )}
           </Button>
           <div className="flex gap-2">
-            <Button
-              variant={"secondary"}
-              onClick={updateImage}
-              className="h-fit"
-            >
+            <OynaButton size="sm" onClick={updateImage}>
               {t("settings.workspace.editWorkspaceDialog.changeIcon")}
-            </Button>
-            <Button
-              variant={"secondary"}
-              onClick={() => setImageUrl(null)}
-              className="h-fit"
-            >
-              {t("settings.workspace.editWorkspaceDialog.removeIcon")}{" "}
-            </Button>
+            </OynaButton>
+            <OynaButton size="sm" onClick={() => setImageUrl(null)}>
+              {t("settings.workspace.editWorkspaceDialog.removeIcon")}
+            </OynaButton>
           </div>
         </div>
         <Label htmlFor={`${workspace.id}-name`}>
@@ -113,18 +106,14 @@ export default function EditWorkspaceDialog(props: EditWorkspaceDialogProps) {
           )}
         />
         <div className="w-full grid grid-cols-[1fr_1fr] gap-2">
-          <Button onClick={cancel} variant={"secondary"} className="w-full">
+          <OynaButton onClick={cancel} className="w-full">
             <X size={18} />
             {t("settings.workspace.editWorkspaceDialog.cancel")}
-          </Button>
-          <Button
-            variant={"default"}
-            onClick={handleSave}
-            className="top-highlight w-full"
-          >
+          </OynaButton>
+          <OynaButton variant="primary" onClick={handleSave} className="w-full">
             <Check size={18} />
             {t("settings.workspace.editWorkspaceDialog.save")}
-          </Button>
+          </OynaButton>
         </div>
       </AlertDialogContent>
     </AlertDialog>

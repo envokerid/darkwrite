@@ -4,6 +4,7 @@ import { NodeViewContent, NodeViewWrapper } from "@tiptap/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui";
+import { MinimalCard } from "@/components/ui/minimal-card";
 import { useAppSelector } from "@/features/store/hooks";
 import lowlight from "../../lowlight";
 import { selectEditorEditable } from "../../store/editor-selectors";
@@ -25,7 +26,7 @@ export default function CodeBlockNodeView(props: NodeViewProps) {
   const { t } = useTranslation(undefined, { keyPrefix: "ui.contextmenu" });
   return (
     <NodeViewWrapper>
-      <div className="flex flex-col group top-highlight [&>pre]:m-0 [&>pre]:pb-3 [&>pre]:px-3 [&>pre]:pt-0 [&>pre]:bg-transparent rounded-lg bg-view-2/75 border">
+      <MinimalCard className="flex flex-col group [&>pre]:m-0 [&>pre]:pb-3 [&>pre]:px-3 [&>pre]:pt-0 [&>pre]:bg-transparent">
         <div spellCheck={false} className="p-1 flex justify-start">
           <LanguageChooser
             disabled={!editable}
@@ -47,7 +48,7 @@ export default function CodeBlockNodeView(props: NodeViewProps) {
           {/* @ts-expect-error this is required to protect the `<code>` tag */}
           <NodeViewContent as="code" />
         </pre>
-      </div>
+      </MinimalCard>
     </NodeViewWrapper>
   );
 }

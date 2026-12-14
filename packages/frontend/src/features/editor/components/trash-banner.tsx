@@ -1,8 +1,8 @@
 import { Undo2 } from "lucide-react";
 import { use } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui";
-import Alert from "@/components/ui/alert";
+import { OynaButton } from "@/components/ui";
+import { MinimalCard } from "@/components/ui/minimal-card";
 import { useNoteById } from "@/features/note/hooks/use-note-by-id";
 import {
   restoreFailToast,
@@ -20,20 +20,20 @@ export default function TrashBanner() {
   if (!note?.isTrashed) return <></>;
 
   return (
-    <Alert className="grid grid-cols-[1fr_auto] font-ui p-2 pl-4 top-highlight items-center">
+    <MinimalCard className="grid grid-cols-[1fr_auto] font-ui p-2 pl-4 items-center">
       {t("editor.cover.trashWarning")}
-      <Button
+      <OynaButton
         onClick={() =>
           dispatch(restoreFromTrash(noteId))
             .andTee(restoreSuccessToast)
             .orTee(restoreFailToast)
         }
-        variant={"secondary"}
+        variant="soft"
         className="w-fit"
       >
-        <Undo2 className="size-4" />
+        <Undo2 />
         {t("sidebar.trash.restore")}
-      </Button>
-    </Alert>
+      </OynaButton>
+    </MinimalCard>
   );
 }
