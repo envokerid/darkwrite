@@ -17,6 +17,7 @@ import { TrashWidget } from "../note/components/trash";
 import { showSearch } from "../search/search-state";
 import SettingsDialog from "../settings/settings-dialog";
 import AppMenu from "./app-menu";
+import { CreateChatButton } from "./create-chat-button";
 import { CreatePageButton } from "./create-page-button";
 import { SidebarNavigation } from "./navigation";
 import { WorkspaceSwitcher } from "./workspace-switcher";
@@ -69,6 +70,7 @@ export function Sidebar(props: SidebarProps) {
         style={{ boxShadow: "0px 2px 12px var(--background)" }}
         className="flex flex-col z-1 px-2 pb-2 bg-background"
       >
+        <CreateChatButton />
         <CreatePageButton />
         <SidebarNavigation />
       </div>
