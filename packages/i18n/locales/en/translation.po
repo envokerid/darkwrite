@@ -17,7 +17,7 @@ msgid "sidebar.button.settings"
 msgstr "Settings"
 
 msgid "sidebar.button.trash"
-msgstr "Trash"
+msgstr "Archived"
 
 msgid "sidebar.button.hideSidebar"
 msgstr "Hide sidebar"
@@ -74,7 +74,7 @@ msgid "sidebar.trash.delete"
 msgstr "Delete permanently"
 
 msgid "sidebar.trash.search"
-msgstr "Search in trash"
+msgstr "Search archived"
 
 msgid "sidebar.trash.empty"
 msgstr "Clear trash"
@@ -691,9 +691,6 @@ msgstr "Page deleted."
 msgid "toast.deletePage.error"
 msgstr "Failed to delete page"
 
-msgid "toast.trashPage.success"
-msgstr "Page moved to trash."
-
 msgid "toast.trashPage.error"
 msgstr "Failed to move page to trash."
 
@@ -893,7 +890,6 @@ msgstr "Editor crashed."
 msgid "editor.error.description"
 msgstr "There was a bug that caused the editor to crash. If the issue persists after a reload, please report the problem on GitHub with the following error information. Sorry for the inconvenience."
 
-
 msgid "sidebar.title.chats"
 msgstr "Chats"
 
@@ -909,11 +905,8 @@ msgstr "New thread"
 msgid "sidebar.chats.options"
 msgstr "More options"
 
-msgid "sidebar.chats.rename"
-msgstr "Rename"
-
-msgid "sidebar.chats.delete"
-msgstr "Delete"
+msgid "sidebar.chats.archive"
+msgstr "Archive"
 
 msgid "chat.group.defaultTitle"
 msgstr "New chat"
@@ -930,26 +923,11 @@ msgstr "Cancel"
 msgid "chat.dialog.save"
 msgstr "Save"
 
-msgid "chat.dialog.delete"
-msgstr "Delete"
-
 msgid "chat.dialog.renameChat"
 msgstr "Rename chat"
 
 msgid "chat.dialog.renameThread"
 msgstr "Rename thread"
-
-msgid "chat.dialog.deleteChat"
-msgstr "Delete \"{{title}}\"?"
-
-msgid "chat.dialog.deleteChatDescription"
-msgstr "This deletes the chat with all of its threads and messages. Files the agent wrote in the chat's folder are kept."
-
-msgid "chat.dialog.deleteThread"
-msgstr "Delete \"{{title}}\"?"
-
-msgid "chat.dialog.deleteThreadDescription"
-msgstr "This deletes the thread and its messages."
 
 msgid "chat.settings.description"
 msgstr "Every thread in this chat uses these settings."
@@ -1231,3 +1209,24 @@ msgstr "Show all {{count}} lines"
 
 msgid "chat.tool.lines"
 msgstr "{{count}} lines"
+
+msgid "undo.undo"
+msgstr "Undo"
+
+msgid "undo.chatArchived"
+msgstr "Chat archived"
+
+msgid "undo.threadArchived"
+msgstr "Thread archived"
+
+msgid "undo.chatDeleted"
+msgstr "Chat deleted"
+
+msgid "undo.threadDeleted"
+msgstr "Thread deleted"
+
+msgid "undo.noteTrashed"
+msgstr "Note archived"
+
+msgid "undo.noteDeleted"
+msgstr "Note deleted"

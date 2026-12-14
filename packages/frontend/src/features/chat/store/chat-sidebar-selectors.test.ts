@@ -68,4 +68,21 @@ describe("selectChatSidebarTree", () => {
       ...threadRows(second.id, secondThread.id),
     ]);
   });
+
+  it("leaves archived groups and threads out", () => {
+    const { store, first, second, firstThread, tree } = setup();
+    store.dispatch(chatActions.toggleGroup(first.id));
+    const archivedAt = new Date().toISOString();
+    store.dispatch(chatActions.patchGroup({ id: second.id, archivedAt }));
+    store.dispatch(chatActions.patchThread({ id: firstThread.id, archivedAt }));
+
+    expect(tree(null)).toEqual([
+      groupRow(first.id, false, true),
+      {
+        type: "chatNewThread",
+        id: `new-thread-${first.id}`,
+        groupId: first.id,
+      },
+    ]);
+  });
 });

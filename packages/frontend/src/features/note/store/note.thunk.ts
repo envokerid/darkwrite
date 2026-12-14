@@ -12,6 +12,7 @@ import {
   rebalanceLayer,
   stableSortByOrderKeyFn,
 } from "@darkwrite/common";
+import { t } from "i18next";
 import { errAsync, okAsync } from "neverthrow";
 import { DarkwriteAPIClient } from "@/api/api-client";
 import { ensureNoteContent } from "@/features/editor/store/editor.thunk";
@@ -20,9 +21,12 @@ import {
   navigateOutOfNotes,
   navigateToNote,
 } from "@/features/navigation/navigator";
+import notify from "@/features/notifications/notify";
 import type { AppDispatch, AppGetState } from "@/features/store/types";
+import { offerUndo } from "@/features/undo/undo-store";
 import { getCurrentWorkspaceId } from "@/features/workspaces/store/workspace.thunk";
 import { KeyedDebouncedUpdater } from "@/lib/debounced-updater";
+import { restoreFailToast } from "../note.toast";
 import {
   selectAllNotesAsMap,
   selectFavorites,
@@ -460,6 +464,37 @@ export const permanentlyDeleteNote =
       .delete(noteId)
       .andTee(() => navigateOutOfNote(noteId))
       .orTee(() => note && dispatch(upsertNotes([note])));
+  };
+
+/** Moves a note to the trash and offers to undo it. */
+export const moveToTrashWithUndo =
+  (noteId: string) => (dispatch: AppDispatch) =>
+    dispatch(moveToTrash(noteId)).andTee(() =>
+      offerUndo({
+        label: t("undo.noteTrashed"),
+        undo: () => dispatch(restoreFromTrash(noteId)).orTee(restoreFailToast),
+      }),
+    );
+
+/** Removes a note from view at once, and deletes it for good once the undo
+ * window closes. */
+export const deleteNoteWithUndo =
+  (noteId: string) => (dispatch: AppDispatch, getState: AppGetState) => {
+    const note = selectNoteById(getState(), noteId);
+    if (!note) return;
+    const putBack = () => dispatch(upsertNotes([note]));
+
+    navigateOutOfNote(noteId);
+    dispatch(removeNote(noteId));
+    offerUndo({
+      label: t("undo.noteDeleted"),
+      undo: putBack,
+      commit: () =>
+        DarkwriteAPIClient.note.delete(noteId).orTee((error) => {
+          putBack();
+          notify.error(error.message);
+        }),
+    });
   };
 
 export const clearTrash =

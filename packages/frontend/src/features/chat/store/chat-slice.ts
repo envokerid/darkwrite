@@ -20,10 +20,8 @@ export const chatThreadAdapter = createEntityAdapter<ChatThread>();
  * scrolled away, so the dialogs live in one host driven by this state. */
 export type ChatDialog =
   | { kind: "renameGroup"; id: string }
-  | { kind: "deleteGroup"; id: string }
   | { kind: "groupSettings"; id: string }
-  | { kind: "renameThread"; id: string }
-  | { kind: "deleteThread"; id: string };
+  | { kind: "renameThread"; id: string };
 
 const SECTION_OPEN_KEY = "dw-chats-section-open";
 

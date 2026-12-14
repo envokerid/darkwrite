@@ -68,6 +68,7 @@ export const chatGroup = sqliteTable("chat_group", {
   agentProfileId: text().notNull(),
   systemPrompt: text(),
   agentConfig: json().$type<ChatAgentConfig>(),
+  archivedAt: timestamp(),
   createdAt: timestamp().notNull(),
   modifiedAt: timestamp().notNull(),
 });
@@ -78,6 +79,7 @@ export const chatThread = sqliteTable("chat_thread", {
     .references(() => chatGroup.id, { onDelete: "cascade" })
     .notNull(),
   title: text().notNull(),
+  archivedAt: timestamp(),
   createdAt: timestamp().notNull(),
   modifiedAt: timestamp().notNull(),
 });

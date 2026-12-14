@@ -2,8 +2,12 @@ import { useEditorActions } from "@/features/editor/store/editor-actions";
 import { useNoteExport } from "@/features/export/note-exporter";
 import { selectNoteById } from "@/features/note/store/note-selectors";
 import { useAppDispatch, useAppSelector } from "@/features/store/hooks";
-import { trashFailToast, trashSuccessToast } from "../note.toast";
-import { createNote, duplicateNote, moveToTrash } from "../store/note.thunk";
+import { trashFailToast } from "../note.toast";
+import {
+  createNote,
+  duplicateNote,
+  moveToTrashWithUndo,
+} from "../store/note.thunk";
 import { MoveNoteDialogPortal } from "../store/notes-ui-actions";
 
 export const useNoteContextMenu = (noteId: string) => {
@@ -32,9 +36,7 @@ export const useNoteContextMenu = (noteId: string) => {
   };
 
   const trash = () =>
-    dispatch(moveToTrash(noteId))
-      .andTee(trashSuccessToast)
-      .orTee(trashFailToast);
+    dispatch(moveToTrashWithUndo(noteId)).orTee(trashFailToast);
   const duplicate = () => dispatch(duplicateNote(noteId));
 
   const move = () => {

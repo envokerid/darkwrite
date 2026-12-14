@@ -6,6 +6,7 @@ import { chatGroupAdapter, chatThreadAdapter } from "./chat-slice";
 export const {
   selectAll: selectAllChatGroups,
   selectById: selectChatGroupById,
+  selectEntities: selectChatGroupEntities,
 } = chatGroupAdapter.getSelectors((state: RootState) => state.chat.groups);
 
 export const {
@@ -33,6 +34,60 @@ export const selectChatAgentCatalog = (state: RootState) =>
 export const selectSortedChatGroups = createSelector(
   [selectAllChatGroups],
   (groups) => groups.toSorted((a, b) => Rank.sorter(a.orderHint, b.orderHint)),
+);
+
+/** Groups the sidebar lists, in sidebar order. */
+export const selectUnarchivedChatGroups = createSelector(
+  [selectSortedChatGroups],
+  (groups) => groups.filter((group) => !group.archivedAt),
+);
+
+const byArchival = (
+  a: { archivedAt: string | null },
+  b: { archivedAt: string | null },
+) => (b.archivedAt ?? "").localeCompare(a.archivedAt ?? "");
+
+/** Archived groups, most recently archived first. */
+export const selectArchivedChatGroups = createSelector(
+  [selectAllChatGroups],
+  (groups) => groups.filter((group) => group.archivedAt).sort(byArchival),
+);
+
+/** Threads archived on their own, most recently archived first. Threads of
+ * an archived group come back with their group, so they are left out. */
+export const selectArchivedChatThreads = createSelector(
+  [selectAllChatThreads, selectChatGroupEntities],
+  (threads, groups) =>
+    threads
+      .filter((t) => t.archivedAt && !groups[t.groupId]?.archivedAt)
+      .sort(byArchival),
+);
+
+export type ArchivedChatEntry = {
+  type: "chatGroup" | "chatThread";
+  id: string;
+};
+
+/** Archived groups, then threads archived on their own, whose title matches
+ * the query. */
+export const selectArchivedChatEntries = createSelector(
+  [
+    selectArchivedChatGroups,
+    selectArchivedChatThreads,
+    (_: RootState, query: string) => query.toLowerCase(),
+  ],
+  (groups, threads, query): ArchivedChatEntry[] => {
+    const matches = (item: { title: string }) =>
+      item.title.toLowerCase().includes(query);
+    return [
+      ...groups
+        .filter(matches)
+        .map((g) => ({ type: "chatGroup" as const, id: g.id })),
+      ...threads
+        .filter(matches)
+        .map((t) => ({ type: "chatThread" as const, id: t.id })),
+    ];
+  },
 );
 
 const byCreation = (a: ChatThread, b: ChatThread) =>

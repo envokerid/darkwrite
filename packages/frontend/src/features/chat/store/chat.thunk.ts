@@ -8,14 +8,17 @@ import {
   dwErrAsync,
   Rank,
 } from "@darkwrite/common";
+import { t } from "i18next";
 import { DarkwriteAPIClient } from "@/api/api-client";
 import { navigateHome } from "@/features/navigation/navigator";
 import type { AppDispatch, AppGetState } from "@/features/store/types";
+import { offerUndo } from "@/features/undo/undo-store";
 import {
   getChatRouteFromPath,
   navigateToChatThread,
 } from "../lib/chat-navigation";
 import { disposeThreadChat } from "../lib/chat-registry";
+import { reportChatError } from "../lib/report-chat-error";
 import {
   selectChatAgentProfiles,
   selectChatGroupById,
@@ -89,19 +92,28 @@ export const updateChatGroup =
       .orTee(() => dispatch(chatActions.upsertGroup(previous)));
   };
 
+/** Removes a group and its threads from view at once, and deletes them for
+ * good once the undo window closes. */
 export const deleteChatGroup =
   (id: string) => (dispatch: AppDispatch, getState: AppGetState) => {
     const state = getState();
     const group = selectChatGroupById(state, id);
-    if (!group) return dwErrAsync("Chat not found.");
+    if (!group) return;
     const threads = selectThreadsOfGroup(state, id);
-
-    if (getChatRouteFromPath()?.groupId === id) navigateHome();
-    for (const thread of threads) disposeThreadChat(thread.id);
-    dispatch(chatActions.removeGroup(id));
-    return DarkwriteAPIClient.chat.deleteGroup(id).orTee(() => {
+    const putBack = () => {
       dispatch(chatActions.upsertGroup(group));
       dispatch(chatActions.upsertThreads(threads));
+    };
+
+    if (getChatRouteFromPath()?.groupId === id) navigateHome();
+    dispatch(chatActions.removeGroup(id));
+    offerUndo({
+      label: t("undo.chatDeleted"),
+      undo: putBack,
+      commit: () => {
+        for (const thread of threads) disposeThreadChat(thread.id);
+        reportChatError(DarkwriteAPIClient.chat.deleteGroup(id).orTee(putBack));
+      },
     });
   };
 
@@ -129,18 +141,55 @@ export const updateChatThread =
       .orTee(() => dispatch(chatActions.upsertThreads([previous])));
   };
 
+/** Removes a thread from view at once, and deletes it for good once the
+ * undo window closes. */
 export const deleteChatThread =
   (id: string) => (dispatch: AppDispatch, getState: AppGetState) => {
     const thread = selectChatThreadById(getState(), id);
-    if (!thread) return dwErrAsync("Thread not found.");
+    if (!thread) return;
+    const putBack = () => dispatch(chatActions.upsertThreads([thread]));
 
     if (getChatRouteFromPath()?.threadId === id) navigateHome();
-    disposeThreadChat(id);
     dispatch(chatActions.removeThread(id));
-    return DarkwriteAPIClient.chat
-      .deleteThread(id)
-      .orTee(() => dispatch(chatActions.upsertThreads([thread])));
+    offerUndo({
+      label: t("undo.threadDeleted"),
+      undo: putBack,
+      commit: () => {
+        disposeThreadChat(id);
+        reportChatError(
+          DarkwriteAPIClient.chat.deleteThread(id).orTee(putBack),
+        );
+      },
+    });
   };
+
+/** Hides a group and its threads from the sidebar, keeping them stored. */
+export const archiveChatGroup = (id: string) => (dispatch: AppDispatch) => {
+  if (getChatRouteFromPath()?.groupId === id) navigateHome();
+  return dispatch(updateChatGroup({ id, archivedAt: now() })).andTee(() =>
+    offerUndo({
+      label: t("undo.chatArchived"),
+      undo: () => reportChatError(dispatch(restoreChatGroup(id))),
+    }),
+  );
+};
+
+export const restoreChatGroup = (id: string) => (dispatch: AppDispatch) =>
+  dispatch(updateChatGroup({ id, archivedAt: null }));
+
+/** Hides a thread from the sidebar, keeping its messages stored. */
+export const archiveChatThread = (id: string) => (dispatch: AppDispatch) => {
+  if (getChatRouteFromPath()?.threadId === id) navigateHome();
+  return dispatch(updateChatThread({ id, archivedAt: now() })).andTee(() =>
+    offerUndo({
+      label: t("undo.threadArchived"),
+      undo: () => reportChatError(dispatch(restoreChatThread(id))),
+    }),
+  );
+};
+
+export const restoreChatThread = (id: string) => (dispatch: AppDispatch) =>
+  dispatch(updateChatThread({ id, archivedAt: null }));
 
 export const saveChatAgentProfiles =
   (profiles: ChatAgentProfile[]) => (dispatch: AppDispatch) =>

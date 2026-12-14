@@ -17,7 +17,7 @@ msgid "sidebar.button.settings"
 msgstr "Настройки"
 
 msgid "sidebar.button.trash"
-msgstr "Корзина"
+msgstr "Архив"
 
 msgid "sidebar.button.hideSidebar"
 msgstr "Скрыть боковую панель"
@@ -74,7 +74,7 @@ msgid "sidebar.trash.delete"
 msgstr "Удалить навсегда"
 
 msgid "sidebar.trash.search"
-msgstr "Поиск в корзине"
+msgstr "Поиск в архиве"
 
 msgid "sidebar.trash.empty"
 msgstr "Очистить корзину"
@@ -691,9 +691,6 @@ msgstr "Страница удалена."
 msgid "toast.deletePage.error"
 msgstr "Не удалось удалить страницу"
 
-msgid "toast.trashPage.success"
-msgstr "Страница перемещена в корзину."
-
 msgid "toast.trashPage.error"
 msgstr "Не удалось переместить страницу в корзину."
 
@@ -908,11 +905,8 @@ msgstr "Новая ветка"
 msgid "sidebar.chats.options"
 msgstr "Другие действия"
 
-msgid "sidebar.chats.rename"
-msgstr "Переименовать"
-
-msgid "sidebar.chats.delete"
-msgstr "Удалить"
+msgid "sidebar.chats.archive"
+msgstr "Архивировать"
 
 msgid "chat.group.defaultTitle"
 msgstr "Новый чат"
@@ -929,26 +923,11 @@ msgstr "Отмена"
 msgid "chat.dialog.save"
 msgstr "Сохранить"
 
-msgid "chat.dialog.delete"
-msgstr "Удалить"
-
 msgid "chat.dialog.renameChat"
 msgstr "Переименовать чат"
 
 msgid "chat.dialog.renameThread"
 msgstr "Переименовать ветку"
-
-msgid "chat.dialog.deleteChat"
-msgstr "Удалить «{{title}}»?"
-
-msgid "chat.dialog.deleteChatDescription"
-msgstr "Чат будет удалён вместе со всеми ветками и сообщениями. Файлы, которые агент создал в папке чата, останутся."
-
-msgid "chat.dialog.deleteThread"
-msgstr "Удалить «{{title}}»?"
-
-msgid "chat.dialog.deleteThreadDescription"
-msgstr "Ветка будет удалена вместе с сообщениями."
 
 msgid "chat.settings.description"
 msgstr "Эти настройки действуют для всех веток чата."
@@ -1231,3 +1210,24 @@ msgstr "Показать все строки ({{count}})"
 
 msgid "chat.tool.lines"
 msgstr "Строк: {{count}}"
+
+msgid "undo.undo"
+msgstr "Отменить"
+
+msgid "undo.chatArchived"
+msgstr "Чат в архиве"
+
+msgid "undo.threadArchived"
+msgstr "Ветка в архиве"
+
+msgid "undo.chatDeleted"
+msgstr "Чат удалён"
+
+msgid "undo.threadDeleted"
+msgstr "Ветка удалена"
+
+msgid "undo.noteTrashed"
+msgstr "Заметка в архиве"
+
+msgid "undo.noteDeleted"
+msgstr "Заметка удалена"

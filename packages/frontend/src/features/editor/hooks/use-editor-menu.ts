@@ -7,10 +7,9 @@ import {
   restoreFailToast,
   restoreSuccessToast,
   trashFailToast,
-  trashSuccessToast,
 } from "@/features/note/note.toast";
 import {
-  moveToTrash,
+  moveToTrashWithUndo,
   restoreFromTrash,
 } from "@/features/note/store/note.thunk";
 import { MoveNoteDialogPortal } from "@/features/note/store/notes-ui-actions";
@@ -83,10 +82,7 @@ export default function useEditorMenu(noteId: string): UseEditorMenuResult {
         dispatch(restoreFromTrash(noteId))
           .andTee(restoreSuccessToast)
           .orTee(restoreFailToast);
-      else
-        dispatch(moveToTrash(noteId))
-          .andTee(trashSuccessToast)
-          .orTee(trashFailToast);
+      else dispatch(moveToTrashWithUndo(noteId)).orTee(trashFailToast);
     },
   };
 
