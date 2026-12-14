@@ -3,7 +3,7 @@ import { beginDrag, DragType } from "@/features/dnd/datatransfer";
 import { DropPosition, useProximityDnD } from "@/features/dnd/proximity-dnd";
 import { useAppStore } from "@/features/store/hooks";
 import { canMoveNoteInto } from "../store/move-note-validator";
-import { moveNote, reorderFavorite, reorderNote } from "../store/note.thunk";
+import { moveNote, reorderNote } from "../store/note.thunk";
 import { getMovingNote, selectAllNotesAsMap } from "../store/note-selectors";
 import type { NoteTreeItem } from "../store/notes-ui-selectors";
 
@@ -34,11 +34,6 @@ export function useNoteItemDnD<T extends HTMLElement = HTMLElement>(
       }
 
       const placement = position === DropPosition.Top ? "above" : "below";
-
-      if (item.type === "favorite" && item.depth === 0) {
-        store.dispatch(reorderFavorite(note.id, id, placement));
-        return;
-      }
 
       store.dispatch(reorderNote(note.id, id, placement));
     },

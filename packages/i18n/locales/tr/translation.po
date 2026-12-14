@@ -59,7 +59,7 @@ msgid "sidebar.title.favorites"
 msgstr "Favoriler"
 
 msgid "sidebar.title.allNotes"
-msgstr "Tüm notlar"
+msgstr "Notlar"
 
 msgid "sidebar.favorites.emptyHint"
 msgstr ""

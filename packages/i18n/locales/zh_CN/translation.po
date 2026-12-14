@@ -59,7 +59,7 @@ msgid "sidebar.title.favorites"
 msgstr "收藏夹"
 
 msgid "sidebar.title.allNotes"
-msgstr "全部笔记"
+msgstr "笔记"
 
 msgid "sidebar.favorites.emptyHint"
 msgstr "暂无收藏笔记，点击星星 ⭐ 图标置顶笔记，或将笔记拖拽至此处。"

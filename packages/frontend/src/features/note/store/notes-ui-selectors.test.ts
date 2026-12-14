@@ -40,9 +40,7 @@ const makeNote = (over: Partial<Note> & { id: string }): Note => ({
 type Setup = {
   notes: Note[];
   allNotesOpen?: boolean;
-  favoritesOpen?: boolean;
   expandedNotes?: string[];
-  expandedFavorites?: string[];
 };
 
 const setup = (opts: Setup): AppStore => {
@@ -50,27 +48,14 @@ const setup = (opts: Setup): AppStore => {
   const { actions } = appSessionSlice;
   store.dispatch(actions.switchWorkspace(WORKSPACE_ID));
   store.dispatch(actions.setAllNotesViewOpen(opts.allNotesOpen ?? false));
-  store.dispatch(actions.setFavoritesViewOpen(opts.favoritesOpen ?? false));
   store.dispatch(notesSlice.actions.upsertNotes(opts.notes));
   for (const id of opts.expandedNotes ?? [])
     store.dispatch(notesUiSlice.actions.expandNote(id));
-  for (const id of opts.expandedFavorites ?? [])
-    store.dispatch(notesUiSlice.actions.expandFavorite(id));
   return store;
 };
 
-/**
- * Split the flat tree into its two sections, dropping the heading rows and the
- * spacer that separates them.
- */
-const sections = (tree: NoteTreeItem[]) => {
-  const spacerIdx = tree.findIndex((t) => t.type === "spacer");
-  const allStart = tree.findIndex((t) => t.type === "allNotesHeading");
-  return {
-    favorites: tree.slice(1, spacerIdx),
-    allNotes: tree.slice(allStart + 1),
-  };
-};
+/** The notes under the heading row. */
+const sections = (tree: NoteTreeItem[]) => ({ allNotes: tree.slice(1) });
 
 const shape = (item: NoteTreeItem) => ({
   id: item.id,
@@ -79,21 +64,13 @@ const shape = (item: NoteTreeItem) => ({
 });
 
 describe("selectSidebarTree", () => {
-  it("renders only the two headings when both views are closed", () => {
+  it("renders only the heading when the view is closed", () => {
     const store = setup({
       notes: [makeNote({ id: "r1" }), makeNote({ id: "r2" })],
       allNotesOpen: false,
-      favoritesOpen: false,
     });
 
     expect(selectSidebarTree(store.getState())).toEqual([
-      {
-        id: "favoriteHeading",
-        type: "favoriteHeading",
-        depth: 0,
-        expanded: false,
-      },
-      { id: "spacer", type: "spacer", depth: 0 },
       {
         id: "allNotesHeading",
         type: "allNotesHeading",
@@ -131,10 +108,7 @@ describe("selectSidebarTree", () => {
       allNotesOpen: true,
     });
 
-    const { favorites, allNotes } = sections(
-      selectSidebarTree(store.getState()),
-    );
-    expect(favorites).toEqual([]);
+    const { allNotes } = sections(selectSidebarTree(store.getState()));
     expect(allNotes.map(shape)).toEqual([
       { id: "a", depth: 0, expanded: false },
       { id: "b", depth: 0, expanded: false },
@@ -197,53 +171,6 @@ describe("selectSidebarTree", () => {
     ]);
   });
 
-  it("lists favorites by favoriteOrderHint with the favorite type", () => {
-    const [f0, f1] = ascendingRanks(2);
-    const store = setup({
-      notes: [
-        makeNote({ id: "f2", isFavorite: true, favoriteOrderHint: f1 }),
-        makeNote({ id: "f1", isFavorite: true, favoriteOrderHint: f0 }),
-        makeNote({ id: "plain" }),
-      ],
-      favoritesOpen: true,
-    });
-
-    const { favorites, allNotes } = sections(
-      selectSidebarTree(store.getState()),
-    );
-    expect(allNotes).toEqual([]);
-    expect(favorites.map((t) => ({ id: t.id, type: t.type }))).toEqual([
-      { id: "f1", type: "favorite" },
-      { id: "f2", type: "favorite" },
-    ]);
-  });
-
-  it("expands a note in the all-notes view without expanding it as a favorite", () => {
-    const store = setup({
-      notes: [
-        makeNote({ id: "x", isFavorite: true, favoriteOrderHint: "a" }),
-        makeNote({ id: "cx", parentId: "x" }),
-      ],
-      allNotesOpen: true,
-      favoritesOpen: true,
-      expandedNotes: ["x"],
-      expandedFavorites: [],
-    });
-
-    const { favorites, allNotes } = sections(
-      selectSidebarTree(store.getState()),
-    );
-    // favorites view uses its own expansion set, so no child appears there
-    expect(favorites.map(shape)).toEqual([
-      { id: "x", depth: 0, expanded: false },
-    ]);
-    // all-notes view is expanded, so the child is nested
-    expect(allNotes.map(shape)).toEqual([
-      { id: "x", depth: 0, expanded: true },
-      { id: "cx", depth: 1, expanded: false },
-    ]);
-  });
-
   it("excludes trashed notes from expanded children", () => {
     const store = setup({
       notes: [
@@ -257,29 +184,5 @@ describe("selectSidebarTree", () => {
 
     const { allNotes } = sections(selectSidebarTree(store.getState()));
     expect(allNotes.map((t) => t.id)).toEqual(["p", "c1"]);
-  });
-
-  it("does not infinitely recurse on a parent cycle", () => {
-    // Self-referential parent: only reachable because favorites are rooted by
-    // favorite id, not by parentId === null.
-    const store = setup({
-      notes: [
-        makeNote({
-          id: "a",
-          parentId: "a",
-          isFavorite: true,
-          favoriteOrderHint: "a",
-        }),
-      ],
-      favoritesOpen: true,
-      expandedFavorites: ["a"],
-    });
-
-    const { favorites } = sections(selectSidebarTree(store.getState()));
-    // the ancestor guard stops descent after emitting the node once more
-    expect(favorites.map(shape)).toEqual([
-      { id: "a", depth: 0, expanded: true },
-      { id: "a", depth: 1, expanded: true },
-    ]);
   });
 });

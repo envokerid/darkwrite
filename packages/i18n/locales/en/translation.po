@@ -59,7 +59,7 @@ msgid "sidebar.title.favorites"
 msgstr "Favorites"
 
 msgid "sidebar.title.allNotes"
-msgstr "All notes"
+msgstr "Notes"
 
 msgid "sidebar.favorites.emptyHint"
 msgstr "No favorites yet, click the star ⭐ icon to pin notes, or drag one here."
