@@ -316,7 +316,9 @@ export function ChatPromptInput({
           event.target.value = "";
         }}
       />
-      <InputGroup className="rounded-xl bg-view-2">
+      {/* Neutral focus instead of the input group's accent ring. The base
+          focus classes carry long variant chains, so these need `!`. */}
+      <InputGroup className="rounded-xl bg-view-2 ring-0! focus-within:border-foreground/15!">
         {files.length > 0 && (
           <InputGroupAddon
             align="block-start"
