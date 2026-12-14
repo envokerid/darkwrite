@@ -2,7 +2,8 @@ import { IconSelector } from "@tabler/icons-react";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import { MinimalCard } from "@/components/ui/minimal-card";
+import { OynaButton } from "@/components/ui/oyna-button";
 import {
   Popover,
   PopoverContent,
@@ -40,8 +41,9 @@ export function WorkspaceSwitcher() {
           )}
         </div>
       </PopoverTrigger>
-      <PopoverContent className="ml-2 p-1 flex top-highlight rounded-lg">
-        <div className="w-full flex flex-col">
+      {/* The card draws the surface; the popover only positions it. */}
+      <PopoverContent className="ml-2 p-0 flex rounded-[24px] border-0 drop-shadow-none">
+        <MinimalCard className="w-full flex flex-col">
           {currentWorkspace && (
             <div className="p-1 flex flex-col gap-2">
               <div className="flex gap-3 items-center">
@@ -78,12 +80,12 @@ export function WorkspaceSwitcher() {
             </>
           )}
           <NewWorkspaceDialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <Button variant="ghost" className="h-fit p-1 gap-1.5 justify-start">
-              <Plus size={24} className="scale-75"></Plus>
+            <OynaButton size="sm" className="justify-start">
+              <Plus size={16} />
               {t("newWorkspace")}
-            </Button>
+            </OynaButton>
           </NewWorkspaceDialog>
-        </div>
+        </MinimalCard>
       </PopoverContent>
     </Popover>
   );

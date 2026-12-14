@@ -7,6 +7,7 @@ import { getOperatingSystem } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { OynaButton } from "./ui/oyna-button";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
 export default function FontSelect(props: {
@@ -63,25 +64,18 @@ export default function FontSelect(props: {
   ) : (
     <Popover modal open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
-          variant={"ghost"}
-          className={cn(
-            "w-fit h-fit outline-none outline-primary/50 py-2 pl-3 pr-2 bg-secondary! dark:bg-secondary/50! border-border/50 top-highlight",
-            open && "outline outline-solid outline-primary/50",
-            props.className,
-          )}
-        >
+        <OynaButton className={cn("w-fit", props.className)}>
           <span className="w-full flex text-ellipsis whitespace-nowrap overflow-hidden">
             {props.value === props.systemDefault
               ? _t("settings.fonts.systemDefault")
               : (props.value?.replaceAll('"', "") ?? t("placeholder"))}{" "}
           </span>
           <ChevronDown className="opacity-50" size={16} />
-        </Button>
+        </OynaButton>
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="overflow-hidden rounded-lg p-1 w-80 flex flex-col gap-2"
+        className="overflow-hidden rounded-lg p-1 w-80 flex flex-col gap-2 bg-(--o-menu-bg)"
       >
         <Input
           placeholder={t("search")}

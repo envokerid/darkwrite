@@ -117,11 +117,14 @@ function AlertDialogDescription({
 
 function AlertDialogAction({
   className,
+  asChild,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Action>) {
+  // with asChild, the child brings its own button look
   return (
     <AlertDialogPrimitive.Action
-      className={cn(buttonVariants(), className)}
+      asChild={asChild}
+      className={cn(!asChild && buttonVariants(), className)}
       {...props}
     />
   );
@@ -129,11 +132,17 @@ function AlertDialogAction({
 
 function AlertDialogCancel({
   className,
+  asChild,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Cancel>) {
+  // with asChild, the child brings its own button look
   return (
     <AlertDialogPrimitive.Cancel
-      className={cn(buttonVariants({ variant: "secondary" }), className)}
+      asChild={asChild}
+      className={cn(
+        !asChild && buttonVariants({ variant: "secondary" }),
+        className,
+      )}
       {...props}
     />
   );

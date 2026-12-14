@@ -147,7 +147,7 @@ const LinkComponent = ({
         <PopoverContent
           sticky="always"
           align={"center"}
-          className="p-0 max-h-[50vh] overflow-clip border-border rounded-lg top-highlight glass"
+          className="p-0 max-h-[50vh] overflow-clip border-border rounded-lg top-highlight bg-(--o-menu-bg)"
         >
           {note && (
             <>

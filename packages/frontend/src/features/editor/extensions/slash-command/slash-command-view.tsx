@@ -91,7 +91,7 @@ export const SlashCommandView = forwardRef(function (
   return (
     <div
       ref={containerRef}
-      className="max-h-[40vh] max-w-[600px] glass top-highlight border rounded-xl drop-shadow-xl pl-1 pr-0 flex flex-col"
+      className="max-h-[40vh] max-w-[600px] bg-(--o-menu-bg) top-highlight border rounded-xl drop-shadow-xl pl-1 pr-0 flex flex-col"
     >
       <Command
         className={

@@ -2,7 +2,25 @@ import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionn
 import { cn } from "cn";
 import { CheckIcon } from "lucide-react";
 import type * as React from "react";
-import { type Button, buttonVariants } from "@/components/ai-elements/button";
+import type { Button } from "@/components/ai-elements/button";
+import { oynaButtonClassName } from "@/components/ui/oyna-button";
+
+type ActionLook = Pick<React.ComponentProps<typeof Button>, "size" | "variant">;
+
+// Darkwrite: the step buttons use the app-wide Oyna button look.
+function actionClassName({ size, variant }: ActionLook) {
+  const oynaVariant =
+    variant === "default"
+      ? "primary"
+      : variant === "ghost"
+        ? "ghost"
+        : variant === "destructive"
+          ? "danger"
+          : "secondary";
+  const oynaSize =
+    size === "sm" || size === "xs" ? "sm" : size === "lg" ? "lg" : "md";
+  return oynaButtonClassName({ variant: oynaVariant, size: oynaSize });
+}
 
 function Questionnaire({
   className,
@@ -219,7 +237,7 @@ function QuestionnairePrevious({
       data-size={size}
       data-variant={variant}
       className={cn(
-        buttonVariants({ size, variant }),
+        actionClassName({ size, variant }),
         "col-start-1 row-start-1 min-h-11 justify-self-start sm:min-h-0",
         className,
       )}
@@ -244,7 +262,7 @@ function QuestionnaireSkip({
       data-size={size}
       data-variant={variant}
       className={cn(
-        buttonVariants({ size, variant }),
+        actionClassName({ size, variant }),
         "col-start-2 row-start-1 min-h-11 justify-self-end sm:min-h-0",
         className,
       )}
@@ -269,7 +287,7 @@ function QuestionnaireNext({
       data-size={size}
       data-variant={variant}
       className={cn(
-        buttonVariants({ size, variant }),
+        actionClassName({ size, variant }),
         "col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0",
         className,
       )}
@@ -294,7 +312,7 @@ function QuestionnaireSubmit({
       data-size={size}
       data-variant={variant}
       className={cn(
-        buttonVariants({ size, variant }),
+        actionClassName({ size, variant }),
         "col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0",
         className,
       )}

@@ -3,7 +3,7 @@ import { IconEdit } from "@tabler/icons-react";
 import { Archive, FolderDown, Languages } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Input, Label, Switch } from "@/components/ui";
+import { Input, Label, OynaButton, Switch } from "@/components/ui";
 import WorkspaceIcon from "@/components/workspace-icon";
 import useBackup from "@/features/backup/hooks/use-backup";
 import { useWorkspaceExport } from "@/features/workspaces/hooks/use-workspace-export";
@@ -68,23 +68,23 @@ export default function WorkspaceSettings() {
                   onSave={save}
                   key={`${currentWorkspace.id}:${editDialogOpen}`}
                 >
-                  <Button variant={"secondary"} size="sm">
+                  <OynaButton size="sm">
                     <IconEdit size={16} />
                     {t("settings.workspace.editWorkspace")}
-                  </Button>
+                  </OynaButton>
                 </EditWorkspaceDialog>
                 <DeleteWorkspaceDialog
                   open={deleteDialogOpen}
                   onOpenChange={setDeleteDialogOpen}
                   workspace={currentWorkspace}
                 >
-                  <Button
-                    variant={"destructive"}
+                  <OynaButton
+                    variant="danger"
                     disabled={workspaceCount <= 1}
                     size="sm"
                   >
                     {t("settings.workspace.deleteWorkspace")}
-                  </Button>
+                  </OynaButton>
                 </DeleteWorkspaceDialog>
               </div>
             </div>
@@ -163,27 +163,22 @@ export default function WorkspaceSettings() {
       <SettingsCard>
         <div className="flex justify-between items-center">
           <span>{t("settings.workspace.exportAllText")}</span>
-          <Button
-            disabled={exporter.exporting}
-            variant={"secondary"}
+          <OynaButton
+            loading={exporter.exporting}
             onClick={() => exporter.export()}
           >
             <FolderDown size={20} />
             {t("settings.workspace.exportAllButton")}
-          </Button>
+          </OynaButton>
         </div>
         <hr />
         <div className="flex justify-between items-center">
           <span>{t("settings.workspace.backupAndRestoreText")}</span>
           <div className="flex gap-2">
-            <Button
-              variant={"secondary"}
-              onClick={backup.startBackup}
-              disabled={backup.isWorking}
-            >
+            <OynaButton onClick={backup.startBackup} loading={backup.isWorking}>
               <Archive size={20} />
               {t("settings.workspace.backupButton")}
-            </Button>
+            </OynaButton>
             <RestoreDataDialog />
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui";
+import { MinimalCard } from "@/components/ui/minimal-card";
 import { getNoteIcon } from "@/lib/utils";
 import { navigateToNote } from "../navigation/navigator";
 import { NoteContextMenuContainer } from "../note/note-context-menu";
@@ -9,7 +10,7 @@ export default function RecentNotes() {
   const { recents } = useRecents();
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col bg-view-2 top-highlight rounded-xl drop-shadow-sm drop-shadow-black/2 p-3 pb-5">
+    <MinimalCard className="flex flex-col p-3 pb-5">
       <h2 className="text-foreground text-xl p-3 tracking-tight">
         {t("home.recents")}
       </h2>
@@ -28,6 +29,6 @@ export default function RecentNotes() {
           </Button>
         </NoteContextMenuContainer>
       ))}
-    </div>
+    </MinimalCard>
   );
 }
