@@ -59,7 +59,7 @@ msgid "sidebar.title.favorites"
 msgstr "Избранное"
 
 msgid "sidebar.title.allNotes"
-msgstr "Все заметки"
+msgstr "Заметки"
 
 msgid "sidebar.favorites.emptyHint"
 msgstr "В избранном пока пусто. Нажмите на звёздочку ⭐, чтобы закрепить заметку, или перетащите её сюда."
