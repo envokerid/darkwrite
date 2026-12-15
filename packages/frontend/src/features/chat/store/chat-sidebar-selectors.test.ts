@@ -44,7 +44,6 @@ const setup = () => {
 };
 
 const head = (looseId: string) => [
-  { type: "chatsSpacer", id: "chats-spacer" },
   { type: "chatsHeading", id: "chats-heading" },
   {
     type: "chatThread",
@@ -53,8 +52,10 @@ const head = (looseId: string) => [
     nested: false,
   },
   { type: "chatsSpacer", id: "groups-spacer" },
-  { type: "groupsHeading", id: "groups-heading" },
+  { type: "groupsHeading", id: "groups-heading", expanded: true },
 ];
+
+const notesSpacer = { type: "chatsSpacer", id: "notes-spacer" };
 
 const groupRow = (id: string, active: boolean, expanded: boolean) => ({
   type: "chatGroup",
@@ -80,6 +81,7 @@ describe("selectChatSidebarTree", () => {
       groupRow(first.id, true, false),
       groupRow(second.id, false, true),
       ...threadRows(second.id, secondThread.id),
+      notesSpacer,
     ]);
   });
 
@@ -106,6 +108,19 @@ describe("selectChatSidebarTree", () => {
         id: `new-thread-${second.id}`,
         groupId: second.id,
       },
+      notesSpacer,
+    ]);
+  });
+
+  it("folds every group away under a collapsed Groups header", () => {
+    const { store, second, loose, tree } = setup();
+    store.dispatch(chatActions.toggleGroup(second.id));
+    store.dispatch(chatActions.setGroupsOpen(false));
+
+    expect(tree(null)).toEqual([
+      ...head(loose.id).slice(0, -1),
+      { type: "groupsHeading", id: "groups-heading", expanded: false },
+      notesSpacer,
     ]);
   });
 
@@ -116,12 +131,12 @@ describe("selectChatSidebarTree", () => {
     store.dispatch(chatActions.patchThread({ id: loose.id, archivedAt }));
 
     expect(tree(null)).toEqual([
-      { type: "chatsSpacer", id: "chats-spacer" },
       { type: "chatsHeading", id: "chats-heading" },
       { type: "chatsEmpty", id: "chats-empty" },
       { type: "chatsSpacer", id: "groups-spacer" },
-      { type: "groupsHeading", id: "groups-heading" },
+      { type: "groupsHeading", id: "groups-heading", expanded: true },
       groupRow(first.id, false, false),
+      notesSpacer,
     ]);
   });
 });

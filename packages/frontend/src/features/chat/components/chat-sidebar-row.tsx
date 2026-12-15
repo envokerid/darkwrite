@@ -28,6 +28,7 @@ import {
   createChatGroup,
   createChatThread,
   moveChatThread,
+  setChatGroupsOpen,
 } from "../store/chat.thunk";
 import {
   selectChatGroupById,
@@ -123,13 +124,16 @@ function TreeLine({ last }: { last: boolean }) {
   );
 }
 
-/** A section title of the chat area, with a create button on hover. */
+/** A section title of the chat area, with a create button on hover. A
+ * heading given `onToggle` folds its section, like the Notes heading. */
 function SectionHeading({
   label,
   actionLabel,
   actionIcon,
   onAction,
   dropGroupId,
+  expanded,
+  onToggle,
 }: {
   label: string;
   actionLabel: string;
@@ -137,21 +141,37 @@ function SectionHeading({
   onAction: () => void;
   /** The group chats dropped on the heading move to. */
   dropGroupId?: string;
+  expanded?: boolean;
+  onToggle?: () => void;
 }) {
   const drop = useChatDrop(dropGroupId ?? "");
   return (
     <div
       {...(dropGroupId ? drop.props : {})}
+      {...(onToggle && { tabIndex: 0, onClick: onToggle })}
       className={cn(
         "group flex w-full items-center gap-2 rounded-md p-1.5 pl-2 text-sm select-none opacity-75 transition-opacity duration-75 hover:opacity-100",
+        onToggle && "hover:hover-default active:pushdown-98%",
         drop.over && dropTargetClass,
       )}
     >
-      <span className="grow">{label}</span>
+      <span>{label}</span>
+      {onToggle && (
+        <ChevronRight
+          className={cn(
+            "size-4 transition-transform duration-100",
+            expanded && "rotate-90",
+          )}
+        />
+      )}
+      <span className="grow" />
       <TextTooltip text={actionLabel}>
         <button
           aria-label={actionLabel}
-          onClick={onAction}
+          onClick={(event) => {
+            stop(event);
+            onAction();
+          }}
           className={rowButtonClass}
         >
           {actionIcon}
@@ -175,11 +195,13 @@ function ChatsHeading() {
   );
 }
 
-function GroupsHeading() {
+function GroupsHeading({ expanded }: { expanded: boolean }) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   return (
     <SectionHeading
+      expanded={expanded}
+      onToggle={() => dispatch(setChatGroupsOpen(!expanded))}
       label={t("sidebar.title.groups")}
       actionLabel={t("sidebar.chats.newGroup")}
       actionIcon={<FolderPlus className="size-4" />}
@@ -375,7 +397,7 @@ export function ChatSidebarRow({
     case "chatsEmpty":
       return <ChatsEmpty />;
     case "groupsHeading":
-      return <GroupsHeading />;
+      return <GroupsHeading expanded={item.expanded} />;
     case "chatGroup":
       return (
         <ChatGroupRow

@@ -35,9 +35,9 @@ const getItemKey = (item: SidebarItem) =>
 export function FlatNoteList() {
   const { items: noteItems } = useNoteList();
   const { items: chatItems, route: chatRoute } = useChatSidebarItems();
-  // Chats sit below all notes, like a third section of the tree.
+  // Chats, then groups, then notes.
   const items = useMemo<SidebarItem[]>(
-    () => [...noteItems, ...chatItems],
+    () => [...chatItems, ...noteItems],
     [noteItems, chatItems],
   );
   const container = useRef<HTMLDivElement>(null);
