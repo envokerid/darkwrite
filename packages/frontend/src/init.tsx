@@ -3,9 +3,8 @@ import { okAsync } from "neverthrow";
 import { DarkwriteAPIClient } from "./api/api-client";
 import { useLocalStore } from "./context/local-state";
 import { setupAppMenuEvents } from "./features/app-menu/app-menu-bus";
-import { setupChatStreamEvents } from "./features/chat/lib/ipc-chat-transport";
 import { loadChats } from "./features/chat/store/chat.thunk";
-import { setupChatSessionEvents } from "./features/chat/store/chat-session-events";
+import { loadChatCatalog } from "./features/chat/store/chat-session-events";
 import {
   checkForUpdate,
   loadClientInfo,
@@ -13,7 +12,6 @@ import {
 import { setupContextMenuEvents } from "./features/context-menu/menu-event-bus";
 import { setupLayoutEvents } from "./features/layout/layout-store";
 import { loadFileLinks } from "./features/link/store/file-link.thunk";
-import { setupFileLinkEvents } from "./features/link/store/file-link-events";
 import { loadNotesInCurrentWorkspace } from "./features/note/store/note.thunk";
 import { switchWorkspace } from "./features/session/session.thunk";
 import { settingsSlice } from "./features/settings/store/settings-slice";
@@ -67,8 +65,8 @@ export const loadInitialFileLinks = (store: AppStore) =>
 
 /** Chats are optional: a failure is logged and never blocks boot. */
 export const loadInitialChats = (store: AppStore) =>
-  store
-    .dispatch(loadChats())
+  loadChatCatalog(store)
+    .andThen(() => store.dispatch(loadChats()))
     .orElse((error) => {
       console.error("Could not load chats", error);
       return okAsync();
@@ -111,9 +109,6 @@ export function initializeUserPrefs(store: AppStore) {
       setupContextMenuEvents();
       setupAppMenuEvents();
       setupLayoutEvents();
-      setupFileLinkEvents(store);
-      setupChatStreamEvents();
-      setupChatSessionEvents(store);
     })
     .map(() => store);
 }

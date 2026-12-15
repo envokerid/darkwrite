@@ -61,7 +61,7 @@ export const editorSlice = createSlice({
 
     /**
      * Updates the contents of a document's **contents.** Does not touch style metadata.
-     * _Updates made through this action will be automatically persisted through middleware._
+     * Not persisted: the server saves contents from the live shared document.
      */
     updateDocumentContent: (
       state,
@@ -84,6 +84,22 @@ export const editorSlice = createSlice({
       if (state.docs[noteId]) {
         _.merge(state.docs[noteId].customizations, customizations);
       }
+    },
+
+    /**
+     * Takes a document's style settings as another app left them. Not
+     * persisted: they arrived from the server.
+     */
+    replaceCustomizations: (
+      state,
+      action: PayloadAction<{
+        noteId: string;
+        customizations: NoteCustomization;
+      }>,
+    ) => {
+      const { noteId, customizations } = action.payload;
+      if (state.docs[noteId])
+        state.docs[noteId].customizations = customizations;
     },
 
     setWordCount: (

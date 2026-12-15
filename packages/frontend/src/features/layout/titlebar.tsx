@@ -4,6 +4,7 @@ import { HeaderbarButton } from "@/components/headerbar-button";
 import { TextTooltip } from "@/components/ui/tooltip";
 import { useLocalStore } from "@/context/local-state";
 import { useNoteFromURL } from "@/features/note/hooks/use-note-from-url";
+import { ServerStatus } from "@/features/server/components/server-status";
 import { cn } from "@/lib/utils";
 import { useLayoutStore } from "./layout-store";
 import { HistoryNavigation } from "./navigation";
@@ -52,6 +53,7 @@ export function Titlebar() {
       <HistoryNavigation />
       {noteId ? <NoteDropdown id={noteId} /> : <PageTitle />}
       <div className="grow"></div>
+      <ServerStatus />
       {noteId && <Toolbar noteId={noteId} />}
     </div>
   );

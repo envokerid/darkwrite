@@ -1,6 +1,7 @@
-import { getEmbedUrl } from "@darkwrite/common";
 import { use } from "react";
+import { DarkwriteAPIClient } from "@/api/api-client";
 import { useLocalStore } from "@/context/local-state";
+import { useCollabDoc } from "@/features/collab/hooks/use-collab-doc";
 import { useNoteFromURL } from "@/features/note/hooks/use-note-from-url";
 import { navigateToNote } from "../navigation/navigator";
 import { useEditorSettings } from "../settings/hooks/use-settings";
@@ -43,7 +44,8 @@ export function EditorViewport({
   const content = useAppSelector((s) => selectEditorContent(s, noteId));
   const settings = useEditorSettings();
   const { items } = useSlashCommand(options.imageConfig);
-  if (!content || !customizations) return null;
+  const collab = useCollabDoc(noteId);
+  if (!content || !customizations || !collab) return null;
   return (
     <EditorErrorBoundary>
       <ConstrainedWidth
@@ -52,6 +54,7 @@ export function EditorViewport({
       >
         <DarkwriteEditor
           content={content}
+          collab={collab}
           noteId={noteId}
           commandItems={items}
           onContentChange={options.handleContentChange}
@@ -61,7 +64,9 @@ export function EditorViewport({
           showTextDirectionControls={settings.showTextDirectionControls}
           openFilesOnDoubleClick={settings.openFilesOnDoubleClick}
           codeBlockIndentSize={settings.codeIndentSize}
-          embedSourceResolver={async (id) => getEmbedUrl(id)}
+          embedSourceResolver={async (id) =>
+            DarkwriteAPIClient.server.embedUrl(id)
+          }
           key={noteId}
           onNavigateToNote={onNavigate ?? navigateToNote}
         />

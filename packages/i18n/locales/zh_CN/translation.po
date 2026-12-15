@@ -137,7 +137,7 @@ msgid "settings.workspace.exportAllButton"
 msgstr "导出所有笔记"
 
 msgid "settings.workspace.backupAndRestoreText"
-msgstr "数据备份与恢复"
+msgstr "备份服务器上的全部内容，或恢复备份"
 
 msgid "settings.workspace.backupButton"
 msgstr "备份"
@@ -152,10 +152,10 @@ msgid "settings.workspace.restoreDialog.title"
 msgstr "恢复备份"
 
 msgid "settings.workspace.restoreDialog.description"
-msgstr "你可以恢复应用数据备份。"
+msgstr "用备份的内容替换服务器上的全部内容。"
 
 msgid "settings.workspace.restoreDialog.warningText"
-msgstr "恢复备份后，当前所有数据将被备份文件完全覆盖，不会合并新旧数据。"
+msgstr "这会替换所有使用此服务器的人的笔记、聊天和文件。数据不会合并。服务器会把旧数据保存在 before-restore 文件夹中。"
 
 msgid "settings.workspace.restoreDialog.chooseFile"
 msgstr "选择文件"
@@ -1203,3 +1203,57 @@ msgstr "笔记已归档"
 
 msgid "undo.noteDeleted"
 msgstr "笔记已删除"
+
+msgid "server.connect.title"
+msgstr "连接到你的 Darkwrite 服务器"
+
+msgid "server.connect.description"
+msgstr "你的笔记保存在 Darkwrite 服务器上。请输入服务器地址和访问令牌，以及编辑时其他人看到的你的名字。"
+
+msgid "server.connect.url"
+msgstr "服务器地址"
+
+msgid "server.connect.token"
+msgstr "访问令牌"
+
+msgid "server.connect.displayName"
+msgstr "你的名字"
+
+msgid "server.connect.displayNameHint"
+msgstr "编辑同一篇笔记的人会看到"
+
+msgid "server.connect.color"
+msgstr "你的颜色"
+
+msgid "server.connect.submit"
+msgstr "连接"
+
+msgid "server.settings.title"
+msgstr "Darkwrite 服务器"
+
+msgid "server.settings.signedInAs"
+msgstr "其他人看到的你是 {{name}}"
+
+msgid "server.settings.disconnect"
+msgstr "断开连接"
+
+msgid "server.status.offline"
+msgstr "离线"
+
+msgid "server.status.offlineHint"
+msgstr "无法连接服务器，正在重试。现在所做的更改可能无法保存。"
+
+msgid "onboarding.joiningWorkspace"
+msgstr "此服务器已设置完成。你将加入 {{name}}，并看到所有人的笔记。"
+
+msgid "collab.presence.label"
+msgstr "{{count}} 人正在编辑此笔记"
+
+msgid "collab.presence.you"
+msgstr "{{name}}（你）"
+
+msgid "settings.workspace.restoreDialog.restarting"
+msgstr "服务器正在恢复备份并重新启动。服务器恢复后 Darkwrite 会重新加载。"
+
+msgid "settings.workspace.restoreDialog.noReturn"
+msgstr "服务器没有恢复运行。只有在 Docker 或其他守护程序下运行时它才会自动重启。"

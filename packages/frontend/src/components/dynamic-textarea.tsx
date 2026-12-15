@@ -17,6 +17,9 @@ export interface DynamicTextareaProps
   defaultValue?: string;
   newLineCallback?: () => void;
   autoFocus?: boolean;
+  /** A value set from elsewhere, such as another person renaming a note.
+   * Replaces the text when it changes; typing is otherwise left alone. */
+  externalValue?: string;
 }
 
 /**
@@ -27,7 +30,8 @@ export default function DynamicTextarea(props: DynamicTextareaProps) {
   const sidebarWidth = useLocalStore((s) => s.sidebarWidth);
   const sidebarState = useLocalStore((s) => s.isSidebarCollapsed);
   const width = useEditorStore((s) => s.width);
-  const { preventNewline, className, autoFocus, ...attributes } = props;
+  const { preventNewline, className, autoFocus, externalValue, ...attributes } =
+    props;
   useLayoutEffect(() => {
     adjustHeight();
     requestAnimationFrame(() => {
@@ -51,6 +55,13 @@ export default function DynamicTextarea(props: DynamicTextareaProps) {
   useLayoutEffect(() => {
     adjustHeight();
   }, [sidebarWidth, sidebarState, props.defaultValue, width]);
+
+  useLayoutEffect(() => {
+    if (externalValue === undefined || !ref.current) return;
+    if (ref.current.value === externalValue) return;
+    ref.current.value = externalValue;
+    adjustHeight();
+  }, [externalValue]);
 
   const adjustHeight = () => {
     if (!ref.current) return;

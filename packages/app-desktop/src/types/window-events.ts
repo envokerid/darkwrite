@@ -8,10 +8,6 @@ export const WindowEvent = {
   ENTER_FULLSCREEN: "enter-full-screen",
   EXIT_FULLSCREEN: "exit-full-screen",
   CONTEXT_MENU: "context-menu",
-  FILE_LINK_CREATED: "file-link-created",
-  CHAT_STREAM_EVENT: "chat-stream-event",
-  CHAT_SESSION_STATE: "chat-session-state",
-  CHAT_AGENT_CATALOG: "chat-agent-catalog",
 } as const;
 
 export const AppMenuEvent = {

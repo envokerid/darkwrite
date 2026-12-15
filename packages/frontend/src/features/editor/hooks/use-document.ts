@@ -17,6 +17,8 @@ export function useDocumentById(noteId: string): useDocumentResult {
   useEffect(() => {
     let active = true;
     setError(null);
+    // no note is open, so there is nothing to load
+    if (!noteId) return;
     if (!selectContentLoaded(store.getState(), noteId))
       store
         .dispatch(loadNoteContent(noteId))

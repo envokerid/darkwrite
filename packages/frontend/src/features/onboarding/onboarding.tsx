@@ -54,7 +54,8 @@ const OnboardingUX = () => {
   const { t, i18n } = useTranslation();
   const name = useOnboardingState((s) => s.workspaceName);
   const setName = useOnboardingState((s) => s.setWorkspaceName);
-  const canContinue = name.trim().length > 0;
+  const joining = useOnboardingState((s) => s.joining);
+  const canContinue = joining !== null || name.trim().length > 0;
   const [working, setWorking] = useState(false);
   const theme = useOnboardingState((s) => s.theme);
   const updateCheck = useOnboardingState((s) => s.enableUpdateCheck);
@@ -75,15 +76,19 @@ const OnboardingUX = () => {
         />
       </div>
       <hr className="my-4" />
-      <div className="flex flex-col gap-3">
-        <span>{t("onboarding.welcomeDesc")}</span>
-        <Input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t("onboarding.nameWorkspaceHint")}
-          className="px-4 w-full bg-view-2 top-highlight"
-        />
-      </div>
+      {joining !== null ? (
+        <span>{t("onboarding.joiningWorkspace", { name: joining })}</span>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <span>{t("onboarding.welcomeDesc")}</span>
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t("onboarding.nameWorkspaceHint")}
+            className="px-4 w-full bg-view-2 top-highlight"
+          />
+        </div>
+      )}
       <hr className="my-4" />
       <div className="flex flex-col gap-3">
         <span>{t("onboarding.themeDesc")}</span>

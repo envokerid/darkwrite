@@ -165,3 +165,30 @@ hr.ProseMirror-selectednode {
   transition-duration: 0.075s;
   transition-timing-function: ease-in-out;
 }
+
+/* Other people's carets while editing together: a thin bar in their color
+   with their name on a tag above it. */
+.collaboration-carets__caret {
+  position: relative;
+  margin-left: -1px;
+  margin-right: -1px;
+  border-left: 2px solid;
+  word-break: normal;
+  pointer-events: none;
+}
+
+.collaboration-carets__label {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  padding: 1px 6px;
+  border-radius: 4px 4px 4px 0;
+  color: #fff;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  user-select: none;
+}

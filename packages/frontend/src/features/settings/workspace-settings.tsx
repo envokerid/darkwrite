@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { Input, Label, OynaButton, Switch } from "@/components/ui";
 import WorkspaceIcon from "@/components/workspace-icon";
 import useBackup from "@/features/backup/hooks/use-backup";
+import { RestoreDataDialog } from "@/features/server/components/restore-dialog";
+import { ServerSettings } from "@/features/server/components/server-settings";
 import { useWorkspaceExport } from "@/features/workspaces/hooks/use-workspace-export";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { useCurrentWorkspace } from "../workspaces/hooks/use-workspace";
@@ -15,7 +17,6 @@ import { LanguageChooser } from "./components/language-chooser";
 import { DeleteWorkspaceDialog } from "./delete-workspace-dialog";
 import EditWorkspaceDialog from "./edit-workspace-dialog";
 import { useSettings } from "./hooks/use-settings";
-import { RestoreDataDialog } from "./restore-dialog";
 import SettingsCard from "./settings-card";
 import { useSettingsActions } from "./store/settings-actions";
 
@@ -51,6 +52,7 @@ export default function WorkspaceSettings() {
 
   return (
     <div className="w-full flex flex-col items-center pt-3 gap-4">
+      <ServerSettings />
       {currentWorkspace && (
         <SettingsCard>
           <div className="flex gap-4 items-center">
@@ -175,7 +177,7 @@ export default function WorkspaceSettings() {
         <div className="flex justify-between items-center">
           <span>{t("settings.workspace.backupAndRestoreText")}</span>
           <div className="flex gap-2">
-            <OynaButton onClick={backup.startBackup} loading={backup.isWorking}>
+            <OynaButton onClick={backup.startBackup}>
               <Archive size={20} />
               {t("settings.workspace.backupButton")}
             </OynaButton>

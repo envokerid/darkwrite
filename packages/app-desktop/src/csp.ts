@@ -1,16 +1,28 @@
 import { session } from "electron";
 import { isDev } from "./lib/dev";
 
-export function getCSP() {
+/** The origins the app may reach on the Darkwrite server: HTTP for calls
+ * and images, WebSocket for live editing. */
+function serverSources(serverUrl: string | null) {
+  if (!serverUrl) return "";
+  const url = URL.parse(serverUrl);
+  if (!url || (url.protocol !== "http:" && url.protocol !== "https:"))
+    return "";
+  const ws = `${url.protocol === "https:" ? "wss" : "ws"}://${url.host}`;
+  return ` ${url.origin} ${ws}`;
+}
+
+export function getCSP(serverUrl: string | null = null) {
+  const server = serverSources(serverUrl);
   // unsafe-eval is enabled in development only, otherwise vite will explode!
   if (isDev()) {
     return [
       "default-src 'self' chrome-extension://*",
       "script-src 'self' 'unsafe-eval' 'unsafe-inline' blob: chrome-extension://*", // Vite needs eval for HMR
       "style-src 'self' 'unsafe-inline' chrome-extension://*",
-      "img-src 'self' data: blob: embed: http://localhost:5173 chrome-extension://*",
+      `img-src 'self' data: blob: http://localhost:5173 chrome-extension://*${server}`,
       "font-src 'self' data: chrome-extension://*",
-      "connect-src 'self' ws://localhost:5173 http://localhost:5173 chrome-extension://*", // WebSocket for HMR
+      `connect-src 'self' ws://localhost:5173 http://localhost:5173 chrome-extension://*${server}`, // WebSocket for HMR
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -20,9 +32,9 @@ export function getCSP() {
       "default-src 'self' file:",
       "script-src 'self' file:",
       "style-src 'self' 'unsafe-inline' file:",
-      "img-src 'self' data: blob: file: embed:",
+      `img-src 'self' data: blob: file:${server}`,
       "font-src 'self' data: file:",
-      "connect-src 'self' file:",
+      `connect-src 'self' file:${server}`,
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -31,12 +43,14 @@ export function getCSP() {
   }
 }
 
-export function setupCsp() {
+/** Applies the CSP to every response. `getServerUrl` is read each time, so
+ * connecting to another server takes effect without a restart. */
+export function setupCsp(getServerUrl: () => string | null) {
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
     callback({
       responseHeaders: {
         ...details.responseHeaders,
-        "Content-Security-Policy": [getCSP()],
+        "Content-Security-Policy": [getCSP(getServerUrl())],
       },
     });
   });

@@ -8,7 +8,6 @@ import type {
   ChatGroupPatch,
   ChatListResponseDTO,
   ChatSessionState,
-  ChatStreamEvent,
   ChatStreamStartRequest,
   ChatThread,
   ChatThreadPatch,
@@ -35,7 +34,9 @@ import type {
   NoteImportResult,
   NotePartial,
   NotesResponseDTO,
+  ParentId,
 } from "./note";
+import type { LayerPlacement, RelativePlacement } from "./note-tree";
 import type { PageSize } from "./pdf";
 import type { DwError, DwResultAsync } from "./result";
 import type { DarkwriteUserSettings } from "./settings";
@@ -46,9 +47,34 @@ export type NoReturn = ResultAsync<void, never>;
 
 export interface INoteAPI {
   /**
-   * Save a newly created note.
+   * Save a newly created note. The server puts it at the end of its layer,
+   * whatever `orderHint` it came with, and returns it as stored.
    */
-  create: (note: Note) => ApiResult<void>;
+  create: (note: Note) => ApiResult<Note>;
+
+  /** Moves a note to the start or end of the layer under `destinationId`.
+   * @returns the patches the server applied. */
+  move: (
+    sourceId: string,
+    destinationId: ParentId,
+    placement: LayerPlacement,
+  ) => ApiResult<NotePartial[]>;
+
+  /** Places a note right above or below `anchorId`.
+   * @returns the patches the server applied. */
+  reorder: (
+    sourceId: string,
+    anchorId: string,
+    placement: RelativePlacement,
+  ) => ApiResult<NotePartial[]>;
+
+  /** Favorites a note next to `anchorId`, or at the end with no anchor.
+   * @returns the patches the server applied. */
+  reorderFavorite: (
+    noteId: string,
+    anchorId: string | undefined,
+    placement: RelativePlacement,
+  ) => ApiResult<NotePartial[]>;
 
   patchAll: (notes: NotePartial[]) => ApiResult<void>;
 
@@ -72,7 +98,11 @@ export interface INoteAPI {
   setDocument: (id: string, serializedDocument: string) => ApiResult<void>;
 
   clearTrash: (workspaceId: string) => ApiResult<void>;
+}
 
+/** Note calls that need the local machine: save and open dialogs. They run
+ * in the desktop app, never on the server. */
+export interface INoteFileAPI {
   /** @returns the file path of the exported PDF, or undefined if the export was cancelled. */
   export: (
     fileContent: string,
@@ -141,12 +171,11 @@ export interface IDesktopAPI {
   relaunch: () => NoReturn;
 }
 
+/** Builds the HTML export of a workspace in a local folder, then zips it.
+ * Backups of the server's data go through the server, not this API. */
 export interface IBackupAPI {
-  performBackup: () => ApiResult<void>;
   pushFile: (filename: string, content: string) => ApiResult<void>;
   finishExport: () => ApiResult<void>;
-  chooseArchive: () => ResultAsync<string | null, never>;
-  restoreBackup: (archivePath: string) => ApiResult<void>;
   initCache: () => NoReturn;
 }
 
@@ -159,6 +188,25 @@ export interface IOnboardingAPI {
   markFinished: () => ApiResult<void>;
 }
 
+/** File link records, kept on the server so every device sees them. The
+ * file itself stays on the computer it was linked from. */
+export interface IServerFileLinkAPI {
+  create: (filePath: string) => ApiResult<FileLinkMetadata>;
+  getById: (id: string) => ApiResult<FileLinkMetadata>;
+  getAll: () => ApiResult<FileLinkMetadata[]>;
+}
+
+/** The parts of file links only the desktop app can do. */
+export interface IDesktopFileLinkAPI {
+  /** Opens a file picker. Returns the chosen path, or null if cancelled. */
+  pickFile: () => ApiResult<string | null>;
+  /** Opens a file in the OS default application. Fails when the file is not
+   * on this computer. */
+  open: (filePath: string) => ApiResult<void>;
+}
+
+/** File links as the app uses them: records from the server, picking and
+ * opening on this device. */
 export interface IFileLinkAPI {
   /** Opens a file picker, creates a linked file record, and returns its metadata. Returns null if the dialog was cancelled. */
   pickAndCreate: () => ApiResult<FileLinkMetadata | null>;
@@ -234,33 +282,35 @@ export interface IChatAPI {
   session: IChatSessionAPI;
 }
 
-/** Desktop specific bridge. This is decorated with IEmbedAPI on the frontend */
-export interface DesktopEmbedAPI {
-  createFromLocalFile: (
-    filePath: string,
-    workspaceId: string,
-  ) => ApiResult<EmbedResponseDTO>;
-  createFromArrayBuffer: (
-    buffer: ArrayBuffer,
-    filetype: string,
-    workspaceId: string,
-  ) => ApiResult<EmbedResponseDTO>;
+/** Embed calls the Darkwrite server takes over RPC. Uploads and file bytes
+ * go through plain HTTP instead; see `ServerHttpPath`. This is decorated
+ * with IEmbedAPI on the frontend. */
+export interface IServerEmbedAPI {
   getById: (id: string) => ApiResult<EmbedResponseDTO>;
   getEncoded: (ids: string[]) => ApiResult<Record<string, string>>;
-  download: (id: string) => NoReturn;
 }
 
-export type DarkwriteIPCBridge = {
+/** Everything the Darkwrite server answers at `POST /rpc`. A call names a
+ * method by its dotted path, such as `note.create`. */
+export type DarkwriteServerAPI = {
   note: INoteAPI;
   workspace: IWorkspaceAPI;
-  embed: DesktopEmbedAPI;
+  embed: IServerEmbedAPI;
+  chat: IChatAPI;
+  fileLink: IServerFileLinkAPI;
+};
+
+/** What the desktop app's main process serves over IPC. Notes,
+ * workspaces, embeds and chats live on the Darkwrite server instead; see
+ * {@link DarkwriteServerAPI}. */
+export type DarkwriteIPCBridge = {
+  note: INoteFileAPI;
   settings: ISettingsAPI;
   theme: IThemeAPI;
   desktop: IDesktopAPI;
   backup: IBackupAPI;
   onboarding: IOnboardingAPI;
-  fileLink: IFileLinkAPI;
-  chat: IChatAPI;
+  fileLink: IDesktopFileLinkAPI;
   checkUpdate: CheckUpdateFn;
   showAppMenu: () => NoReturn;
 };
@@ -269,13 +319,6 @@ export interface WindowEvents {
   onEnterFullScreen: (callback: () => void) => void;
   onExitFullScreen: (callback: () => void) => void;
   onContextMenu: (callback: (data: NativeContextMenuData) => void) => void;
-  /** Fired whenever a file link is created in any window, so every
-   * window can keep its in-memory file link list in sync. */
-  onFileLinkCreated: (callback: (link: FileLinkMetadata) => void) => void;
-  /** Fired for every chunk of a running chat turn, and once when it ends. */
-  onChatStreamEvent: (callback: (event: ChatStreamEvent) => void) => void;
-  onChatSessionState: (callback: (state: ChatSessionState) => void) => void;
-  onChatAgentCatalog: (callback: (catalog: ChatAgentCatalog) => void) => void;
   menu: {
     onCreateNote: (callback: () => void) => void;
   };

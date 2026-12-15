@@ -1,5 +1,6 @@
 import _ from "lodash";
 import type { PageSize } from "./pdf";
+import type { ServerConnection } from "./server";
 
 export type ThemeMode = "light" | "dark" | "system";
 
@@ -36,6 +37,9 @@ export const DEFAULT_EDITOR_SETTINGS = {
 export const DEFAULT_CLIENT_SETTINGS = {
   autoUpdateCheck: false as boolean,
   language: "en" as string,
+  /** The Darkwrite server this app stores its notes on. `null` until the
+   * user connects one. */
+  server: null as ServerConnection | null,
 };
 
 export type ThemeSettings = typeof DEFAULT_THEME_SETTINGS;

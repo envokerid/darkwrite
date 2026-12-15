@@ -139,7 +139,7 @@ msgid "settings.workspace.exportAllButton"
 msgstr "Tüm notları dışa aktar"
 
 msgid "settings.workspace.backupAndRestoreText"
-msgstr "Verileri yedekle veya geri yükle"
+msgstr "Sunucudaki her şeyi yedekleyin ya da bir yedeği geri yükleyin"
 
 msgid "settings.workspace.backupButton"
 msgstr "Yedekle"
@@ -154,13 +154,10 @@ msgid "settings.workspace.restoreDialog.title"
 msgstr "Yedeklemeyi geri yükle"
 
 msgid "settings.workspace.restoreDialog.description"
-msgstr "Uygulama verilerinizin bir yedeğini geri yükleyebilirsiniz. "
+msgstr "Sunucudaki her şeyi bir yedeğin içeriğiyle değiştirin. "
 
 msgid "settings.workspace.restoreDialog.warningText"
-msgstr ""
-"Yedeğinizi geri yüklediğinizde şu anda var olan verileriniz silinecek ve "
-"yerine yedeklediğiniz veriler koyulacaktır. Şu anki verilerinizle yedeğiniz "
-"BİRLEŞTİRİLMEYECEKTİR."
+msgstr "Bu, sunucuyu kullanan herkesin notlarını, sohbetlerini ve dosyalarını değiştirir. Veriler birleştirilMEZ. Sunucu eski verileri before-restore klasöründe saklar."
 
 msgid "settings.workspace.restoreDialog.chooseFile"
 msgstr "Dosya seç"
@@ -1246,3 +1243,57 @@ msgstr "Not arşivlendi"
 
 msgid "undo.noteDeleted"
 msgstr "Not silindi"
+
+msgid "server.connect.title"
+msgstr "Darkwrite sunucunuza bağlanın"
+
+msgid "server.connect.description"
+msgstr "Notlarınız bir Darkwrite sunucusunda saklanır. Sunucunun adresini ve erişim anahtarını, ayrıca düzenlerken başkalarının sizi nasıl göreceğini girin."
+
+msgid "server.connect.url"
+msgstr "Sunucu adresi"
+
+msgid "server.connect.token"
+msgstr "Erişim anahtarı"
+
+msgid "server.connect.displayName"
+msgstr "Adınız"
+
+msgid "server.connect.displayNameHint"
+msgstr "Aynı notu düzenleyenlere gösterilir"
+
+msgid "server.connect.color"
+msgstr "Renginiz"
+
+msgid "server.connect.submit"
+msgstr "Bağlan"
+
+msgid "server.settings.title"
+msgstr "Darkwrite sunucusu"
+
+msgid "server.settings.signedInAs"
+msgstr "Başkaları sizi {{name}} olarak görür"
+
+msgid "server.settings.disconnect"
+msgstr "Bağlantıyı kes"
+
+msgid "server.status.offline"
+msgstr "Çevrimdışı"
+
+msgid "server.status.offlineHint"
+msgstr "Sunucuya ulaşılamıyor. Yeniden deneniyor. Şu an yapılan değişiklikler kaydedilmeyebilir."
+
+msgid "onboarding.joiningWorkspace"
+msgstr "Bu sunucu zaten kurulmuş. {{name}} alanına katılacak ve herkesin notlarını göreceksiniz."
+
+msgid "collab.presence.label"
+msgstr "Bu notu {{count}} kişi düzenliyor"
+
+msgid "collab.presence.you"
+msgstr "{{name}} (siz)"
+
+msgid "settings.workspace.restoreDialog.restarting"
+msgstr "Sunucu yedeği geri yüklüyor ve yeniden başlıyor. Sunucu geri geldiğinde Darkwrite yeniden yüklenir."
+
+msgid "settings.workspace.restoreDialog.noReturn"
+msgstr "Sunucu geri gelmedi. Yalnızca Docker veya başka bir denetleyici altında çalışırken kendiliğinden yeniden başlar."

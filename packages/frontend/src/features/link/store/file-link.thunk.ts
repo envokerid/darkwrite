@@ -9,9 +9,9 @@ export const loadFileLinks = () => (dispatch: AppDispatch) =>
       dispatch(fileLinkSlice.actions.setAllLinkedFiles(links)),
     );
 
-// Creations flow into the store via the main process broadcast
-// (see setupFileLinkEvents), so these thunks only surface the result to the
-// caller and do not upsert into the store themselves.
+// Creations reach the store through the server's fileLinks.upserted event,
+// so these thunks only surface the result to the caller and do not upsert
+// into the store themselves.
 export const pickAndCreateFileLink = () => () =>
   DarkwriteAPIClient.fileLink.pickAndCreate();
 

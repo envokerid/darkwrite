@@ -34,9 +34,8 @@ declare global {
     /**
      * This field will exist and be set to `true` if the application
      * is running inside an Electron container. This should not exist
-     * at all in normal browsers;
-     *
-     * @deprecated we will remain a desktop app for the foreseeable future
+     * at all in normal browsers, where the app is served by the Darkwrite
+     * server and desktop-only calls fall back to browser stand-ins.
      */
     isElectron: true | undefined;
     /**

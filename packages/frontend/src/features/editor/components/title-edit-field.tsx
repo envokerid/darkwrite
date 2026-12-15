@@ -1,5 +1,5 @@
 import { cleanNoteTitle } from "@darkwrite/common";
-import { use } from "react";
+import { use, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import DynamicTextarea from "@/components/dynamic-textarea";
 import { EditorContext } from "@/features/editor/store/editor-context";
@@ -15,11 +15,14 @@ export function TitleEditField() {
   const titleUpdater = useTitleUpdater(noteId);
   const title = useAppSelector((s) => selectNoteTitle(s, noteId));
   const { t } = useTranslation();
+  // a title that differs from what was typed here came from elsewhere
+  const typed = useRef(title);
 
   return (
     <DynamicTextarea
       className="text-4xl font-semibold box-border h-auto overflow-hidden resize-none grow outline-hidden block"
       defaultValue={title}
+      externalValue={title === typed.current ? undefined : title}
       preventNewline
       placeholder={t("defaults.pageTitle")}
       autoFocus
@@ -41,7 +44,10 @@ export function TitleEditField() {
           });
         }
       }}
-      onValueChange={(val) => titleUpdater.update(cleanNoteTitle(val))}
+      onValueChange={(val) => {
+        typed.current = cleanNoteTitle(val);
+        titleUpdater.update(typed.current);
+      }}
     />
   );
 }

@@ -16,7 +16,7 @@
     "build:frontend": "pnpm --filter=@darkwrite/frontend build"
   },
   "lint-staged": {
-    "packages/{frontend,app-desktop,common,i18n}/**/*.{ts,tsx,js,jsx,json,css}": [
+    "packages/{frontend,app-desktop,common,i18n,server}/**/*.{ts,tsx,js,jsx,json,css}": [
       "biome check --write"
     ],
     "packages/website/**/*.{ts,astro,css}": [
