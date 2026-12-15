@@ -79,6 +79,11 @@ export const chatThread = sqliteTable("chat_thread", {
     .references(() => chatGroup.id, { onDelete: "cascade" })
     .notNull(),
   title: text().notNull(),
+  agentProfileId: text().notNull(),
+  agentConfig: json().$type<ChatAgentConfig>(),
+  /** The folder under chat-workspaces/ the thread's agent works in. It
+   * stays the same when the thread moves to another group. */
+  folderId: text().notNull(),
   archivedAt: timestamp(),
   createdAt: timestamp().notNull(),
   modifiedAt: timestamp().notNull(),

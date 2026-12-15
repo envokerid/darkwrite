@@ -1,10 +1,12 @@
-import type {
-  ChatGroup,
-  ChatGroupPatch,
-  ChatListResponseDTO,
-  ChatThread,
-  ChatThreadPatch,
-  DarkwriteChatMessage,
+import {
+  type ChatGroup,
+  type ChatGroupPatch,
+  type ChatListResponseDTO,
+  type ChatThread,
+  type ChatThreadPatch,
+  type DarkwriteChatMessage,
+  dwErrAsync,
+  GENERAL_CHAT_GROUP_ID,
 } from "@darkwrite/common";
 import { ResultAsync } from "neverthrow";
 import type { DatabaseType } from "@/db";
@@ -30,20 +32,18 @@ export function ChatService(db: DatabaseType) {
       }),
     );
 
-  const createGroup = (group: ChatGroup, firstThread: ChatThread) =>
-    transactional(
-      () =>
-        dao
-          .createGroup(chatGroupToRow(group))
-          .andThen(() => dao.createThread(chatThreadToRow(firstThread))),
-      db,
-    );
+  const createGroup = (group: ChatGroup) =>
+    dao.createGroup(chatGroupToRow(group));
 
   const updateGroup = (patch: ChatGroupPatch) =>
     dao.updateGroup(chatGroupPatchToRow(patch));
 
+  /** Deletes the group with its threads, and returns the deleted thread
+   * ids. */
   const deleteGroup = (id: string) =>
-    transactional(() => dao.deleteGroup(id), db);
+    id === GENERAL_CHAT_GROUP_ID
+      ? dwErrAsync<string[]>("The General group cannot be deleted.")
+      : transactional(() => dao.deleteGroup(id), db);
 
   const createThread = (thread: ChatThread) =>
     dao.createThread(chatThreadToRow(thread));

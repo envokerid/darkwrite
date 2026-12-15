@@ -1,22 +1,18 @@
+import { GENERAL_CHAT_GROUP_ID } from "@darkwrite/common";
 import { useTranslation } from "react-i18next";
 import { useAppDispatch } from "@/features/store/hooks";
 import { reportChatError } from "../lib/report-chat-error";
-import { createChatGroup, setChatsSectionOpen } from "../store/chat.thunk";
+import { createChatThread } from "../store/chat.thunk";
 
-/** Returns a callback that creates a chat group with its first thread,
- * opens it, and expands the Chats section. */
+/** Returns a callback that creates a chat in the General group, listed
+ * under the sidebar's Chats header, and opens it. */
 export function useNewChat() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  return () => {
-    dispatch(setChatsSectionOpen(true));
+  return () =>
     reportChatError(
       dispatch(
-        createChatGroup(
-          t("chat.group.defaultTitle"),
-          t("chat.thread.defaultTitle"),
-        ),
+        createChatThread(GENERAL_CHAT_GROUP_ID, t("chat.thread.defaultTitle")),
       ),
     );
-  };
 }

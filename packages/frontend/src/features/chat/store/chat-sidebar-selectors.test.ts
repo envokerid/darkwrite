@@ -1,34 +1,60 @@
 // @vitest-environment jsdom
-import { ChatGroup, ChatThread, Rank } from "@darkwrite/common";
+import {
+  ChatGroup,
+  ChatThread,
+  GENERAL_CHAT_GROUP_ID,
+  Rank,
+} from "@darkwrite/common";
 import { describe, expect, it } from "vitest";
 import { createAppStore } from "@/features/store/redux";
 import { selectChatSidebarTree } from "./chat-sidebar-selectors";
 import { chatActions } from "./chat-slice";
 
+const newGroup = (title: string, orderHint: string) =>
+  ChatGroup.new({ title, agentProfileId: "opencode", orderHint });
+
+const newThread = (groupId: string, title: string) =>
+  ChatThread.new({
+    groupId,
+    title,
+    agentProfileId: "opencode",
+    agentConfig: null,
+  });
+
 const setup = () => {
   const store = createAppStore();
-  const first = ChatGroup.new({
-    title: "First",
-    agentProfileId: "opencode",
-    orderHint: Rank.default().get(),
-  });
-  const second = ChatGroup.new({
-    title: "Second",
-    agentProfileId: "opencode",
-    orderHint: Rank.default().next().get(),
-  });
-  const firstThread = ChatThread.new({ groupId: first.id, title: "A" });
-  const secondThread = ChatThread.new({ groupId: second.id, title: "B" });
+  const general = {
+    ...newGroup("General", Rank.default().get()),
+    id: GENERAL_CHAT_GROUP_ID,
+  };
+  const first = newGroup("First", Rank.default().get());
+  const second = newGroup("Second", Rank.default().next().get());
+  const loose = newThread(general.id, "Loose");
+  const firstThread = newThread(first.id, "A");
+  const secondThread = newThread(second.id, "B");
   store.dispatch(
     chatActions.setAll({
-      groups: [first, second],
-      threads: [firstThread, secondThread],
+      groups: [general, first, second],
+      threads: [loose, firstThread, secondThread],
     }),
   );
   const tree = (activeGroupId: string | null) =>
-    selectChatSidebarTree(store.getState(), activeGroupId).slice(2);
-  return { store, first, second, firstThread, secondThread, tree };
+    selectChatSidebarTree(store.getState(), activeGroupId);
+  return { store, first, second, loose, firstThread, secondThread, tree };
 };
+
+const head = (looseId: string) => [
+  { type: "chatsSpacer", id: "chats-spacer" },
+  { type: "chatsHeading", id: "chats-heading" },
+  {
+    type: "chatThread",
+    id: looseId,
+    groupId: GENERAL_CHAT_GROUP_ID,
+    nested: false,
+  },
+  { type: "chatsSpacer", id: "groups-spacer" },
+  { type: "groupsHeading", id: "groups-heading" },
+];
 
 const groupRow = (id: string, active: boolean, expanded: boolean) => ({
   type: "chatGroup",
@@ -38,51 +64,64 @@ const groupRow = (id: string, active: boolean, expanded: boolean) => ({
 });
 
 const threadRows = (groupId: string, threadId: string) => [
-  { type: "chatThread", id: threadId, groupId },
+  { type: "chatThread", id: threadId, groupId, nested: true },
   { type: "chatNewThread", id: `new-thread-${groupId}`, groupId },
 ];
 
 describe("selectChatSidebarTree", () => {
-  it("expands several groups at once", () => {
-    const { store, first, second, firstThread, secondThread, tree } = setup();
-    store.dispatch(chatActions.toggleGroup(first.id));
-    store.dispatch(chatActions.toggleGroup(second.id));
-
-    expect(tree(first.id)).toEqual([
-      groupRow(first.id, true, true),
-      ...threadRows(first.id, firstThread.id),
-      groupRow(second.id, false, true),
-      ...threadRows(second.id, secondThread.id),
-    ]);
-  });
-
-  it("collapses one group without touching the others", () => {
-    const { store, first, second, secondThread, tree } = setup();
+  it("lists General flat under Chats and expands groups independently", () => {
+    const { store, first, second, loose, secondThread, tree } = setup();
     store.dispatch(chatActions.toggleGroup(first.id));
     store.dispatch(chatActions.toggleGroup(second.id));
     store.dispatch(chatActions.toggleGroup(first.id));
 
     expect(tree(first.id)).toEqual([
+      ...head(loose.id),
       groupRow(first.id, true, false),
       groupRow(second.id, false, true),
       ...threadRows(second.id, secondThread.id),
     ]);
   });
 
-  it("leaves archived groups and threads out", () => {
-    const { store, first, second, firstThread, tree } = setup();
-    store.dispatch(chatActions.toggleGroup(first.id));
-    const archivedAt = new Date().toISOString();
-    store.dispatch(chatActions.patchGroup({ id: second.id, archivedAt }));
-    store.dispatch(chatActions.patchThread({ id: firstThread.id, archivedAt }));
+  it("follows a thread moved to another group", () => {
+    const { store, first, second, loose, firstThread, tree } = setup();
+    store.dispatch(chatActions.toggleGroup(second.id));
+    store.dispatch(
+      chatActions.patchThread({ id: firstThread.id, groupId: second.id }),
+    );
 
     expect(tree(null)).toEqual([
-      groupRow(first.id, false, true),
+      ...head(loose.id),
+      groupRow(first.id, false, false),
+      groupRow(second.id, false, true),
+      {
+        type: "chatThread",
+        id: firstThread.id,
+        groupId: second.id,
+        nested: true,
+      },
+      expect.objectContaining({ type: "chatThread", groupId: second.id }),
       {
         type: "chatNewThread",
-        id: `new-thread-${first.id}`,
-        groupId: first.id,
+        id: `new-thread-${second.id}`,
+        groupId: second.id,
       },
+    ]);
+  });
+
+  it("leaves archived groups and threads out", () => {
+    const { store, first, second, loose, tree } = setup();
+    const archivedAt = new Date().toISOString();
+    store.dispatch(chatActions.patchGroup({ id: second.id, archivedAt }));
+    store.dispatch(chatActions.patchThread({ id: loose.id, archivedAt }));
+
+    expect(tree(null)).toEqual([
+      { type: "chatsSpacer", id: "chats-spacer" },
+      { type: "chatsHeading", id: "chats-heading" },
+      { type: "chatsEmpty", id: "chats-empty" },
+      { type: "chatsSpacer", id: "groups-spacer" },
+      { type: "groupsHeading", id: "groups-heading" },
+      groupRow(first.id, false, false),
     ]);
   });
 });

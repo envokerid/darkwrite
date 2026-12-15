@@ -17,8 +17,11 @@ export function matchChatRoute(path: string): ChatRoute | null {
 
 export const getChatRouteFromPath = () => matchChatRoute(getCurrentRoutePath());
 
+/** Opens the thread. Also used after a thread moved to another group, so
+ * the route follows it. */
 export function navigateToChatThread(groupId: string, threadId: string) {
-  if (getChatRouteFromPath()?.threadId === threadId) return;
+  const route = getChatRouteFromPath();
+  if (route?.groupId === groupId && route.threadId === threadId) return;
   NavigationEventBus.emit("onRouteChanged", `/chat/${groupId}/${threadId}`);
   notifyNoteChange(null);
 }

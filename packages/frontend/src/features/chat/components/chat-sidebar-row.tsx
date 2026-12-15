@@ -1,7 +1,22 @@
-import { Archive, ChevronRight, MessagesSquare, Plus } from "lucide-react";
+import { GENERAL_CHAT_GROUP_ID } from "@darkwrite/common";
+import {
+  Archive,
+  ChevronRight,
+  FolderPlus,
+  MessageSquare,
+  MessagesSquare,
+  Plus,
+} from "lucide-react";
 import type React from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TextTooltip } from "@/components/ui/tooltip";
+import {
+  beginDrag,
+  DragType,
+  extractChatThreadIdFromDragData,
+  isDragging,
+} from "@/features/dnd/datatransfer";
 import { useAppDispatch, useAppSelector } from "@/features/store/hooks";
 import { cn } from "@/lib/utils";
 import { useNewChat } from "../hooks/use-new-chat";
@@ -10,8 +25,9 @@ import { reportChatError } from "../lib/report-chat-error";
 import {
   archiveChatGroup,
   archiveChatThread,
+  createChatGroup,
   createChatThread,
-  setChatsSectionOpen,
+  moveChatThread,
 } from "../store/chat.thunk";
 import {
   selectChatGroupById,
@@ -31,7 +47,43 @@ const rowButtonClass =
   "hidden size-5 shrink-0 items-center justify-center rounded-[6px] " +
   "group-hover:flex hover:bg-secondary/50 data-[state=open]:flex";
 
+// A row a dragged chat hovers over, to show which group it lands in.
+const dropTargetClass = "hover-default ring-1 ring-foreground/15";
+
 const stop = (event: React.SyntheticEvent) => event.stopPropagation();
+
+/** Makes an element take chats dragged from the sidebar, moving them to the
+ * group. Drags of anything else pass through. */
+function useChatDrop(groupId: string) {
+  const dispatch = useAppDispatch();
+  const [over, setOver] = useState(false);
+  const accepts = (event: React.DragEvent<HTMLElement>) =>
+    isDragging(event, DragType.ChatThread);
+  return {
+    over,
+    props: {
+      onDragOver: (event: React.DragEvent<HTMLElement>) => {
+        if (!accepts(event)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        setOver(true);
+      },
+      onDragLeave: (event: React.DragEvent<HTMLElement>) => {
+        const next = event.relatedTarget;
+        if (next instanceof Node && event.currentTarget.contains(next)) return;
+        setOver(false);
+      },
+      onDrop: (event: React.DragEvent<HTMLElement>) => {
+        if (!accepts(event)) return;
+        event.preventDefault();
+        setOver(false);
+        const threadId = extractChatThreadIdFromDragData(event);
+        if (threadId)
+          reportChatError(dispatch(moveChatThread(threadId, groupId)));
+      },
+    },
+  };
+}
 
 /** Hides a row's group or thread from the sidebar. Shown on hover. */
 function ArchiveButton({ onArchive }: { onArchive: () => void }) {
@@ -71,48 +123,87 @@ function TreeLine({ last }: { last: boolean }) {
   );
 }
 
-function ChatsHeading({ expanded }: { expanded: boolean }) {
-  const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-  const newChat = useNewChat();
+/** A section title of the chat area, with a create button on hover. */
+function SectionHeading({
+  label,
+  actionLabel,
+  actionIcon,
+  onAction,
+  dropGroupId,
+}: {
+  label: string;
+  actionLabel: string;
+  actionIcon: React.ReactNode;
+  onAction: () => void;
+  /** The group chats dropped on the heading move to. */
+  dropGroupId?: string;
+}) {
+  const drop = useChatDrop(dropGroupId ?? "");
   return (
     <div
-      tabIndex={0}
-      onClick={() => dispatch(setChatsSectionOpen(!expanded))}
-      className="group flex w-full items-center gap-2 rounded-md p-1.5 pl-2 text-sm select-none opacity-75 transition-opacity duration-75 hover:opacity-100 hover:hover-default active:pushdown-98%"
+      {...(dropGroupId ? drop.props : {})}
+      className={cn(
+        "group flex w-full items-center gap-2 rounded-md p-1.5 pl-2 text-sm select-none opacity-75 transition-opacity duration-75 hover:opacity-100",
+        drop.over && dropTargetClass,
+      )}
     >
-      <span>{t("sidebar.title.chats")}</span>
-      <ChevronRight
-        className={cn(
-          "size-4 transition-transform duration-100",
-          expanded && "rotate-90",
-        )}
-      />
-      <span className="grow" />
-      <TextTooltip text={t("sidebar.chats.newChat")}>
+      <span className="grow">{label}</span>
+      <TextTooltip text={actionLabel}>
         <button
-          aria-label={t("sidebar.chats.newChat")}
-          onClick={(event) => {
-            stop(event);
-            newChat();
-          }}
+          aria-label={actionLabel}
+          onClick={onAction}
           className={rowButtonClass}
         >
-          <Plus className="size-4" />
+          {actionIcon}
         </button>
       </TextTooltip>
     </div>
   );
 }
 
+function ChatsHeading() {
+  const { t } = useTranslation();
+  const newChat = useNewChat();
+  return (
+    <SectionHeading
+      label={t("sidebar.title.chats")}
+      actionLabel={t("sidebar.chats.newChat")}
+      actionIcon={<Plus className="size-4" />}
+      onAction={newChat}
+      dropGroupId={GENERAL_CHAT_GROUP_ID}
+    />
+  );
+}
+
+function GroupsHeading() {
+  const { t } = useTranslation();
+  const dispatch = useAppDispatch();
+  return (
+    <SectionHeading
+      label={t("sidebar.title.groups")}
+      actionLabel={t("sidebar.chats.newGroup")}
+      actionIcon={<FolderPlus className="size-4" />}
+      onAction={() =>
+        reportChatError(dispatch(createChatGroup(t("chat.group.defaultTitle"))))
+      }
+    />
+  );
+}
+
 function ChatsEmpty() {
   const { t } = useTranslation();
   const newChat = useNewChat();
+  const drop = useChatDrop(GENERAL_CHAT_GROUP_ID);
   return (
     <div
       tabIndex={0}
       onClick={newChat}
-      className={cn(rowClass, "pl-2 opacity-50 hover:opacity-100")}
+      {...drop.props}
+      className={cn(
+        rowClass,
+        "pl-2 opacity-50 hover:opacity-100",
+        drop.over && dropTargetClass,
+      )}
     >
       <Plus className="size-4" />
       <span>{t("sidebar.chats.startChat")}</span>
@@ -132,13 +223,15 @@ function ChatGroupRow({
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const group = useAppSelector((state) => selectChatGroupById(state, id));
+  const drop = useChatDrop(id);
   if (!group) return null;
 
   return (
     <div
       tabIndex={0}
       onClick={() => dispatch(chatActions.toggleGroup(id))}
-      className={rowClass}
+      {...drop.props}
+      className={cn(rowClass, drop.over && dropTargetClass)}
     >
       {/* The icon turns into a fold chevron on hover, like note rows. */}
       <span className="flex size-5 shrink-0 items-center justify-center">
@@ -180,39 +273,60 @@ function ChatGroupRow({
   );
 }
 
+/** A chat. Threads of a group hang off the group's tree line; threads of
+ * the General group sit flat under the Chats header. Either can be dragged
+ * onto another group. */
 function ChatThreadRow({
   id,
   groupId,
+  nested,
   active,
 }: {
   id: string;
   groupId: string;
+  nested: boolean;
   active: boolean;
 }) {
   const dispatch = useAppDispatch();
   const thread = useAppSelector((state) => selectChatThreadById(state, id));
+  const drop = useChatDrop(groupId);
   if (!thread) return null;
 
+  const row = (
+    <div
+      tabIndex={0}
+      draggable
+      onDragStart={(event) =>
+        beginDrag({ type: DragType.ChatThread, threadId: id }, event, "move")
+      }
+      onClick={() => navigateToChatThread(groupId, id)}
+      {...drop.props}
+      className={cn(
+        rowClass,
+        !nested && "pl-2",
+        active && "active-default",
+        drop.over && dropTargetClass,
+      )}
+    >
+      {!nested && <MessageSquare className="size-4 shrink-0 opacity-75" />}
+      <span
+        className={cn(
+          "grow truncate",
+          !active && "opacity-75 group-hover:opacity-100",
+        )}
+      >
+        {thread.title}
+      </span>
+      <ArchiveButton
+        onArchive={() => reportChatError(dispatch(archiveChatThread(id)))}
+      />
+    </div>
+  );
+  if (!nested) return row;
   return (
     <div className="relative h-full pl-6">
       <TreeLine last={false} />
-      <div
-        tabIndex={0}
-        onClick={() => navigateToChatThread(groupId, id)}
-        className={cn(rowClass, active && "active-default")}
-      >
-        <span
-          className={cn(
-            "grow truncate",
-            !active && "opacity-75 group-hover:opacity-100",
-          )}
-        >
-          {thread.title}
-        </span>
-        <ArchiveButton
-          onArchive={() => reportChatError(dispatch(archiveChatThread(id)))}
-        />
-      </div>
+      {row}
     </div>
   );
 }
@@ -220,6 +334,7 @@ function ChatThreadRow({
 function ChatNewThreadRow({ groupId }: { groupId: string }) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
+  const drop = useChatDrop(groupId);
   return (
     <div className="relative h-full pl-6">
       <TreeLine last />
@@ -230,7 +345,12 @@ function ChatNewThreadRow({ groupId }: { groupId: string }) {
             dispatch(createChatThread(groupId, t("chat.thread.defaultTitle"))),
           )
         }
-        className={cn(rowClass, "opacity-50 hover:opacity-100")}
+        {...drop.props}
+        className={cn(
+          rowClass,
+          "opacity-50 hover:opacity-100",
+          drop.over && dropTargetClass,
+        )}
       >
         <Plus className="size-4 shrink-0" />
         <span className="truncate">{t("sidebar.chats.newThread")}</span>
@@ -239,7 +359,7 @@ function ChatNewThreadRow({ groupId }: { groupId: string }) {
   );
 }
 
-/** One row of the Chats section that sits below all notes in the sidebar. */
+/** One row of the chat area that sits below all notes in the sidebar. */
 export function ChatSidebarRow({
   item,
   route,
@@ -251,9 +371,11 @@ export function ChatSidebarRow({
     case "chatsSpacer":
       return <div className="h-2" />;
     case "chatsHeading":
-      return <ChatsHeading expanded={item.expanded} />;
+      return <ChatsHeading />;
     case "chatsEmpty":
       return <ChatsEmpty />;
+    case "groupsHeading":
+      return <GroupsHeading />;
     case "chatGroup":
       return (
         <ChatGroupRow
@@ -267,6 +389,7 @@ export function ChatSidebarRow({
         <ChatThreadRow
           id={item.id}
           groupId={item.groupId}
+          nested={item.nested}
           active={route?.threadId === item.id}
         />
       );

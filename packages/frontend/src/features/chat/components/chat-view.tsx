@@ -2,6 +2,7 @@ import { type Chat, useChat } from "@ai-sdk/react";
 import {
   type ChatConfigValue,
   type DarkwriteChatMessage,
+  GENERAL_CHAT_GROUP_ID,
   generateId,
 } from "@darkwrite/common";
 import type { FileUIPart } from "ai";
@@ -45,11 +46,7 @@ import { agentOfferOf } from "../lib/agent-settings";
 import { getThreadChat } from "../lib/chat-registry";
 import { turnBody } from "../lib/ipc-chat-transport";
 import { reportChatError } from "../lib/report-chat-error";
-import {
-  setChatConfigOption,
-  updateChatGroup,
-  updateChatThread,
-} from "../store/chat.thunk";
+import { setChatConfigOption, updateChatThread } from "../store/chat.thunk";
 import {
   selectChatAgentCatalog,
   selectChatAgentProfiles,
@@ -81,6 +78,7 @@ function ChatHeaderMenu({
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const open = (dialog: ChatDialog) => dispatch(chatActions.openDialog(dialog));
+  const general = groupId === GENERAL_CHAT_GROUP_ID;
   return (
     <DropdownMenu modal={false}>
       <TextTooltip text={t("sidebar.chats.options")}>
@@ -99,14 +97,16 @@ function ChatHeaderMenu({
           onSelect={() => open({ kind: "groupSettings", id: groupId })}
         >
           <Settings2 />
-          {t("chat.group.settings")}
+          {general ? t("chat.general.settings") : t("chat.group.settings")}
         </DropdownMenuItem>
-        <DropdownMenuItem
-          onSelect={() => open({ kind: "renameGroup", id: groupId })}
-        >
-          <Pencil />
-          {t("chat.dialog.renameChat")}
-        </DropdownMenuItem>
+        {!general && (
+          <DropdownMenuItem
+            onSelect={() => open({ kind: "renameGroup", id: groupId })}
+          >
+            <Pencil />
+            {t("chat.dialog.renameChat")}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem
           onSelect={() => open({ kind: "renameThread", id: threadId })}
         >
@@ -147,14 +147,14 @@ function ThreadConversation({
   const session = useAppSelector((s) => selectChatSession(s, threadId));
   const profiles = useAppSelector(selectChatAgentProfiles);
   const agentName =
-    profiles.find((p) => p.id === group?.agentProfileId)?.name ??
+    profiles.find((p) => p.id === thread?.agentProfileId)?.name ??
     session?.agentName;
   const catalog = useAppSelector(selectChatAgentCatalog);
   const offer = agentOfferOf({
     session,
-    agentName: profiles.find((p) => p.id === group?.agentProfileId)?.name,
-    entry: group ? catalog[group.agentProfileId] : undefined,
-    saved: group?.agentConfig ?? null,
+    agentName: profiles.find((p) => p.id === thread?.agentProfileId)?.name,
+    entry: thread ? catalog[thread.agentProfileId] : undefined,
+    saved: thread?.agentConfig ?? null,
   });
   const busy = status === "submitted" || status === "streaming";
   const [queued, setQueued] = useState<QueuedChatMessage[]>([]);
@@ -163,9 +163,9 @@ function ThreadConversation({
   // the item count (the spinner swapped for the reply) jumps to the first of
   // them. Only messages sent while this view is open act as anchors.
   const [history] = useState(() => new Set(messages.map((m) => m.id)));
-  const body = turnBody(group?.agentConfig ?? null);
+  const body = turnBody(thread?.agentConfig ?? null);
 
-  const agentProfileId = group?.agentProfileId;
+  const agentProfileId = thread?.agentProfileId;
 
   const dispatchTurn = ({ text, files }: ChatPromptSubmission) => {
     // Name a fresh thread after its first message, as AnythingLLM does.
@@ -226,7 +226,7 @@ function ThreadConversation({
 
   const changeConfig = (configId: string, value: ChatConfigValue) =>
     reportChatError(
-      dispatch(setChatConfigOption({ threadId, groupId, configId, value })),
+      dispatch(setChatConfigOption({ threadId, configId, value })),
     );
 
   const last = messages.at(-1);
@@ -237,8 +237,9 @@ function ThreadConversation({
         <div className="min-w-0 grow">
           <div className="truncate text-sm font-medium">{thread?.title}</div>
           <div className="truncate text-xs text-muted-foreground">
-            {group?.title}
-            {agentName && ` · ${agentName}`}
+            {[groupId !== GENERAL_CHAT_GROUP_ID && group?.title, agentName]
+              .filter(Boolean)
+              .join(" · ")}
           </div>
         </div>
         <ChatHeaderMenu groupId={groupId} threadId={threadId} />
@@ -333,7 +334,7 @@ function ThreadConversation({
           onConfigChange={changeConfig}
           onAgentChange={(id) =>
             reportChatError(
-              dispatch(updateChatGroup({ id: groupId, agentProfileId: id })),
+              dispatch(updateChatThread({ id: threadId, agentProfileId: id })),
             )
           }
         />

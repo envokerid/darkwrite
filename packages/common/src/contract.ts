@@ -213,9 +213,10 @@ export interface IChatSessionAPI {
 
 export interface IChatAPI {
   getAll: () => ApiResult<ChatListResponseDTO>;
-  createGroup: (group: ChatGroup, firstThread: ChatThread) => ApiResult<void>;
+  createGroup: (group: ChatGroup) => ApiResult<void>;
   updateGroup: (patch: ChatGroupPatch) => ApiResult<void>;
-  /** Deletes the group with its threads and messages. */
+  /** Deletes the group with its threads and messages. The General group
+   * cannot be deleted. */
   deleteGroup: (id: string) => ApiResult<void>;
   createThread: (thread: ChatThread) => ApiResult<void>;
   updateThread: (patch: ChatThreadPatch) => ApiResult<void>;

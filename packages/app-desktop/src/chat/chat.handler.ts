@@ -23,16 +23,14 @@ export function ChatAPI(
 ): HandlerImplements<IChatAPI> {
   return {
     getAll: handler(() => chatService.getAll()),
-    createGroup: handler((group: ChatGroup, firstThread: ChatThread) =>
-      chatService.createGroup(group, firstThread),
-    ),
+    createGroup: handler((group: ChatGroup) => chatService.createGroup(group)),
     updateGroup: handler((patch: ChatGroupPatch) =>
       chatService.updateGroup(patch),
     ),
     deleteGroup: handler((id: string) =>
       chatService
         .deleteGroup(id)
-        .andTee(() => streamService.forget({ groupId: id })),
+        .map((threadIds) => streamService.forget(threadIds)),
     ),
     createThread: handler((thread: ChatThread) =>
       chatService.createThread(thread),
@@ -41,9 +39,7 @@ export function ChatAPI(
       chatService.updateThread(patch),
     ),
     deleteThread: handler((id: string) =>
-      chatService
-        .deleteThread(id)
-        .andTee(() => streamService.forget({ threadId: id })),
+      chatService.deleteThread(id).andTee(() => streamService.forget([id])),
     ),
     getMessages: handler((threadId: string) =>
       chatService.getMessages(threadId),

@@ -893,14 +893,20 @@ msgstr "Произошла ошибка, вызвавшая сбой редак�
 msgid "sidebar.title.chats"
 msgstr "Чаты"
 
+msgid "sidebar.title.groups"
+msgstr "Группы"
+
 msgid "sidebar.chats.newChat"
 msgstr "Новый чат"
+
+msgid "sidebar.chats.newGroup"
+msgstr "Новая группа"
 
 msgid "sidebar.chats.startChat"
 msgstr "Начать чат"
 
 msgid "sidebar.chats.newThread"
-msgstr "Новая ветка"
+msgstr "Новый чат"
 
 msgid "sidebar.chats.options"
 msgstr "Другие действия"
@@ -909,13 +915,16 @@ msgid "sidebar.chats.archive"
 msgstr "Архивировать"
 
 msgid "chat.group.defaultTitle"
-msgstr "Новый чат"
+msgstr "Новая группа"
 
 msgid "chat.group.settings"
-msgstr "Настройки чата"
+msgstr "Настройки группы"
+
+msgid "chat.general.settings"
+msgstr "Общие настройки"
 
 msgid "chat.thread.defaultTitle"
-msgstr "Новая ветка"
+msgstr "Новый чат"
 
 msgid "chat.dialog.cancel"
 msgstr "Отмена"
@@ -924,19 +933,19 @@ msgid "chat.dialog.save"
 msgstr "Сохранить"
 
 msgid "chat.dialog.renameChat"
-msgstr "Переименовать чат"
+msgstr "Переименовать группу"
 
 msgid "chat.dialog.renameThread"
-msgstr "Переименовать ветку"
+msgstr "Переименовать чат"
 
 msgid "chat.settings.description"
-msgstr "Эти настройки действуют для всех веток чата."
+msgstr "Инструкции действуют для всех чатов этой группы. У каждого чата своя модель."
 
 msgid "chat.settings.name"
 msgstr "Название"
 
 msgid "chat.settings.agent"
-msgstr "Агент"
+msgstr "Агент для новых чатов"
 
 msgid "chat.settings.agentMissing"
 msgstr "Выберите агента"
@@ -948,13 +957,13 @@ msgid "chat.settings.instructionsPlaceholder"
 msgstr "Например: отвечай кратко и указывай заметки, которые использовал."
 
 msgid "chat.settings.instructionsHint"
-msgstr "Изменения применятся со следующего сообщения. Агент начнёт заново с историей ветки."
+msgstr "Изменения применятся со следующего сообщения. Агент начнёт заново с историей чата."
 
 msgid "chat.empty.title"
 msgstr "Что хотите исследовать?"
 
 msgid "chat.empty.description"
-msgstr "Сообщения в этой ветке получает {{agent}}."
+msgstr "Сообщения в этом чате получает {{agent}}."
 
 msgid "chat.input.placeholder"
 msgstr "Спросите что угодно…"
@@ -1215,16 +1224,16 @@ msgid "undo.undo"
 msgstr "Отменить"
 
 msgid "undo.chatArchived"
-msgstr "Чат в архиве"
+msgstr "Группа в архиве"
 
 msgid "undo.threadArchived"
-msgstr "Ветка в архиве"
+msgstr "Чат в архиве"
 
 msgid "undo.chatDeleted"
-msgstr "Чат удалён"
+msgstr "Группа удалена"
 
 msgid "undo.threadDeleted"
-msgstr "Ветка удалена"
+msgstr "Чат удалён"
 
 msgid "undo.noteTrashed"
 msgstr "Заметка в архиве"

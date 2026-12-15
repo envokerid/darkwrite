@@ -1,3 +1,4 @@
+import { GENERAL_CHAT_GROUP_ID } from "@darkwrite/common";
 import type React from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -123,6 +124,7 @@ function GroupSettingsDialog({ id }: { id: string }) {
   const close = useCloseDialog();
   const group = useAppSelector((state) => selectChatGroupById(state, id));
   const profiles = useAppSelector(selectChatAgentProfiles);
+  const general = id === GENERAL_CHAT_GROUP_ID;
   const [title, setTitle] = useState(group?.title ?? "");
   const [agentProfileId, setAgentProfileId] = useState(
     group?.agentProfileId ?? "",
@@ -153,22 +155,27 @@ function GroupSettingsDialog({ id }: { id: string }) {
     <Dialog open onOpenChange={(open) => !open && close()}>
       <DialogContent className="max-w-[32rem]!">
         <DialogHeader>
-          <DialogTitle>{t("chat.group.settings")}</DialogTitle>
+          <DialogTitle>
+            {general ? t("chat.general.settings") : t("chat.group.settings")}
+          </DialogTitle>
           <DialogDescription>
             {t("chat.settings.description")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="chat-settings-title">
-              {t("chat.settings.name")}
-            </Label>
-            <Input
-              id="chat-settings-title"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-          </div>
+          {!general && (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="chat-settings-title">
+                {t("chat.settings.name")}
+              </Label>
+              <Input
+                autoFocus
+                id="chat-settings-title"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+              />
+            </div>
+          )}
           <div className="flex flex-col gap-2">
             <Label htmlFor="chat-settings-agent">
               {t("chat.settings.agent")}
