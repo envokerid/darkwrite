@@ -1,4 +1,8 @@
-import { type ChatThread, Rank } from "@darkwrite/common";
+import {
+  type ChatThread,
+  GENERAL_CHAT_GROUP_ID,
+  Rank,
+} from "@darkwrite/common";
 import { createSelector } from "@reduxjs/toolkit";
 import type { RootState } from "@/features/store/types";
 import { chatGroupAdapter, chatThreadAdapter } from "./chat-slice";
@@ -17,9 +21,6 @@ export const {
 export const selectChatAgentProfiles = (state: RootState) =>
   state.chat.agentProfiles;
 
-export const selectChatsSectionOpen = (state: RootState) =>
-  state.chat.sectionOpen;
-
 export const selectChatExpandedGroupIds = (state: RootState) =>
   state.chat.expandedGroupIds;
 
@@ -31,12 +32,17 @@ export const selectChatSession = (state: RootState, threadId: string) =>
 export const selectChatAgentCatalog = (state: RootState) =>
   state.chat.agentCatalog;
 
+/** The groups the user made, in sidebar order. The General group is left
+ * out: its threads are listed under the Chats header instead. */
 export const selectSortedChatGroups = createSelector(
   [selectAllChatGroups],
-  (groups) => groups.toSorted((a, b) => Rank.sorter(a.orderHint, b.orderHint)),
+  (groups) =>
+    groups
+      .filter((group) => group.id !== GENERAL_CHAT_GROUP_ID)
+      .sort((a, b) => Rank.sorter(a.orderHint, b.orderHint)),
 );
 
-/** Groups the sidebar lists, in sidebar order. */
+/** Groups the sidebar lists under Groups, in sidebar order. */
 export const selectUnarchivedChatGroups = createSelector(
   [selectSortedChatGroups],
   (groups) => groups.filter((group) => !group.archivedAt),

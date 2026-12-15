@@ -6,9 +6,11 @@ import {
   ChatThread,
   type ChatThreadPatch,
   dwErrAsync,
+  GENERAL_CHAT_GROUP_ID,
   Rank,
 } from "@darkwrite/common";
 import { t } from "i18next";
+import { okAsync } from "neverthrow";
 import { DarkwriteAPIClient } from "@/api/api-client";
 import { navigateHome } from "@/features/navigation/navigator";
 import type { AppDispatch, AppGetState } from "@/features/store/types";
@@ -26,56 +28,49 @@ import {
   selectSortedChatGroups,
   selectThreadsOfGroup,
 } from "./chat-selectors";
-import {
-  chatActions,
-  readChatsSectionOpen,
-  writeChatsSectionOpen,
-} from "./chat-slice";
+import { chatActions } from "./chat-slice";
 
 const now = () => new Date().toISOString();
 
-export const loadChats = () => (dispatch: AppDispatch) => {
-  dispatch(chatActions.setSectionOpen(readChatsSectionOpen()));
-  return DarkwriteAPIClient.chat
+export const loadChats = () => (dispatch: AppDispatch) =>
+  DarkwriteAPIClient.chat
     .getAll()
     .andTee((list) => dispatch(chatActions.setAll(list)))
     .andThen(() => DarkwriteAPIClient.chat.getAgentProfiles())
     .andTee((profiles) => dispatch(chatActions.setAgentProfiles(profiles)));
-};
 
-export const setChatsSectionOpen =
-  (open: boolean) => (dispatch: AppDispatch) => {
-    writeChatsSectionOpen(open);
-    dispatch(chatActions.setSectionOpen(open));
-  };
-
-/** Creates a group with its first thread and opens it. */
+/** Creates an empty group, shows it expanded and opens its settings, so it
+ * can be named and given instructions. New threads in it start with the
+ * General group's agent and settings. */
 export const createChatGroup =
-  (title: string, firstThreadTitle: string) =>
-  (dispatch: AppDispatch, getState: AppGetState) => {
+  (title: string) => (dispatch: AppDispatch, getState: AppGetState) => {
     const state = getState();
-    const profiles = selectChatAgentProfiles(state);
-    const agentProfileId = profiles[0]?.id;
+    const general = selectChatGroupById(state, GENERAL_CHAT_GROUP_ID);
+    const agentProfileId =
+      general?.agentProfileId ?? selectChatAgentProfiles(state)[0]?.id;
     if (!agentProfileId) return dwErrAsync("No chat agent is configured.");
 
     const last = selectSortedChatGroups(state).at(-1);
-    const group = ChatGroup.new({
-      title,
-      agentProfileId,
-      orderHint: last
-        ? new Rank(last.orderHint).next().get()
-        : Rank.default().get(),
-    });
-    const thread = ChatThread.new({
-      groupId: group.id,
-      title: firstThreadTitle,
-    });
+    const group = {
+      ...ChatGroup.new({
+        title,
+        agentProfileId,
+        orderHint: last
+          ? new Rank(last.orderHint).next().get()
+          : Rank.default().get(),
+      }),
+      agentConfig: general?.agentConfig ?? null,
+    };
 
     dispatch(chatActions.upsertGroup(group));
-    dispatch(chatActions.upsertThreads([thread]));
+    dispatch(chatActions.expandGroup(group.id));
     return DarkwriteAPIClient.chat
-      .createGroup(group, thread)
-      .andTee(() => navigateToChatThread(group.id, thread.id))
+      .createGroup(group)
+      .andTee(() =>
+        dispatch(
+          chatActions.openDialog({ kind: "groupSettings", id: group.id }),
+        ),
+      )
       .map(() => group)
       .orTee(() => dispatch(chatActions.removeGroup(group.id)));
   };
@@ -96,6 +91,7 @@ export const updateChatGroup =
  * good once the undo window closes. */
 export const deleteChatGroup =
   (id: string) => (dispatch: AppDispatch, getState: AppGetState) => {
+    if (id === GENERAL_CHAT_GROUP_ID) return;
     const state = getState();
     const group = selectChatGroupById(state, id);
     if (!group) return;
@@ -117,16 +113,48 @@ export const deleteChatGroup =
     });
   };
 
+/** Creates a thread in the group and opens it. It starts with the group's
+ * agent and settings, and gets a folder of its own. */
 export const createChatThread =
-  (groupId: string, title: string) => (dispatch: AppDispatch) => {
-    const thread = ChatThread.new({ groupId, title });
-    dispatch(chatActions.expandGroup(groupId));
+  (groupId: string, title: string) =>
+  (dispatch: AppDispatch, getState: AppGetState) => {
+    const state = getState();
+    const group = selectChatGroupById(state, groupId);
+    if (!group) return dwErrAsync("Chat group not found.");
+    const profiles = selectChatAgentProfiles(state);
+    const known = profiles.some((p) => p.id === group.agentProfileId);
+    const agentProfileId = known ? group.agentProfileId : profiles[0]?.id;
+    if (!agentProfileId) return dwErrAsync("No chat agent is configured.");
+
+    const thread = ChatThread.new({
+      groupId,
+      title,
+      agentProfileId,
+      agentConfig: known ? group.agentConfig : null,
+    });
+    if (groupId !== GENERAL_CHAT_GROUP_ID)
+      dispatch(chatActions.expandGroup(groupId));
     dispatch(chatActions.upsertThreads([thread]));
     return DarkwriteAPIClient.chat
       .createThread(thread)
       .andTee(() => navigateToChatThread(groupId, thread.id))
       .map(() => thread)
       .orTee(() => dispatch(chatActions.removeThread(thread.id)));
+  };
+
+/** Moves a thread to another group. It keeps its agent, settings and folder;
+ * the new group's instructions apply from its next message. */
+export const moveChatThread =
+  (id: string, groupId: string) =>
+  (dispatch: AppDispatch, getState: AppGetState) => {
+    const thread = selectChatThreadById(getState(), id);
+    if (!thread || thread.groupId === groupId) return okAsync(undefined);
+    if (groupId !== GENERAL_CHAT_GROUP_ID)
+      dispatch(chatActions.expandGroup(groupId));
+    return dispatch(updateChatThread({ id, groupId })).andTee(() => {
+      if (getChatRouteFromPath()?.threadId === id)
+        navigateToChatThread(groupId, id);
+    });
   };
 
 export const updateChatThread =
@@ -165,6 +193,8 @@ export const deleteChatThread =
 
 /** Hides a group and its threads from the sidebar, keeping them stored. */
 export const archiveChatGroup = (id: string) => (dispatch: AppDispatch) => {
+  if (id === GENERAL_CHAT_GROUP_ID)
+    return dwErrAsync("The General group cannot be archived.");
   if (getChatRouteFromPath()?.groupId === id) navigateHome();
   return dispatch(updateChatGroup({ id, archivedAt: now() })).andTee(() =>
     offerUndo({
@@ -205,31 +235,26 @@ export const refreshChatAgentCatalog = () => (dispatch: AppDispatch) =>
     .map((catalog) => dispatch(chatActions.setAgentCatalog(catalog)));
 
 /** Changes a setting of the thread's session, such as the model, and keeps
- * it for every thread of the group. */
+ * it with the thread. Other threads are not affected. */
 export const setChatConfigOption =
-  (params: {
-    threadId: string;
-    groupId: string;
-    configId: string;
-    value: ChatConfigValue;
-  }) =>
+  (params: { threadId: string; configId: string; value: ChatConfigValue }) =>
   (dispatch: AppDispatch, getState: AppGetState) => {
-    const group = selectChatGroupById(getState(), params.groupId);
-    if (!group) return dwErrAsync("Chat not found.");
+    const thread = selectChatThreadById(getState(), params.threadId);
+    if (!thread) return dwErrAsync("Thread not found.");
     // Save first: the composer shows the saved value at once. A thread
     // without a session gets it when its first message opens one.
     return dispatch(
-      updateChatGroup({
-        id: group.id,
+      updateChatThread({
+        id: thread.id,
         agentConfig: {
-          ...group.agentConfig,
+          ...thread.agentConfig,
           [params.configId]: params.value,
         },
       }),
     )
       .andThen(() =>
         DarkwriteAPIClient.chat.session.setConfigOption(
-          params.threadId,
+          thread.id,
           params.configId,
           params.value,
         ),

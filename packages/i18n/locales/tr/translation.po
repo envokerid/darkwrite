@@ -900,14 +900,20 @@ msgstr "Bir hatadan dolayı düzenleyici çöktü. Eğer düzenleyici yeniden y�
 msgid "sidebar.title.chats"
 msgstr "Sohbetler"
 
+msgid "sidebar.title.groups"
+msgstr "Gruplar"
+
 msgid "sidebar.chats.newChat"
 msgstr "Yeni sohbet"
+
+msgid "sidebar.chats.newGroup"
+msgstr "Yeni grup"
 
 msgid "sidebar.chats.startChat"
 msgstr "Sohbet başlat"
 
 msgid "sidebar.chats.newThread"
-msgstr "Yeni konu"
+msgstr "Yeni sohbet"
 
 msgid "sidebar.chats.options"
 msgstr "Diğer seçenekler"
@@ -916,13 +922,16 @@ msgid "sidebar.chats.archive"
 msgstr "Arşivle"
 
 msgid "chat.group.defaultTitle"
-msgstr "Yeni sohbet"
+msgstr "Yeni grup"
 
 msgid "chat.group.settings"
-msgstr "Sohbet ayarları"
+msgstr "Grup ayarları"
+
+msgid "chat.general.settings"
+msgstr "Genel ayarlar"
 
 msgid "chat.thread.defaultTitle"
-msgstr "Yeni konu"
+msgstr "Yeni sohbet"
 
 msgid "chat.dialog.cancel"
 msgstr "İptal"
@@ -931,19 +940,19 @@ msgid "chat.dialog.save"
 msgstr "Kaydet"
 
 msgid "chat.dialog.renameChat"
-msgstr "Sohbeti yeniden adlandır"
+msgstr "Grubu yeniden adlandır"
 
 msgid "chat.dialog.renameThread"
-msgstr "Konuyu yeniden adlandır"
+msgstr "Sohbeti yeniden adlandır"
 
 msgid "chat.settings.description"
-msgstr "Bu sohbetteki tüm konular bu ayarları kullanır."
+msgstr "Talimatlar bu gruptaki tüm sohbetler için geçerlidir. Her sohbet kendi modelini korur."
 
 msgid "chat.settings.name"
 msgstr "Ad"
 
 msgid "chat.settings.agent"
-msgstr "Ajan"
+msgstr "Yeni sohbetler için ajan"
 
 msgid "chat.settings.agentMissing"
 msgstr "Bir ajan seçin"
@@ -955,13 +964,13 @@ msgid "chat.settings.instructionsPlaceholder"
 msgstr "Örneğin: kısa yanıt ver ve kullandığın notları belirt."
 
 msgid "chat.settings.instructionsHint"
-msgstr "Değişiklikler bir sonraki mesajdan itibaren geçerli olur. Ajan, konunun geçmişiyle yeniden başlar."
+msgstr "Değişiklikler bir sonraki mesajdan itibaren geçerli olur. Ajan, sohbetin geçmişiyle yeniden başlar."
 
 msgid "chat.empty.title"
 msgstr "Neyi keşfetmek istersiniz?"
 
 msgid "chat.empty.description"
-msgstr "Bu konudaki mesajlar {{agent}} ajanına gider."
+msgstr "Bu sohbetteki mesajlar {{agent}} ajanına gider."
 
 msgid "chat.input.placeholder"
 msgstr "Bir şey sorun…"
@@ -1221,16 +1230,16 @@ msgid "undo.undo"
 msgstr "Geri al"
 
 msgid "undo.chatArchived"
-msgstr "Sohbet arşivlendi"
+msgstr "Grup arşivlendi"
 
 msgid "undo.threadArchived"
-msgstr "Konu arşivlendi"
+msgstr "Sohbet arşivlendi"
 
 msgid "undo.chatDeleted"
-msgstr "Sohbet silindi"
+msgstr "Grup silindi"
 
 msgid "undo.threadDeleted"
-msgstr "Konu silindi"
+msgstr "Sohbet silindi"
 
 msgid "undo.noteTrashed"
 msgstr "Not arşivlendi"

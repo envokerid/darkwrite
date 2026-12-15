@@ -71,7 +71,8 @@ type Turn = {
  * exits, or the thread's conversation no longer matches what the agent saw. */
 type Session = {
   threadId: string;
-  groupId: string;
+  /** The folder the agent works in. */
+  cwd: string;
   profileId: string;
   systemPrompt: string | null;
   systemPromptApplied: boolean;
@@ -106,7 +107,7 @@ const tokensOf = (usage: AcpPromptUsage | null) =>
 export function ChatStreamService(deps: {
   chatService: IChatService;
   agentProfiles: IAgentProfileService;
-  /** Root folder for the per-group folders agents work in. */
+  /** Root folder for the per-thread folders agents work in. */
   workspacesDir: string;
   clientVersion: string;
   broadcast: (state: ChatSessionState) => void;
@@ -393,8 +394,8 @@ export function ChatStreamService(deps: {
       if (!thread || !group)
         return dwErrAsync<Session>("Chat thread not found.");
 
-      const cwd = join(deps.workspacesDir, group.id);
-      return connectionFor(group.agentProfileId).andThen((connection) =>
+      const cwd = join(deps.workspacesDir, thread.folderId);
+      return connectionFor(thread.agentProfileId).andThen((connection) =>
         ensureDir(cwd)
           .mapErr(() => ({ message: "Could not create the agent folder." }))
           .andThen(() =>
@@ -407,8 +408,8 @@ export function ChatStreamService(deps: {
             const prompts = init.agentCapabilities?.promptCapabilities;
             const session: Session = {
               threadId,
-              groupId: group.id,
-              profileId: group.agentProfileId,
+              cwd,
+              profileId: thread.agentProfileId,
               systemPrompt: group.systemPrompt,
               systemPromptApplied: created.systemPromptApplied,
               connection,
@@ -446,13 +447,14 @@ export function ChatStreamService(deps: {
             return session;
           })
           .andThrough((session) =>
-            applyConfig(session, group.agentConfig ?? {}),
+            applyConfig(session, thread.agentConfig ?? {}),
           ),
       );
     });
 
   /** Finds the thread's session or opens one. A session is reused while the
-   * group keeps its agent and instructions and the agent is running. */
+   * thread keeps its agent and its group's instructions, and the agent is
+   * running. */
   const sessionFor = (
     threadId: string,
     options: { fresh?: boolean } = {},
@@ -465,12 +467,12 @@ export function ChatStreamService(deps: {
         existing &&
         !options.fresh &&
         existing.connection.isAlive() &&
-        existing.profileId === group?.agentProfileId &&
+        existing.profileId === thread?.agentProfileId &&
         existing.systemPrompt === group?.systemPrompt
       )
         return okAsync(existing);
 
-      // The group may switch agents while a session starts. Check again once
+      // The thread may switch agents while a session starts. Check again once
       // it is up, so the caller does not get the agent switched away from.
       const pending = opening.get(threadId);
       if (pending && !options.fresh)
@@ -526,7 +528,7 @@ export function ChatStreamService(deps: {
           streamId,
           mapper: AcpChunkMapper({
             generateId: randomUUID,
-            cwd: join(deps.workspacesDir, session.groupId),
+            cwd: session.cwd,
           }),
           permissions: new Map(),
           questions: new Map(),
@@ -647,7 +649,7 @@ export function ChatStreamService(deps: {
 
   /** Changes a setting of the thread's session, if it has one. A session
    * that is still opening gets it once it is up. Never opens a session: the
-   * renderer saves the setting to the group, and a new session applies it. */
+   * renderer saves the setting to the thread, and a new session applies it. */
   const setConfigOption = (
     threadId: string,
     configId: string,
@@ -668,14 +670,11 @@ export function ChatStreamService(deps: {
     return okAsync(null);
   };
 
-  /** Drops the sessions of a deleted thread or group. */
-  const forget = (match: { threadId?: string; groupId?: string }) => {
-    for (const session of [...sessions.values()]) {
-      if (
-        session.threadId !== match.threadId &&
-        session.groupId !== match.groupId
-      )
-        continue;
+  /** Drops the sessions of deleted threads. */
+  const forget = (threadIds: string[]) => {
+    for (const threadId of threadIds) {
+      const session = sessions.get(threadId);
+      if (!session) continue;
       if (session.turn) {
         cancelPending(session.turn);
         session.connection.cancel(session.sessionId);

@@ -1,3 +1,4 @@
+import { GENERAL_CHAT_GROUP_ID } from "@darkwrite/common";
 import { MessageSquare, MessagesSquare } from "lucide-react";
 import { memo } from "react";
 import { ArchiveItem } from "@/components/archive-item";
@@ -48,7 +49,7 @@ const ArchivedThreadItem = memo(function ({ id }: { id: string }) {
       title={
         <>
           {thread.title}
-          {group && (
+          {group && group.id !== GENERAL_CHAT_GROUP_ID && (
             <span className="text-muted-foreground"> · {group.title}</span>
           )}
         </>

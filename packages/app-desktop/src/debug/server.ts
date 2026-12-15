@@ -58,6 +58,11 @@ export function initDevtools(port: number) {
       /* empty */
     }
   });
+  // Another instance may hold the port. Unhandled, the error would stop
+  // this instance with an error dialog.
+  server.on("error", (error) => {
+    log.warn(`[DEV] Devtools server not started on port ${port}`, error);
+  });
   server.listen(port, () => {
     log.debug(`[DEV] Started devtools at http://localhost:${port}`);
   });

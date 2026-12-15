@@ -2,17 +2,21 @@ import type { UIMessage, UIMessageChunk } from "ai";
 import z from "zod";
 import { generateId } from "./id";
 
-/** A chat group, shaped after AnythingLLM workspaces. A group owns the agent
- * and instructions, and its threads share them. Groups are global and do not
- * belong to a Darkwrite workspace. */
+/** The built-in group that new chats go to. The sidebar lists its threads
+ * under the Chats header instead of as a group, and it cannot be archived. */
+export const GENERAL_CHAT_GROUP_ID = "general";
+
+/** A chat group, shaped after AnythingLLM workspaces. Its instructions apply
+ * to every thread in it. Groups are global and do not belong to a Darkwrite
+ * workspace. */
 export interface ChatGroup {
   id: string;
   title: string;
   orderHint: string;
+  /** The agent new threads in the group start with. */
   agentProfileId: string;
   systemPrompt: string | null;
-  /** Session config the agent should use, such as its model and effort,
-   * keyed by ACP config option id. Applied to every thread of the group. */
+  /** The settings new threads in the group start with. */
   agentConfig: ChatAgentConfig | null;
   /** Set while the group is archived: hidden from the sidebar, kept on
    * disk, restorable. */
@@ -30,6 +34,13 @@ export interface ChatThread {
   id: string;
   groupId: string;
   title: string;
+  agentProfileId: string;
+  /** Session config the agent should use, such as its model and effort,
+   * keyed by ACP config option id. */
+  agentConfig: ChatAgentConfig | null;
+  /** The folder under the app's chat workspaces that the agent works in. It
+   * stays the same when the thread moves to another group. */
+  folderId: string;
   /** Set while the thread is archived: hidden from the sidebar, kept on
    * disk, restorable. */
   archivedAt: string | null;
@@ -40,7 +51,7 @@ export interface ChatThread {
 export type ChatGroupPatch = Partial<Omit<ChatGroup, "id" | "createdAt">> &
   Pick<ChatGroup, "id">;
 export type ChatThreadPatch = Partial<
-  Omit<ChatThread, "id" | "groupId" | "createdAt">
+  Omit<ChatThread, "id" | "folderId" | "createdAt">
 > &
   Pick<ChatThread, "id">;
 
@@ -314,10 +325,18 @@ export const ChatGroup = {
 };
 
 export const ChatThread = {
-  new: (params: Pick<ChatThread, "groupId" | "title">): ChatThread => {
+  /** A new thread, working in a folder of its own. */
+  new: (
+    params: Pick<
+      ChatThread,
+      "groupId" | "title" | "agentProfileId" | "agentConfig"
+    >,
+  ): ChatThread => {
     const now = new Date().toISOString();
+    const id = generateId();
     return {
-      id: generateId(),
+      id,
+      folderId: id,
       archivedAt: null,
       createdAt: now,
       modifiedAt: now,

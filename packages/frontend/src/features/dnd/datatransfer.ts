@@ -5,6 +5,7 @@ import { z } from "zod";
 export enum DragType {
   Note = "application/darkwrite-drag-note",
   NoteProperty = "application/darkwrite-drag-note-property",
+  ChatThread = "application/darkwrite-drag-chat-thread",
 }
 
 export interface NoteDragData {
@@ -17,7 +18,15 @@ export interface NotePropertyDragData {
   propertyName: string;
 }
 
-export type IDragData = NoteDragData | NotePropertyDragData;
+export interface ChatThreadDragData {
+  type: DragType.ChatThread;
+  threadId: string;
+}
+
+export type IDragData =
+  | NoteDragData
+  | NotePropertyDragData
+  | ChatThreadDragData;
 
 type DragValidators = {
   [K in DragType]: z.ZodType<Extract<IDragData, { type: K }>>;
@@ -31,6 +40,10 @@ const dragValidators = {
   [DragType.NoteProperty]: z.object({
     type: z.literal(DragType.NoteProperty),
     propertyName: z.string().nonempty(),
+  }),
+  [DragType.ChatThread]: z.object({
+    type: z.literal(DragType.ChatThread),
+    threadId: z.string().nonempty(),
   }),
 } satisfies DragValidators;
 
@@ -92,4 +105,11 @@ export function extractNoteIdFromDragData(
   if (!("noteId" in noteData) || typeof noteData.noteId !== "string")
     return null;
   return noteData.noteId;
+}
+
+export function extractChatThreadIdFromDragData(
+  event: ReactDragEvent<HTMLElement> | DragEvent,
+) {
+  const data = parseDragData(event);
+  return data?.type === DragType.ChatThread ? data.threadId : null;
 }

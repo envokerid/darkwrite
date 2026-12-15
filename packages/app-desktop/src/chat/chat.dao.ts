@@ -36,7 +36,9 @@ export function ChatDAO(tx: TxResolver) {
       await tx().update(chatGroup).set(patch).where(eq(chatGroup.id, patch.id));
     });
 
-  const deleteGroup = (id: string): DwResultAsync<void> =>
+  /** Deletes the group with its threads and messages, and returns the ids
+   * of the deleted threads. */
+  const deleteGroup = (id: string): DwResultAsync<string[]> =>
     dbResult(async () => {
       const threads = await tx()
         .select({ id: chatThread.id })
@@ -50,6 +52,7 @@ export function ChatDAO(tx: TxResolver) {
       }
       await tx().delete(chatThread).where(eq(chatThread.groupId, id));
       await tx().delete(chatGroup).where(eq(chatGroup.id, id));
+      return threadIds;
     });
 
   const createThread = (row: NewChatThreadRow): DwResultAsync<void> =>

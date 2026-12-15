@@ -858,14 +858,20 @@ msgstr "Open theme folder"
 msgid "sidebar.title.chats"
 msgstr "对话"
 
+msgid "sidebar.title.groups"
+msgstr "分组"
+
 msgid "sidebar.chats.newChat"
 msgstr "新对话"
+
+msgid "sidebar.chats.newGroup"
+msgstr "新分组"
 
 msgid "sidebar.chats.startChat"
 msgstr "开始对话"
 
 msgid "sidebar.chats.newThread"
-msgstr "新话题"
+msgstr "新对话"
 
 msgid "sidebar.chats.options"
 msgstr "更多选项"
@@ -874,13 +880,16 @@ msgid "sidebar.chats.archive"
 msgstr "归档"
 
 msgid "chat.group.defaultTitle"
-msgstr "新对话"
+msgstr "新分组"
 
 msgid "chat.group.settings"
-msgstr "对话设置"
+msgstr "分组设置"
+
+msgid "chat.general.settings"
+msgstr "通用设置"
 
 msgid "chat.thread.defaultTitle"
-msgstr "新话题"
+msgstr "新对话"
 
 msgid "chat.dialog.cancel"
 msgstr "取消"
@@ -889,19 +898,19 @@ msgid "chat.dialog.save"
 msgstr "保存"
 
 msgid "chat.dialog.renameChat"
-msgstr "重命名对话"
+msgstr "重命名分组"
 
 msgid "chat.dialog.renameThread"
-msgstr "重命名话题"
+msgstr "重命名对话"
 
 msgid "chat.settings.description"
-msgstr "此对话中的所有话题都使用这些设置。"
+msgstr "指令适用于此分组中的所有对话。每个对话保留自己的模型。"
 
 msgid "chat.settings.name"
 msgstr "名称"
 
 msgid "chat.settings.agent"
-msgstr "智能体"
+msgstr "新对话使用的智能体"
 
 msgid "chat.settings.agentMissing"
 msgstr "选择智能体"
@@ -913,13 +922,13 @@ msgid "chat.settings.instructionsPlaceholder"
 msgstr "例如：简要回答，并注明你引用的笔记。"
 
 msgid "chat.settings.instructionsHint"
-msgstr "更改从下一条消息起生效。智能体会带着话题的历史记录重新开始。"
+msgstr "更改从下一条消息起生效。智能体会带着对话的历史记录重新开始。"
 
 msgid "chat.empty.title"
 msgstr "你想探索什么？"
 
 msgid "chat.empty.description"
-msgstr "此话题中的消息将发送给 {{agent}}。"
+msgstr "此对话中的消息将发送给 {{agent}}。"
 
 msgid "chat.input.placeholder"
 msgstr "随便问点什么…"
@@ -1178,16 +1187,16 @@ msgid "undo.undo"
 msgstr "撤销"
 
 msgid "undo.chatArchived"
-msgstr "对话已归档"
+msgstr "分组已归档"
 
 msgid "undo.threadArchived"
-msgstr "话题已归档"
+msgstr "对话已归档"
 
 msgid "undo.chatDeleted"
-msgstr "对话已删除"
+msgstr "分组已删除"
 
 msgid "undo.threadDeleted"
-msgstr "话题已删除"
+msgstr "对话已删除"
 
 msgid "undo.noteTrashed"
 msgstr "笔记已归档"
