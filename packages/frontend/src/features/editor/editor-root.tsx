@@ -18,11 +18,14 @@ export function EditorRoot(props: { content: EditorContent }) {
   const editor = useEditor({
     extensions,
     editable,
-    content: props.content,
+    // a shared document brings its own content
+    content: context.collab ? undefined : props.content,
     onUpdate: ({ editor }) => {
       const updatedContent = editor.getJSON();
       context.onContentChange(updatedContent);
       context.onUpdate?.(editor);
+      // editors of the same shared document already stay in step
+      if (context.collab) return;
       emitEditorEvent({
         noteId: context.noteId,
         type: EditorEventType.SYNC_CONTENT,

@@ -137,7 +137,7 @@ msgid "settings.workspace.exportAllButton"
 msgstr "Export all notes"
 
 msgid "settings.workspace.backupAndRestoreText"
-msgstr "Backup and restore data"
+msgstr "Back up everything on the server, or restore a backup"
 
 msgid "settings.workspace.backupButton"
 msgstr "Backup"
@@ -152,12 +152,10 @@ msgid "settings.workspace.restoreDialog.title"
 msgstr "Restore backup"
 
 msgid "settings.workspace.restoreDialog.description"
-msgstr "You can restore a backup of your application data. "
+msgstr "Replace everything on the server with the contents of a backup. "
 
 msgid "settings.workspace.restoreDialog.warningText"
-msgstr ""
-"When you restore your data, your current data will be replaced with the "
-"contents of your backup. They will NOT be merged."
+msgstr "This replaces the notes, chats and files of everyone using this server. They are NOT merged. The server keeps the old data in a before-restore folder."
 
 msgid "settings.workspace.restoreDialog.chooseFile"
 msgstr "Choose file"
@@ -1239,3 +1237,57 @@ msgstr "Note archived"
 
 msgid "undo.noteDeleted"
 msgstr "Note deleted"
+
+msgid "server.connect.title"
+msgstr "Connect to your Darkwrite server"
+
+msgid "server.connect.description"
+msgstr "Your notes live on a Darkwrite server. Enter its address and access token, and how others should see you while you edit."
+
+msgid "server.connect.url"
+msgstr "Server address"
+
+msgid "server.connect.token"
+msgstr "Access token"
+
+msgid "server.connect.displayName"
+msgstr "Your name"
+
+msgid "server.connect.displayNameHint"
+msgstr "Shown to others editing the same note"
+
+msgid "server.connect.color"
+msgstr "Your colour"
+
+msgid "server.connect.submit"
+msgstr "Connect"
+
+msgid "server.settings.title"
+msgstr "Darkwrite server"
+
+msgid "server.settings.signedInAs"
+msgstr "You appear as {{name}}"
+
+msgid "server.settings.disconnect"
+msgstr "Disconnect"
+
+msgid "server.status.offline"
+msgstr "Offline"
+
+msgid "server.status.offlineHint"
+msgstr "Can't reach the server. Trying again. Changes made now may not be saved."
+
+msgid "onboarding.joiningWorkspace"
+msgstr "This server is already set up. You'll join {{name}} and see everyone's notes."
+
+msgid "collab.presence.label"
+msgstr "{{count}} people are editing this note"
+
+msgid "collab.presence.you"
+msgstr "{{name}} (you)"
+
+msgid "settings.workspace.restoreDialog.restarting"
+msgstr "The server is restoring the backup and restarting. Darkwrite reloads when it is back."
+
+msgid "settings.workspace.restoreDialog.noReturn"
+msgstr "The server did not come back. It restarts only when run under Docker or another supervisor."

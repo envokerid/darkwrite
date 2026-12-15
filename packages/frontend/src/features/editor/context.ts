@@ -1,6 +1,7 @@
 import type { NoteDTO } from "@darkwrite/common";
 import type { Editor } from "@tiptap/core";
 import { createContext } from "react";
+import type { CollabDoc } from "@/features/collab/lib/collab-docs";
 import type { ImageExtensionConfig } from "./extensions/image/image-config";
 import type { EditorContent, SlashCommandItem } from "./types";
 
@@ -17,6 +18,9 @@ export interface IDarkwriteEditorContext {
   noteId: string;
   showTextDirectionControls?: boolean;
   openFilesOnDoubleClick?: boolean;
+  /** The note's shared document. The editor binds to it for live editing,
+   * and then ignores `content`. */
+  collab?: CollabDoc | null;
 }
 
 export const DarkwriteEditorContext = createContext<IDarkwriteEditorContext>({

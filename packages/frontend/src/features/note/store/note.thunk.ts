@@ -1,16 +1,20 @@
 import {
+  type ApiResult,
+  creationRank,
   type DwError,
+  type DwResult,
   dwErr,
   dwErrAsync,
-  isDescendant,
+  type LayerPlacement,
   Note,
   type NotePartial,
   type NoteProperty,
   type ParentId,
   PropertyUpdater,
-  Rank,
-  rebalanceLayer,
-  stableSortByOrderKeyFn,
+  planFavoriteReorder,
+  planMove,
+  planReorder,
+  type RelativePlacement,
 } from "@darkwrite/common";
 import { t } from "i18next";
 import { errAsync, okAsync } from "neverthrow";
@@ -28,8 +32,8 @@ import { getCurrentWorkspaceId } from "@/features/workspaces/store/workspace.thu
 import { KeyedDebouncedUpdater } from "@/lib/debounced-updater";
 import { restoreFailToast } from "../note.toast";
 import {
+  selectAllNoteIdsByWorkspaceIdUnfiltered,
   selectAllNotesAsMap,
-  selectFavorites,
   selectNoteById,
   selectNoteIdsInTrash,
   selectNotesByParentId,
@@ -67,20 +71,31 @@ export const loadNotesInCurrentWorkspace =
   };
 
 /**
+ * Reloads the current workspace's notes after the event stream was down,
+ * dropping notes other apps deleted in the meantime.
+ */
+export const resyncNotesInCurrentWorkspace =
+  () => (dispatch: AppDispatch, getState: AppGetState) => {
+    const workspaceId = getCurrentWorkspaceId(getState);
+    if (!workspaceId) return dwErrAsync("Workspace not ready yet.");
+    return DarkwriteAPIClient.note
+      .getAllByWorkspaceId(workspaceId)
+      .andTee(({ notes }) => {
+        const gone = selectAllNoteIdsByWorkspaceIdUnfiltered(
+          getState(),
+          workspaceId,
+        ).filter((id) => !notes[id]);
+        navigateOutOfNotes(gone);
+        dispatch(act.removeMany(gone));
+        dispatch(act.upsertNotes(Object.values(notes)));
+      });
+  };
+
+/**
  * Derives the order key for a note appended to the end of its layer. The
  * result sorts strictly after every sibling; input order is not assumed.
  */
-export const getCreationRank = (siblings: Note[]) => {
-  if (siblings.length === 0) return Rank.default();
-
-  // sort defensively
-  const sorted = siblings.toSorted((a, b) =>
-    Rank.sorter(a.orderHint, b.orderHint),
-  );
-
-  const last = sorted[sorted.length - 1];
-  return new Rank(last.orderHint).next();
-};
+export const getCreationRank = creationRank;
 
 /** Creates a new note with given parent ID.
  * No parent id, or null parent id, creates at the root.
@@ -103,13 +118,16 @@ export const createNote =
 
     dispatch(act.upsertNotes([note]));
 
-    return DarkwriteAPIClient.note
-      .create(note)
-      .map(() => note)
-      .andTee(() => {
-        if (navigateAfter) navigateToNote(note.id);
-      })
-      .orTee(() => dispatch(act.removeNote(note.id)));
+    return (
+      DarkwriteAPIClient.note
+        .create(note)
+        // the server may place the note differently if the layer changed
+        .andTee((stored) => dispatch(act.upsertNotes([stored])))
+        .andTee(() => {
+          if (navigateAfter) navigateToNote(note.id);
+        })
+        .orTee(() => dispatch(act.removeNote(note.id)))
+    );
   };
 
 export const duplicateNote =
@@ -167,279 +185,103 @@ export const updateManyNotes =
  */
 export const updateNote = (patch: NotePartial) => updateManyNotes([patch]);
 
+const applyPatches = (patches: NotePartial[]) =>
+  act.updateMany(patches.map((p) => ({ id: p.id, changes: p })));
+
+/**
+ * Runs a sidebar tree change. The local plan shows at once; the server then
+ * plans again against its own copy, and what it stored wins.
+ * @param plan the patches this app expects
+ * @param send asks the server to make the change
+ * @returns the patches the server stored
+ */
+const runTreeCommand =
+  (plan: DwResult<NotePartial[]>, send: () => ApiResult<NotePartial[]>) =>
+  (dispatch: AppDispatch) =>
+    plan.asyncAndThen((patches) => {
+      dispatch(applyPatches(patches));
+      return send()
+        .andTee((stored) => dispatch(applyPatches(stored)))
+        .orElse((e) => reconcileOnFailedUpdate(e, dispatch));
+    });
+
 /**
  * Moves a note to the start or end of a tree layer.
  * @param sourceId the note we are moving
  * @param destinationId the new parent id
  * @param placement start or end
- * @returns nothing on success, error on failure
+ * @returns the stored patches on success, error on failure
  */
 export const moveNote =
   (
     sourceId: string,
     destinationId: ParentId,
-    placement: "start" | "end" = "end",
+    placement: LayerPlacement = "end",
   ) =>
-  (dispatch: AppDispatch, getState: AppGetState) => {
-    const sourceNote = selectNoteById(getState(), sourceId);
-    if (!sourceNote) return dwErrAsync(`Note ${sourceId} does not exist.`);
-
-    // block moving a note into itself or one of its descendants
-    if (
-      destinationId !== null &&
-      isDescendant(destinationId, sourceId, selectAllNotesAsMap(getState()))
-    )
-      return dwErrAsync("Cannot move a note into its own subtree.");
-
-    const layer = selectNotesByParentId(
-      getState(),
-      sourceNote.workspaceId,
-      destinationId,
-    )
-      .toSorted(stableSortByOrderKeyFn())
-      .filter((n) => n.id !== sourceId);
-
-    const last =
-      layer.length > 0
-        ? layer[placement === "start" ? 0 : layer.length - 1]
-        : null;
-    const order = last ? Rank.safe(last.orderHint) : Rank.default();
-
-    return dispatch(
-      updateNote({
-        id: sourceId,
-        parentId: destinationId,
-        orderHint:
-          placement === "start" ? order.prev().get() : order.next().get(),
-      }),
+  (dispatch: AppDispatch, getState: AppGetState) =>
+    dispatch(
+      runTreeCommand(
+        planMove(
+          selectAllNotesAsMap(getState()),
+          sourceId,
+          destinationId,
+          placement,
+        ),
+        () => DarkwriteAPIClient.note.move(sourceId, destinationId, placement),
+      ),
     );
-  };
 
-export type RelativePlacement = "above" | "below";
+export type { RelativePlacement };
 
 /**
  * Reorders a note in the tree.
  * @param sourceId the note we are moving
  * @param anchorId the note we are moving relative to
  * @param placement side of the anchor note we should place it against
- * @returns nothing on success, error on failure
+ * @returns the stored patches on success, error on failure
  */
 export const reorderNote =
   (sourceId: string, anchorId: string, placement: RelativePlacement) =>
-  (dispatch: AppDispatch, getState: AppGetState) => {
-    const state = getState();
-
-    const sourceNote = selectNoteById(state, sourceId);
-    if (!sourceNote) return dwErrAsync("Source note does not exist.");
-
-    const anchorNote = selectNoteById(state, anchorId);
-    if (!anchorNote) return dwErrAsync("Neighboring note does not exist.");
-
-    // the source adopts the anchor's parent; block if that parent is the
-    // source itself or one of its descendants (would create a cycle)
-    if (
-      anchorNote.parentId !== null &&
-      isDescendant(anchorNote.parentId, sourceId, selectAllNotesAsMap(state))
-    )
-      return dwErrAsync("Cannot move a note into its own subtree.");
-
-    const siblings = selectNotesByParentId(
-      state,
-      anchorNote.workspaceId,
-      anchorNote.parentId,
-    )
-      .toSorted(stableSortByOrderKeyFn())
-      .filter((n) => n.id !== sourceId);
-
-    const anchorIdx = siblings.findIndex((n) => n.id === anchorId);
-    if (anchorIdx === -1) return dwErrAsync("Neighboring note does not exist.");
-
-    const otherNeighborIdx = anchorIdx + (placement === "above" ? -1 : 1);
-
-    const otherNeighbor =
-      otherNeighborIdx < 0 || otherNeighborIdx >= siblings.length
-        ? null
-        : siblings[otherNeighborIdx];
-
-    // no midpoint, equivalent to moving to list bounds. delegate to other handler
-    if (!otherNeighbor)
-      return dispatch(
-        moveNote(
+  (dispatch: AppDispatch, getState: AppGetState) =>
+    dispatch(
+      runTreeCommand(
+        planReorder(
+          selectAllNotesAsMap(getState()),
           sourceId,
-          anchorNote.parentId,
-          placement === "above" ? "start" : "end",
+          anchorId,
+          placement,
         ),
-      );
-
-    // collision/corrupt case
-    if (
-      otherNeighbor.orderHint === anchorNote.orderHint ||
-      !Rank.isValid(otherNeighbor.orderHint) ||
-      !Rank.isValid(anchorNote.orderHint)
-    ) {
-      const rebalanced = rebalanceLayer(siblings);
-
-      // access by position directly, sort is stable
-      const anchorOrder = rebalanced[anchorIdx].orderHint;
-      const neighborOrder = rebalanced[otherNeighborIdx].orderHint;
-
-      // no need for additional validation
-      const result = Rank.midpoint(
-        new Rank(anchorOrder),
-        new Rank(neighborOrder),
-      );
-      if (result.collided)
-        return dwErrAsync(
-          "Layer reconciliation is broken: please report this issue.",
-        );
-
-      return dispatch(
-        updateManyNotes([
-          ...rebalanced,
-          {
-            id: sourceId,
-            parentId: anchorNote.parentId,
-            orderHint: result.midpoint.get(),
-          },
-        ]),
-      );
-    }
-
-    // no problems beyond this point
-    const newOrder = Rank.midpoint(
-      new Rank(anchorNote.orderHint),
-      new Rank(otherNeighbor.orderHint),
+        () => DarkwriteAPIClient.note.reorder(sourceId, anchorId, placement),
+      ),
     );
 
-    if (newOrder.collided)
-      return dwErrAsync("Note reordering is broken: please report this issue.");
-
-    return dispatch(
-      updateNote({
-        id: sourceId,
-        parentId: anchorNote.parentId,
-        orderHint: newOrder.midpoint.get(),
-      }),
-    );
-  };
-
-const addFavoriteToEnd =
-  (noteId: string) => (dispatch: AppDispatch, getState: AppGetState) => {
-    const state = getState();
-    const note = selectNoteById(state, noteId);
-    if (!note) return dwErrAsync("Note does not exist.");
-
-    const favorites = selectFavorites(state, note.workspaceId).filter(
-      (n) => n.id !== noteId,
-    );
-
-    if (favorites.length === 0)
-      return dispatch(
-        updateNote({
-          id: noteId,
-          favoriteOrderHint: Rank.default().get(),
-          isFavorite: true,
-        }),
-      );
-
-    const last = favorites[favorites.length - 1];
-
-    return dispatch(
-      updateNote({
-        id: noteId,
-        isFavorite: true,
-        favoriteOrderHint: Rank.safe(last.favoriteOrderHint).next().get(),
-      }),
-    );
-  };
-
+/**
+ * Favorites a note, or moves a favorite, next to an anchor favorite. With no
+ * anchor the note goes to the end of the favorites.
+ */
 export const reorderFavorite =
   (
     noteId: string,
     anchorNoteId?: string,
     placement: RelativePlacement = "below",
   ) =>
-  (dispatch: AppDispatch, getState: AppGetState) => {
-    const state = getState();
-    const note = selectNoteById(state, noteId);
-    if (!note) return dwErrAsync("Note does not exist.");
-
-    const favorites = selectFavorites(state, note.workspaceId).filter(
-      (n) => n.id !== noteId,
+  (dispatch: AppDispatch, getState: AppGetState) =>
+    dispatch(
+      runTreeCommand(
+        planFavoriteReorder(
+          selectAllNotesAsMap(getState()),
+          noteId,
+          anchorNoteId,
+          placement,
+        ),
+        () =>
+          DarkwriteAPIClient.note.reorderFavorite(
+            noteId,
+            anchorNoteId,
+            placement,
+          ),
+      ),
     );
-
-    if (!anchorNoteId) return dispatch(addFavoriteToEnd(noteId));
-
-    const anchor = selectNoteById(state, anchorNoteId);
-    if (!anchor) return dwErrAsync("Anchor note does not exist.");
-
-    const neighborIdx =
-      favorites.findIndex((n) => n.id === anchorNoteId) +
-      (placement === "below" ? 1 : -1);
-
-    if (neighborIdx >= favorites.length)
-      return dispatch(addFavoriteToEnd(noteId));
-
-    if (neighborIdx < 0) {
-      const rank = Rank.safe(anchor.favoriteOrderHint);
-      return dispatch(
-        updateNote({
-          id: noteId,
-          isFavorite: true,
-          favoriteOrderHint: rank.prev().get(),
-        }),
-      );
-    }
-
-    const neighbor = favorites[neighborIdx];
-
-    // collision case
-    if (
-      !Rank.isValid(neighbor.favoriteOrderHint) ||
-      !Rank.isValid(anchor.favoriteOrderHint) ||
-      anchor.favoriteOrderHint === neighbor.favoriteOrderHint
-    ) {
-      const rebalanced = rebalanceLayer(favorites, "favoriteOrderHint");
-      const anchorIdx = favorites.findIndex((n) => n.id === anchorNoteId);
-      const rank = Rank.midpoint(
-        new Rank(rebalanced[anchorIdx].favoriteOrderHint),
-        new Rank(rebalanced[neighborIdx].favoriteOrderHint),
-      );
-
-      if (rank.collided)
-        return dwErrAsync(
-          "Favorites reconciliation is broken: please report this issue.",
-        );
-
-      return dispatch(
-        updateManyNotes([
-          ...rebalanced,
-          {
-            id: noteId,
-            isFavorite: true,
-            favoriteOrderHint: rank.midpoint.get(),
-          },
-        ]),
-      );
-    }
-
-    const midpoint = Rank.midpoint(
-      new Rank(neighbor.favoriteOrderHint),
-      new Rank(anchor.favoriteOrderHint),
-    );
-    if (midpoint.collided)
-      return dwErrAsync(
-        "Favorite reordering is broken: please report this issue.",
-      );
-
-    return dispatch(
-      updateNote({
-        id: noteId,
-        favoriteOrderHint: midpoint.midpoint.get(),
-        isFavorite: true,
-      }),
-    );
-  };
 
 export const unfavorite = (noteId: string) => (dispatch: AppDispatch) =>
   dispatch(updateNote({ id: noteId, isFavorite: false }));

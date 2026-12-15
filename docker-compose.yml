@@ -1,0 +1,25 @@
+# Runs the Darkwrite server. Put a random secret in DARKWRITE_TOKEN, for
+# example in a .env file next to this one:
+#   echo "DARKWRITE_TOKEN=$(openssl rand -hex 32)" > .env
+#   docker compose up -d
+# Then open http://<this machine>:8787, or point the desktop app at it.
+services:
+  darkwrite:
+    build: .
+    image: darkwrite-server
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      DARKWRITE_TOKEN: ${DARKWRITE_TOKEN:?Set DARKWRITE_TOKEN to a random secret}
+    volumes:
+      - darkwrite-data:/data
+      # Chat agents sign in with the credentials in the server's home
+      # folder. Mount yours read-write so token refreshes are kept:
+      # - ~/.config/opencode:/home/node/.config/opencode
+      # - ~/.local/share/opencode:/home/node/.local/share/opencode
+      # - ~/.claude:/home/node/.claude
+      # - ~/.claude.json:/home/node/.claude.json
+
+volumes:
+  darkwrite-data:

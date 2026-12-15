@@ -58,3 +58,16 @@ export function disposeThreadChat(threadId: string) {
   chats.delete(threadId);
   chat.stop();
 }
+
+/** Shows messages another app saved to a thread. A thread that is answering
+ * right now keeps its own copy until the turn ends. */
+export function refreshThreadChat(threadId: string) {
+  const chat = chats.get(threadId);
+  if (!chat || chat.status !== "ready") return okAsync();
+  return DarkwriteAPIClient.chat
+    .getMessages(threadId)
+    .andThen(validated)
+    .map((messages) => {
+      if (chat.status === "ready") chat.messages = messages;
+    });
+}

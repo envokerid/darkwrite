@@ -44,6 +44,9 @@ vi.mock("@/api/api-client", () => ({
     note: {
       create: vi.fn(),
       patchAll: vi.fn(),
+      move: vi.fn(),
+      reorder: vi.fn(),
+      reorderFavorite: vi.fn(),
       getAllByWorkspaceId: vi.fn(),
       delete: vi.fn(),
       clearTrash: vi.fn(),
@@ -56,6 +59,9 @@ vi.mock("@/api/api-client", () => ({
 const WORKSPACE_ID = "ws-1";
 const createMock = vi.mocked(DarkwriteAPIClient.note.create);
 const patchMock = vi.mocked(DarkwriteAPIClient.note.patchAll);
+const moveMock = vi.mocked(DarkwriteAPIClient.note.move);
+const reorderMock = vi.mocked(DarkwriteAPIClient.note.reorder);
+const favoriteMock = vi.mocked(DarkwriteAPIClient.note.reorderFavorite);
 const getAllMock = vi.mocked(DarkwriteAPIClient.note.getAllByWorkspaceId);
 const deleteMock = vi.mocked(DarkwriteAPIClient.note.delete);
 const clearTrashMock = vi.mocked(DarkwriteAPIClient.note.clearTrash);
@@ -130,7 +136,7 @@ describe("createNote", () => {
     // each store starts from a known-empty session
     localStorage.clear();
     createMock.mockReset();
-    createMock.mockReturnValue(okAsync(undefined));
+    createMock.mockImplementation((note) => okAsync(note));
     store = createAppStore();
   });
 
@@ -232,7 +238,7 @@ describe("duplicateNote", () => {
   beforeEach(() => {
     localStorage.clear();
     createMock.mockReset();
-    createMock.mockReturnValue(okAsync(undefined));
+    createMock.mockImplementation((note) => okAsync(note));
     getDocumentMock.mockReset();
     setDocumentMock.mockReset();
     setDocumentMock.mockReturnValue(okAsync(undefined));
@@ -484,8 +490,8 @@ describe("moveNote", () => {
 
   beforeEach(() => {
     localStorage.clear();
-    patchMock.mockReset();
-    patchMock.mockReturnValue(okAsync(undefined));
+    moveMock.mockReset();
+    moveMock.mockReturnValue(okAsync([]));
     getAllMock.mockReset();
     getAllMock.mockReturnValue(okAsync({ notes: {} }));
     store = createAppStore();
@@ -506,7 +512,7 @@ describe("moveNote", () => {
     const result = await store.dispatch(moveNote("ghost", null));
 
     expect(result.isErr()).toBe(true);
-    expect(patchMock).not.toHaveBeenCalled();
+    expect(moveMock).not.toHaveBeenCalled();
   });
 
   it("places the note after every sibling when moving to the end", async () => {
@@ -557,16 +563,38 @@ describe("moveNote", () => {
     expect(selectNoteById(store.getState(), source.id)?.parentId).toBe("p2");
   });
 
-  it("persists exactly the computed patch", async () => {
+  it("asks the server to make the move", async () => {
     const source = makeNote({ parentId: null });
     seed(source);
 
     await store.dispatch(moveNote(source.id, DEST, "end"));
 
-    expect(patchMock).toHaveBeenCalledTimes(1);
-    expect(patchMock).toHaveBeenCalledWith([
-      { id: source.id, parentId: DEST, orderHint: rankOf(source.id) },
-    ]);
+    expect(moveMock).toHaveBeenCalledTimes(1);
+    expect(moveMock).toHaveBeenCalledWith(source.id, DEST, "end");
+  });
+
+  it("keeps what the server stored over the local plan", async () => {
+    const source = makeNote({ parentId: null });
+    seed(source);
+    // another app changed the layer first, so the server placed it elsewhere
+    moveMock.mockReturnValue(
+      okAsync([{ id: source.id, parentId: DEST, orderHint: "a9" }]),
+    );
+
+    await store.dispatch(moveNote(source.id, DEST, "end"));
+
+    expect(rankOf(source.id)).toBe("a9");
+  });
+
+  it("reloads the workspace when the server refuses the move", async () => {
+    const source = makeNote({ parentId: null });
+    seed(source);
+    moveMock.mockReturnValue(dwErrAsync("boom"));
+
+    const result = await store.dispatch(moveNote(source.id, DEST, "end"));
+
+    expect(result.isErr()).toBe(true);
+    expect(getAllMock).toHaveBeenCalledWith(WORKSPACE_ID);
   });
 
   it("assigns a valid key without throwing when the boundary note is corrupt", async () => {
@@ -600,7 +628,7 @@ describe("moveNote", () => {
     const result = await store.dispatch(moveNote("P", "G", "end"));
 
     expect(result.isErr()).toBe(true);
-    expect(patchMock).not.toHaveBeenCalled();
+    expect(moveMock).not.toHaveBeenCalled();
   });
 
   it("refuses to move a note into itself", async () => {
@@ -609,7 +637,7 @@ describe("moveNote", () => {
     const result = await store.dispatch(moveNote("P", "P", "end"));
 
     expect(result.isErr()).toBe(true);
-    expect(patchMock).not.toHaveBeenCalled();
+    expect(moveMock).not.toHaveBeenCalled();
   });
 
   it("allows moving a note into its own current parent", async () => {
@@ -643,8 +671,8 @@ describe("reorderNote", () => {
 
   beforeEach(() => {
     localStorage.clear();
-    patchMock.mockReset();
-    patchMock.mockReturnValue(okAsync(undefined));
+    reorderMock.mockReset();
+    reorderMock.mockReturnValue(okAsync([]));
     getAllMock.mockReset();
     getAllMock.mockReturnValue(okAsync({ notes: {} }));
     store = createAppStore();
@@ -665,7 +693,7 @@ describe("reorderNote", () => {
     );
 
     expect(result.isErr()).toBe(true);
-    expect(patchMock).not.toHaveBeenCalled();
+    expect(reorderMock).not.toHaveBeenCalled();
   });
 
   it("errors when the anchor does not exist", async () => {
@@ -677,7 +705,7 @@ describe("reorderNote", () => {
     );
 
     expect(result.isErr()).toBe(true);
-    expect(patchMock).not.toHaveBeenCalled();
+    expect(reorderMock).not.toHaveBeenCalled();
   });
 
   it("errors when reordering a note relative to itself", async () => {
@@ -690,7 +718,7 @@ describe("reorderNote", () => {
     );
 
     expect(result.isErr()).toBe(true);
-    expect(patchMock).not.toHaveBeenCalled();
+    expect(reorderMock).not.toHaveBeenCalled();
   });
 
   it("places the note between the anchor and its lower neighbor (below)", async () => {
@@ -724,7 +752,7 @@ describe("reorderNote", () => {
     await store.dispatch(reorderNote(source.id, a.id, "above"));
 
     expect(layerIds()).toEqual(["src", "a", "b", "c"]);
-    expect(patchMock).toHaveBeenCalledTimes(1); // proves the delegate dispatched
+    expect(reorderMock).toHaveBeenCalledTimes(1);
   });
 
   it("delegates to the list end when dropped below the last sibling", async () => {
@@ -735,7 +763,7 @@ describe("reorderNote", () => {
     await store.dispatch(reorderNote(source.id, c.id, "below"));
 
     expect(layerIds()).toEqual(["a", "b", "c", "src"]);
-    expect(patchMock).toHaveBeenCalledTimes(1);
+    expect(reorderMock).toHaveBeenCalledTimes(1);
   });
 
   it("rebalances the layer when anchor and neighbor collide", async () => {
@@ -795,7 +823,7 @@ describe("reorderNote", () => {
     const result = await store.dispatch(reorderNote("P", "G", "below"));
 
     expect(result.isErr()).toBe(true);
-    expect(patchMock).not.toHaveBeenCalled();
+    expect(reorderMock).not.toHaveBeenCalled();
   });
 
   it("refuses to reorder a note next to its own direct child", async () => {
@@ -808,7 +836,7 @@ describe("reorderNote", () => {
     const result = await store.dispatch(reorderNote("P", "C", "above"));
 
     expect(result.isErr()).toBe(true);
-    expect(patchMock).not.toHaveBeenCalled();
+    expect(reorderMock).not.toHaveBeenCalled();
   });
 });
 
@@ -831,8 +859,8 @@ describe("reorderFavorite", () => {
 
   beforeEach(() => {
     localStorage.clear();
-    patchMock.mockReset();
-    patchMock.mockReturnValue(okAsync(undefined));
+    favoriteMock.mockReset();
+    favoriteMock.mockReturnValue(okAsync([]));
     getAllMock.mockReset();
     getAllMock.mockReturnValue(okAsync({ notes: {} }));
     store = createAppStore();
@@ -851,7 +879,7 @@ describe("reorderFavorite", () => {
     const result = await store.dispatch(reorderFavorite("ghost", "anchor"));
 
     expect(result.isErr()).toBe(true);
-    expect(patchMock).not.toHaveBeenCalled();
+    expect(favoriteMock).not.toHaveBeenCalled();
   });
 
   it("errors when the anchor does not exist", async () => {
@@ -861,7 +889,7 @@ describe("reorderFavorite", () => {
     const result = await store.dispatch(reorderFavorite(source.id, "ghost"));
 
     expect(result.isErr()).toBe(true);
-    expect(patchMock).not.toHaveBeenCalled();
+    expect(favoriteMock).not.toHaveBeenCalled();
   });
 
   it("favorites into the default slot when the list is empty", async () => {
@@ -926,7 +954,7 @@ describe("reorderFavorite", () => {
     await store.dispatch(reorderFavorite(source.id, "fc", "below"));
 
     expect(favIds()).toEqual(["fa", "fb", "fc", source.id]);
-    expect(patchMock).toHaveBeenCalledTimes(1); // proves the delegate dispatched
+    expect(favoriteMock).toHaveBeenCalledTimes(1);
   });
 
   it("prepends before the first favorite when dropped above it", async () => {
@@ -950,9 +978,6 @@ describe("reorderFavorite", () => {
     await store.dispatch(reorderFavorite("src", "fb", "above"));
 
     expect(favIds()).toEqual(["fa", "src", "fb", "fc"]);
-    // the mover appears exactly once across everything persisted
-    const persisted = patchMock.mock.calls.flatMap((c) => c[0]);
-    expect(persisted.filter((p) => p.id === "src")).toHaveLength(1);
   });
 
   it("rebalances the layer when anchor and neighbor collide", async () => {
@@ -974,7 +999,7 @@ describe("reorderFavorite", () => {
     expect(new Set(keys).size).toBe(3);
   });
 
-  it("does not emit a duplicate patch when rebalancing an existing favorite", async () => {
+  it("moves an existing favorite between colliding keys", async () => {
     // colliding anchors AND an already-favorited source: the rebalance must
     // drop the mover from the layer so it is patched once, not twice
     const fa = fav("fa", "a5");
@@ -986,8 +1011,6 @@ describe("reorderFavorite", () => {
 
     expect(result.isOk()).toBe(true);
     expect(favIds()).toEqual(["fa", "src", "fb"]);
-    const persisted = patchMock.mock.calls.flatMap((c) => c[0]);
-    expect(persisted.filter((p) => p.id === "src")).toHaveLength(1);
   });
 
   it("rebalances the layer when a neighbor key is corrupt", async () => {

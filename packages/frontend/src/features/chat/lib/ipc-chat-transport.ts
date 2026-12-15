@@ -25,18 +25,13 @@ const closeStream = (streamId: string) => {
   stream.controller.close();
 };
 
-/** Feeds chunks from the main process into the matching open stream. */
+/** Feeds chunks from the server into the matching open stream. */
 export function handleChatStreamEvent(event: ChatStreamEvent) {
   if (event.type === "end") {
     closeStream(event.streamId);
     return;
   }
   openStreams.get(event.streamId)?.controller.enqueue(event.chunk);
-}
-
-/** Routes chunks the main process sends for chat turns into their streams. */
-export function setupChatStreamEvents() {
-  if (window.events) window.events.onChatStreamEvent(handleChatStreamEvent);
 }
 
 /** The stream that is currently answering in a thread, if any. Used to

@@ -1,6 +1,9 @@
+import Collaboration from "@tiptap/extension-collaboration";
+import CollaborationCaret from "@tiptap/extension-collaboration-caret";
 import { Placeholder } from "@tiptap/extensions";
 import { use, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { renderCaret, renderSelection } from "@/features/collab/lib/caret";
 import { EventHelper } from "../components/event-helper";
 import { FormattingHelper } from "../components/formatting-helper";
 import { DarkwriteEditorContext } from "../context";
@@ -15,7 +18,7 @@ import slashCommandExtension from "../extensions/slash-command/slash-command-ext
 import TableMenu from "../extensions/table/table-menu";
 
 export default function useEditorBuilder() {
-  const { imageUploadConfig, codeBlockIndentSize, commandItems } = use(
+  const { imageUploadConfig, codeBlockIndentSize, commandItems, collab } = use(
     DarkwriteEditorContext,
   );
   const { t } = useTranslation();
@@ -38,8 +41,19 @@ export default function useEditorBuilder() {
         },
       }),
       placeholder,
+      ...(collab
+        ? [
+            Collaboration.configure({ document: collab.doc }),
+            CollaborationCaret.configure({
+              provider: collab.provider,
+              user: collab.user,
+              render: renderCaret,
+              selectionRender: renderSelection,
+            }),
+          ]
+        : []),
     ],
-    [imageUploadConfig, placeholder, codeBlockIndentSize, commandItems],
+    [imageUploadConfig, placeholder, codeBlockIndentSize, commandItems, collab],
   );
 
   const children = useMemo(

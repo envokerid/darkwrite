@@ -137,7 +137,7 @@ msgid "settings.workspace.exportAllButton"
 msgstr "Экспортировать все заметки"
 
 msgid "settings.workspace.backupAndRestoreText"
-msgstr "Резервное копирование и восстановление"
+msgstr "Создайте резервную копию всего на сервере или восстановите её"
 
 msgid "settings.workspace.backupButton"
 msgstr "Создать копию"
@@ -152,12 +152,10 @@ msgid "settings.workspace.restoreDialog.title"
 msgstr "Восстановить из резервной копии"
 
 msgid "settings.workspace.restoreDialog.description"
-msgstr "Вы можете восстановить данные приложения из резервной копии. "
+msgstr "Заменить всё на сервере содержимым резервной копии. "
 
 msgid "settings.workspace.restoreDialog.warningText"
-msgstr ""
-"При восстановлении ваши текущие данные будут заменены содержимым резервной "
-"копии. Они НЕ будут объединены."
+msgstr "Это заменит заметки, чаты и файлы всех, кто пользуется этим сервером. Данные НЕ объединяются. Сервер сохранит старые данные в папке before-restore."
 
 msgid "settings.workspace.restoreDialog.chooseFile"
 msgstr "Выбрать файл"
@@ -1240,3 +1238,57 @@ msgstr "Заметка в архиве"
 
 msgid "undo.noteDeleted"
 msgstr "Заметка удалена"
+
+msgid "server.connect.title"
+msgstr "Подключение к серверу Darkwrite"
+
+msgid "server.connect.description"
+msgstr "Ваши заметки хранятся на сервере Darkwrite. Укажите его адрес и токен доступа, а также как вас будут видеть другие во время редактирования."
+
+msgid "server.connect.url"
+msgstr "Адрес сервера"
+
+msgid "server.connect.token"
+msgstr "Токен доступа"
+
+msgid "server.connect.displayName"
+msgstr "Ваше имя"
+
+msgid "server.connect.displayNameHint"
+msgstr "Видно тем, кто редактирует ту же заметку"
+
+msgid "server.connect.color"
+msgstr "Ваш цвет"
+
+msgid "server.connect.submit"
+msgstr "Подключиться"
+
+msgid "server.settings.title"
+msgstr "Сервер Darkwrite"
+
+msgid "server.settings.signedInAs"
+msgstr "Другие видят вас как {{name}}"
+
+msgid "server.settings.disconnect"
+msgstr "Отключиться"
+
+msgid "server.status.offline"
+msgstr "Нет связи"
+
+msgid "server.status.offlineHint"
+msgstr "Сервер недоступен. Повторяем попытку. Изменения, сделанные сейчас, могут не сохраниться."
+
+msgid "onboarding.joiningWorkspace"
+msgstr "Этот сервер уже настроен. Вы присоединитесь к {{name}} и увидите заметки всех участников."
+
+msgid "collab.presence.label"
+msgstr "Эту заметку редактируют: {{count}}"
+
+msgid "collab.presence.you"
+msgstr "{{name}} (вы)"
+
+msgid "settings.workspace.restoreDialog.restarting"
+msgstr "Сервер восстанавливает резервную копию и перезапускается. Darkwrite перезагрузится, когда он снова станет доступен."
+
+msgid "settings.workspace.restoreDialog.noReturn"
+msgstr "Сервер не вернулся. Он перезапускается сам только под Docker или другим супервизором."

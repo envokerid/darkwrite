@@ -27,6 +27,8 @@ export const DefaultMarkdownOptions = {
 const markdown = Markdown.configure(DefaultMarkdownOptions);
 
 export const starterKit = StarterKit.configure({
+  // notes are edited live; the Collaboration extension brings its own undo
+  undoRedo: false,
   bulletList: {
     HTMLAttributes: {
       class: cn("list-disc list-outside leading-3 -mt-2"),

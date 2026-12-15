@@ -1,16 +1,10 @@
-import { useState } from "react";
 import { DarkwriteAPIClient } from "@/api/api-client";
+import { downloadFromServer } from "@/api/server/server-client";
 
+/** Downloads a backup of everything on the server. */
 export default function useBackup() {
-  const [isWorking, setIsWorking] = useState(false);
+  const startBackup = () =>
+    downloadFromServer(DarkwriteAPIClient.server.backupUrl());
 
-  const startBackup = () => {
-    setIsWorking(true);
-    DarkwriteAPIClient.backup.performBackup().then(() => setIsWorking(false));
-  };
-
-  return {
-    startBackup,
-    isWorking,
-  };
+  return { startBackup };
 }

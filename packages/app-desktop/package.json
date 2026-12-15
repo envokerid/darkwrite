@@ -29,7 +29,6 @@
     "typecheck": "tsrs --noEmit --fast --project tsconfig.json"
   },
   "dependencies": {
-    "@agentclientprotocol/sdk": "2.15.0",
     "@darkwrite/common": "workspace:",
     "@darkwrite/i18n": "workspace:",
     "@electron-toolkit/utils": "^3.0.0",

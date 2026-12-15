@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/dist-electron
+**/dist_discarded
+**/.turbo
+**/coverage
+**/*.log
+.git
+.dev
+packages/website
+packages/app-desktop/release
+data

@@ -6,24 +6,15 @@ import {
   type DwError,
   panic,
 } from "@darkwrite/common";
-import { app, BrowserWindow, dialog, protocol, shell } from "electron";
+import { app, BrowserWindow, dialog, shell } from "electron";
 import log from "electron-log/main.js";
 import { okAsync } from "neverthrow";
-import { embedProtocolHandler } from "@/embed/embed-protocol-handler";
 import { BackupApiBridge } from "./api/backup.electron";
-import { AgentProfileService } from "./chat/agent-profile.service";
-import { ChatAPI } from "./chat/chat.handler";
-import { ChatService } from "./chat/chat.service";
-import { ChatStreamService } from "./chat/chat-stream.service";
 import { setupCsp } from "./csp";
-import { db, initDatabase, migrateDatabaseOrExit } from "./db";
 import { initDevtools } from "./debug/server";
-import { EmbedAPI } from "./embed/embed.handler";
-import { EmbedService } from "./embed/embed.service";
 import { initI18n, setLanguage } from "./i18n";
 import { setupAPI } from "./ipc/api";
 import { SettingsAPI } from "./ipc/settings.handler";
-import { EmbedFileStore } from "./lib/blob-store";
 import { DesktopApiBridge } from "./lib/desktop-integration";
 import { isDev } from "./lib/dev";
 import { DocumentFileStore } from "./lib/document-store";
@@ -31,24 +22,17 @@ import { CURRENT_VERSION, OnboardingService } from "./lib/onboarding-state";
 import { Paths } from "./lib/paths";
 import { updateCheckHandler } from "./lib/update";
 import { FileLinkAPI } from "./link/file-link.handler";
-import { FileLinkService } from "./link/file-link.service";
 import { initAppMenu, showAppMenu } from "./menu";
 import { webcontentsUrl } from "./metadata.json";
-import { NoteAPI } from "./note/note.handler";
-import { NoteService } from "./note/note.service";
-import { NoteQueryService } from "./note/note-query.service";
-import { DocumentService } from "./service/document.service";
+import { NoteFileAPI } from "./note/note-file.handler";
 import { SettingsService } from "./settings/settings.service";
 import { ThemeAPI } from "./theme/theme.handler";
 import { ThemeService } from "./theme/theme.service";
 import { type HandlerImplements, handler } from "./types";
-import { WindowEvent } from "./types/window-events";
 import {
   constructWindow,
   setupWindowEvents as setupBrowserWindowEvents,
 } from "./window";
-import { WorkspaceAPI } from "./workspace/workspace.handler";
-import { WorkspaceService } from "./workspace/workspace.service";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -71,6 +55,7 @@ const bail = (msg: string | DwError): never => {
 async function showMainWindow(
   settings: DarkwriteUserSettings,
   background: string,
+  getServerUrl: () => string | null,
 ) {
   win = new BrowserWindow(constructWindow(settings, background));
 
@@ -80,7 +65,7 @@ async function showMainWindow(
     shell.openExternal(url);
     return { action: "deny" };
   });
-  setupCsp();
+  setupCsp(getServerUrl);
   if (isDev()) {
     await win.loadURL(DEV_SERVER_URL);
   } else {
@@ -115,60 +100,28 @@ export async function init() {
     Paths.VERSION_FLAG_PATH,
   );
 
+  // notes, chats and file links live on the Darkwrite server, so the desktop
+  // app keeps no database of its own
   const initializationResult = await Paths.initialize()
     .orElse((err) => bail(err))
-    .map(initDatabase)
-    .andThen(migrateDatabaseOrExit) // this intentionally shows an error box, quits, then throws if anything goes wrong.
-    .orElse(() => panic("Database failed to migrate!"))
     .andThen(() => onboardingService.markVersionMigrated(CURRENT_VERSION));
 
   if (initializationResult.isErr()) {
     bail(initializationResult.error);
   }
 
-  const documentStore = DocumentFileStore(Paths.NOTE_CONTENTS_DIR);
-  const documentService = DocumentService(documentStore);
-  const blobStore = EmbedFileStore();
-  const embedService = EmbedService(db, blobStore);
-  const workspaceService = WorkspaceService(db, documentService);
   const themeStore = DocumentFileStore(Paths.THEME_DIR);
   const settingsService = SettingsService(Paths.SETTINGS_PATH);
   const themeService = ThemeService(themeStore, settingsService.getSettings);
-  const fileLinkService = FileLinkService(db);
-  const noteQueryService = NoteQueryService(db);
-  const noteService = NoteService(db, documentService);
-  const chatService = ChatService(db);
-  const agentProfileService = AgentProfileService(Paths.CHAT_AGENTS_PATH);
-  const chatStreamService = ChatStreamService({
-    chatService,
-    agentProfiles: agentProfileService,
-    workspacesDir: Paths.CHAT_WORKSPACES_DIR,
-    clientVersion: app.getVersion(),
-    broadcast: (state) => {
-      for (const window of BrowserWindow.getAllWindows())
-        window.webContents.send(WindowEvent.CHAT_SESSION_STATE, state);
-    },
-    broadcastCatalog: (catalog) => {
-      for (const window of BrowserWindow.getAllWindows())
-        window.webContents.send(WindowEvent.CHAT_AGENT_CATALOG, catalog);
-    },
-  });
-  app.on("will-quit", chatStreamService.dispose);
-  // Start the agents now, so their settings are known before a chat opens.
-  chatStreamService.warmUp();
-
   const apiBridge: HandlerImplements<DarkwriteIPCBridge> = {
     theme: ThemeAPI(themeService),
     desktop: DesktopApiBridge,
-    fileLink: FileLinkAPI(fileLinkService),
+    fileLink: FileLinkAPI(),
     backup: BackupApiBridge,
     settings: SettingsAPI(settingsService, (settings) => {
       if (setLanguage(settings.client.language)) initAppMenu();
     }),
-    embed: EmbedAPI(embedService),
-    workspace: WorkspaceAPI(workspaceService),
-    note: NoteAPI(noteService, noteQueryService, documentService),
-    chat: ChatAPI(chatService, chatStreamService, agentProfileService),
+    note: NoteFileAPI(),
     checkUpdate: updateCheckHandler,
     showAppMenu: handler(() => {
       showAppMenu();
@@ -179,11 +132,7 @@ export async function init() {
 
   setupAPI(apiBridge);
 
-  await workspaceService
-    .initializeDefaultWorkspace()
-    .orElse(bail)
-    .andThen(settingsService.loadFromFile)
-    .andThen(agentProfileService.load);
+  await settingsService.loadFromFile().orElse(bail);
 
   // must happen after settings are loaded and before the menu is built
   initI18n(settingsService.getSettings().client.language);
@@ -191,11 +140,13 @@ export async function init() {
   // We change the session data directory to avoid polluting user data any further
   app.setPath("sessionData", Paths.SESSION_DATA_DIR);
   setupWindowEvents();
-  protocol.handle("embed", embedProtocolHandler(embedService));
 
+  const getServerUrl = () =>
+    settingsService.getSettings().client.server?.url ?? null;
   showMainWindow(
     settingsService.getSettings(),
     themeService.getDefaultWindowBackground(),
+    getServerUrl,
   );
   if (isDev()) initDevtools(1200);
   app.on("activate", () => {
@@ -203,6 +154,7 @@ export async function init() {
       showMainWindow(
         settingsService.getSettings(),
         themeService.getDefaultWindowBackground(),
+        getServerUrl,
       );
   });
 }

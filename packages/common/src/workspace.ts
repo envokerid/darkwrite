@@ -18,3 +18,8 @@ export interface WorkspaceResponseDTO {
 export interface WorkspacesResponseDTO {
   workspaces: Workspace[];
 }
+
+/** The name the server gives the workspace it creates on first start.
+ * Onboarding renames it; a server whose workspace still has this name has
+ * not been set up yet. */
+export const DEFAULT_WORKSPACE_NAME = "My Workspace";
