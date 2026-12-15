@@ -24,6 +24,8 @@ export const selectChatAgentProfiles = (state: RootState) =>
 export const selectChatExpandedGroupIds = (state: RootState) =>
   state.chat.expandedGroupIds;
 
+export const selectChatGroupsOpen = (state: RootState) => state.chat.groupsOpen;
+
 export const selectChatDialog = (state: RootState) => state.chat.dialog;
 
 export const selectChatSession = (state: RootState, threadId: string) =>

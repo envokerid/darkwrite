@@ -28,16 +28,28 @@ import {
   selectSortedChatGroups,
   selectThreadsOfGroup,
 } from "./chat-selectors";
-import { chatActions } from "./chat-slice";
+import {
+  chatActions,
+  readChatGroupsOpen,
+  writeChatGroupsOpen,
+} from "./chat-slice";
 
 const now = () => new Date().toISOString();
 
-export const loadChats = () => (dispatch: AppDispatch) =>
-  DarkwriteAPIClient.chat
+export const loadChats = () => (dispatch: AppDispatch) => {
+  dispatch(chatActions.setGroupsOpen(readChatGroupsOpen()));
+  return DarkwriteAPIClient.chat
     .getAll()
     .andTee((list) => dispatch(chatActions.setAll(list)))
     .andThen(() => DarkwriteAPIClient.chat.getAgentProfiles())
     .andTee((profiles) => dispatch(chatActions.setAgentProfiles(profiles)));
+};
+
+/** Shows or hides the groups under the sidebar's Groups header. */
+export const setChatGroupsOpen = (open: boolean) => (dispatch: AppDispatch) => {
+  writeChatGroupsOpen(open);
+  dispatch(chatActions.setGroupsOpen(open));
+};
 
 /** Creates an empty group, shows it expanded and opens its settings, so it
  * can be named and given instructions. New threads in it start with the
@@ -62,6 +74,7 @@ export const createChatGroup =
       agentConfig: general?.agentConfig ?? null,
     };
 
+    dispatch(setChatGroupsOpen(true));
     dispatch(chatActions.upsertGroup(group));
     dispatch(chatActions.expandGroup(group.id));
     return DarkwriteAPIClient.chat

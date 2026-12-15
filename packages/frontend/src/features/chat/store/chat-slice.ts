@@ -23,12 +23,22 @@ export type ChatDialog =
   | { kind: "groupSettings"; id: string }
   | { kind: "renameThread"; id: string };
 
+const GROUPS_OPEN_KEY = "dw-chat-groups-open";
+
+export const readChatGroupsOpen = () =>
+  localStorage.getItem(GROUPS_OPEN_KEY) !== "false";
+
+export const writeChatGroupsOpen = (open: boolean) =>
+  localStorage.setItem(GROUPS_OPEN_KEY, String(open));
+
 export const chatSlice = createSlice({
   name: "chat",
   initialState: {
     groups: chatGroupAdapter.getInitialState(),
     threads: chatThreadAdapter.getInitialState(),
     agentProfiles: [] as ChatAgentProfile[],
+    /** Whether the sidebar lists the groups under the Groups header. */
+    groupsOpen: true,
     /** Groups that show their threads in the sidebar. */
     expandedGroupIds: [] as string[],
     dialog: null as ChatDialog | null,
@@ -76,6 +86,9 @@ export const chatSlice = createSlice({
     },
     setAgentProfiles: (state, action: PayloadAction<ChatAgentProfile[]>) => {
       state.agentProfiles = action.payload;
+    },
+    setGroupsOpen: (state, action: PayloadAction<boolean>) => {
+      state.groupsOpen = action.payload;
     },
     expandGroup: (state, { payload: id }: PayloadAction<string>) => {
       if (!state.expandedGroupIds.includes(id)) state.expandedGroupIds.push(id);
