@@ -1,8 +1,9 @@
-import { IconLayoutSidebar } from "@tabler/icons-react";
+import { IconLayoutSidebar, IconMenu2 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { HeaderbarButton } from "@/components/headerbar-button";
 import { TextTooltip } from "@/components/ui/tooltip";
 import { useLocalStore } from "@/context/local-state";
+import { useSidebar } from "@/features/layout/hooks/use-sidebar";
 import { useNoteFromURL } from "@/features/note/hooks/use-note-from-url";
 import { ServerStatus } from "@/features/server/components/server-status";
 import { cn } from "@/lib/utils";
@@ -14,13 +15,11 @@ import Toolbar from "./toolbar";
 import TrafficLightsPlaceholder from "./traffic-lights-placeholder";
 
 export function Titlebar() {
-  const isSidebarCollapsed = useLocalStore((s) => s.isSidebarCollapsed);
+  const { isSidebarCollapsed, isCompact, setSidebarCollapsed } = useSidebar();
   const sidebarWidth = useLocalStore((s) => s.sidebarWidth);
   const wco = useLayoutStore((s) => s.wco);
   const { t } = useTranslation();
-  const expandCallback = () => {
-    useLocalStore.setState({ isSidebarCollapsed: false });
-  };
+  const expandCallback = () => setSidebarCollapsed(false);
   const noteId = useNoteFromURL();
   const overlayStyle = wco.visible
     ? {
@@ -33,6 +32,8 @@ export function Titlebar() {
       style={overlayStyle}
       className={cn(
         "titlebar h-12 bg-background shrink-0 flex [&>div]:shrink-0 p-2 justify-start gap-2 items-center",
+        // phones: the title gives way to the buttons
+        isCompact && "gap-1 [&>div]:shrink [&>div]:min-w-0",
         isSidebarCollapsed && "bg-view-1",
         isSidebarCollapsed &&
           noteId &&
@@ -47,10 +48,14 @@ export function Titlebar() {
           onClick={expandCallback}
           aria-label={t("sidebar.button.showSidebar")}
         >
-          <IconLayoutSidebar size={18} />
+          {isCompact ? (
+            <IconMenu2 size={20} />
+          ) : (
+            <IconLayoutSidebar size={18} />
+          )}
         </HeaderbarButton>
       </TextTooltip>
-      <HistoryNavigation />
+      <HistoryNavigation compact={isCompact} />
       {noteId ? <NoteDropdown id={noteId} /> : <PageTitle />}
       <div className="grow"></div>
       <ServerStatus />

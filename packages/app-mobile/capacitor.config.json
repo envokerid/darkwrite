@@ -1,0 +1,22 @@
+{
+  "appId": "io.github.astudentinearth.darkwrite",
+  "appName": "Darkwrite",
+  "webDir": "../frontend/dist",
+  "backgroundColor": "#0e0e0e",
+  "server": {
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "Keyboard": {
+      "resize": "native",
+      "resizeOnFullScreen": true
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

@@ -6,7 +6,8 @@ import { HeaderbarButton } from "@/components/headerbar-button";
 import { TextTooltip } from "@/components/ui/tooltip";
 import { goBack, goForward } from "../navigation/navigator";
 
-export function HistoryNavigation() {
+/** Back and forward buttons. Phones show only back, to save room. */
+export function HistoryNavigation({ compact = false }: { compact?: boolean }) {
   // check if we can go forward
   const location = useLocation();
   const [canGoForward, setCanGoForward] = useState(false);
@@ -29,16 +30,18 @@ export function HistoryNavigation() {
           <IconArrowLeft size={18} />
         </HeaderbarButton>
       </TextTooltip>
-      <TextTooltip text={t("ui.history.forward")}>
-        <HeaderbarButton
-          disabled={!canGoForward}
-          className="disabled:opacity-disabled"
-          aria-label={t("ui.history.forward")}
-          onClick={goForward}
-        >
-          <IconArrowRight size={18} />
-        </HeaderbarButton>
-      </TextTooltip>
+      {!compact && (
+        <TextTooltip text={t("ui.history.forward")}>
+          <HeaderbarButton
+            disabled={!canGoForward}
+            className="disabled:opacity-disabled"
+            aria-label={t("ui.history.forward")}
+            onClick={goForward}
+          >
+            <IconArrowRight size={18} />
+          </HeaderbarButton>
+        </TextTooltip>
+      )}
     </>
   );
 }

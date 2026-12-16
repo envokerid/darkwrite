@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import { toggleSidebar } from "@/context/local-state";
+import { isCompactScreen } from "@/features/layout/hooks/use-is-compact";
+import { setDrawerOpen, useLayoutStore } from "@/features/layout/layout-store";
 import { showSearch } from "@/features/search/search-state";
 
 export const useShortcuts = () => {
@@ -14,7 +16,9 @@ export const useShortcuts = () => {
       if (cmd("k")) {
         showSearch();
       } else if (alt("b")) {
-        toggleSidebar();
+        if (isCompactScreen())
+          setDrawerOpen(!useLayoutStore.getState().isDrawerOpen);
+        else toggleSidebar();
       }
     };
     document.addEventListener("keydown", down);

@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { useLocalStore } from "@/context/local-state";
+import { useSidebar } from "./use-sidebar";
 
 export const useCenteredLayout = (maxWidth: number = 960) => {
   const [width, setWidth] = useState(maxWidth);
-  const sidebarWidth = useLocalStore((s) => s.sidebarWidth);
-  const isSidebarCollapsed = useLocalStore((s) => s.isSidebarCollapsed);
+  const { width: sidebarWidth, isSidebarCollapsed } = useSidebar();
   useEffect(() => {
     const handleResize = () => {
       // if sidebar is collapsed, we subtract its width

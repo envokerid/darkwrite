@@ -1,10 +1,9 @@
 import { nanoid } from "nanoid";
-import { useRef } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import ThemeHandler from "@/components/theme-handler";
 import { Toaster } from "@/components/ui";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useLocalStore } from "@/context/local-state";
 import { Sidebar } from "@/features/sidebar";
 import { useShortcuts } from "@/features/ui/hooks/use-shortcuts";
 import { cn } from "@/lib/utils";
@@ -17,15 +16,21 @@ import MoveNoteDialog from "../note/components/move-note-dialog";
 import { useNoteFromURL } from "../note/hooks/use-note-from-url";
 import SearchDialog from "../search/search-dialog";
 import { ClearTrashDialog } from "../trash/components/clear-trash-dialog";
+import { useSidebar } from "./hooks/use-sidebar";
 import { useClampedSidebarWidth } from "./hooks/use-sidebar-width-range";
 import { useWindowControlsOverlay } from "./hooks/use-window-controls-overlay";
+import { setDrawerOpen } from "./layout-store";
 import SidebarResizeHandle from "./sidebar-resize-handle";
 import { Titlebar } from "./titlebar";
 
 export function Layout() {
   const noteId = useNoteFromURL() ?? "";
   const instanceId = useRef(nanoid()).current;
-  const isSidebarCollapsed = useLocalStore((s) => s.isSidebarCollapsed);
+  const { isSidebarCollapsed, isCompact, isSidebarShown } = useSidebar();
+  const location = useLocation();
+
+  // on phones, opening a note or a chat from the drawer reveals it
+  useEffect(() => setDrawerOpen(false), [location.key]);
 
   useShortcuts();
   useWindowControlsOverlay();
@@ -43,6 +48,14 @@ export function Layout() {
           <NativeContextMenuProvider />
           <AppMenuHandler />
           <NavigationHelper />
+          {isCompact && isSidebarShown && (
+            <div
+              aria-hidden
+              data-testid="drawer-backdrop"
+              className="fixed inset-0 z-40 bg-black/50 animate-in fade-in-0"
+              onClick={() => setDrawerOpen(false)}
+            />
+          )}
           <Sidebar></Sidebar>
           <SidebarResizeHandle />
           <div className="h-full flex flex-col grow flex-1 overflow-hidden">

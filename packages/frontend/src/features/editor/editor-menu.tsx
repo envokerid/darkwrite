@@ -1,5 +1,5 @@
 import { TooltipTrigger } from "@radix-ui/react-tooltip";
-import { IconMarkdown, IconMenu2 } from "@tabler/icons-react";
+import { IconDotsVertical, IconMarkdown, IconMenu2 } from "@tabler/icons-react";
 import {
   Download,
   FileCode,
@@ -30,6 +30,7 @@ import { useLocalStore } from "@/context/local-state";
 import { useAppSelector } from "@/features/store/hooks";
 import { cn } from "@/lib/utils";
 import { PageSizeChooser } from "../export/page-size-chooser";
+import { useIsCompact } from "../layout/hooks/use-is-compact";
 import useEditorMenu from "./hooks/use-editor-menu";
 import { selectEditorEditable } from "./store/editor-selectors";
 
@@ -124,6 +125,7 @@ function EditorMenuContent({ noteId }: { noteId: string }) {
 export default function EditorMenu({ noteId }: { noteId: string }) {
   const [open, setOpen] = useState(false);
   const { t } = useTranslation();
+  const isCompact = useIsCompact();
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -131,7 +133,12 @@ export default function EditorMenu({ noteId }: { noteId: string }) {
         <DropdownMenuTrigger asChild>
           <TooltipTrigger asChild>
             <HeaderbarButton className={cn(open && "active-default")}>
-              <IconMenu2 size={20} />
+              {/* phones keep ≡ for the sidebar drawer */}
+              {isCompact ? (
+                <IconDotsVertical size={20} />
+              ) : (
+                <IconMenu2 size={20} />
+              )}
             </HeaderbarButton>
           </TooltipTrigger>
         </DropdownMenuTrigger>

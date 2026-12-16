@@ -8,12 +8,14 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DarkwriteAPIClient } from "@/api/api-client";
 import { Button, Input, Label } from "@/components/ui";
+import { isNativeApp } from "@/features/mobile/native-app";
 import { cn } from "@/lib/utils";
 import { PRESENCE_COLORS, randomPresenceColor } from "../lib/presence-colors";
 
-/** The server this page came from, when the server hosts the web app. */
+/** The server this page came from, when the server hosts the web app. The
+ * phone apps load their pages from the app itself. */
 const pageOrigin = () =>
-  location.protocol.startsWith("http") ? location.origin : "";
+  location.protocol.startsWith("http") && !isNativeApp() ? location.origin : "";
 
 /**
  * Asks which Darkwrite server to use and who this app is there. Saving
@@ -86,7 +88,11 @@ export function ConnectScreen({
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="http://192.168.1.10:8787"
+            type="url"
+            inputMode="url"
             autoComplete="url"
+            autoCapitalize="none"
+            autoCorrect="off"
             spellCheck={false}
           />
         </div>
@@ -98,6 +104,8 @@ export function ConnectScreen({
             value={token}
             onChange={(e) => setToken(e.target.value)}
             autoComplete="current-password"
+            autoCapitalize="none"
+            autoCorrect="off"
             spellCheck={false}
           />
         </div>
