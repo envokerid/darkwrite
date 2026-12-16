@@ -18,6 +18,7 @@ import {
   isDragging,
 } from "@/features/dnd/datatransfer";
 import { useAppDispatch, useAppSelector } from "@/features/store/hooks";
+import { hasFinePointer } from "@/lib/pointer";
 import { cn } from "@/lib/utils";
 import { useNewChat } from "../hooks/use-new-chat";
 import { type ChatRoute, navigateToChatThread } from "../lib/chat-navigation";
@@ -317,7 +318,7 @@ function ChatThreadRow({
   const row = (
     <div
       tabIndex={0}
-      draggable
+      draggable={hasFinePointer()}
       onDragStart={(event) =>
         beginDrag({ type: DragType.ChatThread, threadId: id }, event, "move")
       }

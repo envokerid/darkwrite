@@ -2,6 +2,7 @@ import {
   IconLayoutSidebar,
   IconSearch,
   IconSettings,
+  IconX,
 } from "@tabler/icons-react";
 import type React from "react";
 import { useTranslation } from "react-i18next";
@@ -26,7 +27,8 @@ import { WorkspaceSwitcher } from "./workspace-switcher";
 export type SidebarProps = React.HTMLAttributes<HTMLDivElement> & {};
 
 export function Sidebar(props: SidebarProps) {
-  const { width, setSidebarCollapsed, isSidebarCollapsed } = useSidebar();
+  const { width, setSidebarCollapsed, isSidebarShown, isCompact } =
+    useSidebar();
   // the system may draw its window buttons over our header on the left
   const insetLeft = useLayoutStore((s) =>
     s.wco.visible ? s.wco.insetLeft : 0,
@@ -35,12 +37,17 @@ export function Sidebar(props: SidebarProps) {
   return (
     <div
       data-testid="container-sidebar"
+      inert={isCompact && !isSidebarShown}
       className={cn(
         "bg-background h-full flex flex-col shrink-0",
-        isSidebarCollapsed && "hidden",
+        !isCompact && !isSidebarShown && "hidden",
+        // on phones it slides in over the content, clear of the system bars
+        isCompact &&
+          "drawer fixed inset-y-0 left-0 z-50 w-[min(85vw,320px)] h-auto shadow-xl transition-transform duration-200 ease-out",
+        isCompact && !isSidebarShown && "-translate-x-full shadow-none",
         props.className,
       )}
-      style={{ width: `${width}px` }}
+      style={isCompact ? undefined : { width: `${width}px` }}
     >
       <div
         className="titlebar w-full h-12 bg-background shrink-0 flex [&>button]:shrink-0 p-2 items-center gap-1"
@@ -63,7 +70,11 @@ export function Sidebar(props: SidebarProps) {
             onClick={() => setSidebarCollapsed(true)}
             aria-label={t("sidebar.button.hideSidebar")}
           >
-            <IconLayoutSidebar width={18} height={18} />
+            {isCompact ? (
+              <IconX width={20} height={20} />
+            ) : (
+              <IconLayoutSidebar width={18} height={18} />
+            )}
           </HeaderbarButton>
         </TextTooltip>
       </div>

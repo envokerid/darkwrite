@@ -13,9 +13,9 @@ export default function HomePage() {
   const dispatch = useAppDispatch();
   const newChat = useNewChat();
   return (
-    <div className="flex items-center flex-col px-24 editor-fade-in min-h-full relative p-12">
+    <div className="flex items-center flex-col p-6 md:p-12 md:px-24 editor-fade-in min-h-full relative">
       <ConstrainedWidth className="flex flex-col gap-6">
-        <div className="flex items-center w-full justify-between">
+        <div className="flex flex-wrap items-center w-full justify-between gap-3">
           <h1 className="text-2xl pl-2 font-semibold tracking-tight">
             {t("home.welcome")}
           </h1>

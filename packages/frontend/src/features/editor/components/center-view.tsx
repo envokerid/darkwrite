@@ -60,12 +60,12 @@ function CenterViewContent() {
       </div>
       <EditorErrorBoundary>
         <div className="relative h-full overflow-y-auto scroll-view w-full">
-          <div className="px-20 w-full flex flex-col gap-2 mt-16 group/editor-header">
+          <div className="px-6 md:px-20 w-full flex flex-col gap-2 mt-8 md:mt-16 group/editor-header">
             <NoteMetadataEditors />
             <NotePropertyEditor />
             <TrashBanner />
           </div>
-          <div className="px-16 w-full pt-4">
+          <div className="px-4 md:px-16 w-full pt-4">
             <EditorViewport
               unconstrainedWidth
               onNavigate={(id) => {

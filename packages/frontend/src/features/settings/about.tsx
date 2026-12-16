@@ -57,7 +57,7 @@ export default function About() {
         {data?.os} | Electron {data?.electronVersion} | Node {data?.nodeVersion}{" "}
         | {data?.isPackaged ? "Packaged" : "Unpackaged"}
       </span>
-      <div className="gap-2 text-center grid w-120 grid-cols-[1fr_1fr] items-center mt-4">
+      <div className="gap-2 text-center grid w-full max-w-120 grid-cols-[1fr_1fr] items-center mt-4">
         {updateData ? (
           <MinimalCard className="col-span-2 px-4 py-2 flex justify-between items-center">
             {!updateData.updateAvailable ? (

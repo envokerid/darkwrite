@@ -6,6 +6,7 @@ import { DropPosition } from "@/features/dnd/proximity-dnd";
 import { navigateToNote } from "@/features/navigation/navigator";
 import { appSessionSlice } from "@/features/session/session-slice";
 import { useAppDispatch } from "@/features/store/hooks";
+import { hasFinePointer } from "@/lib/pointer";
 import { cn, getNoteIcon } from "@/lib/utils";
 import { useNoteById } from "../hooks/use-note-by-id";
 import { useNoteFromURL } from "../hooks/use-note-from-url";
@@ -104,7 +105,7 @@ export function NoteItem({ item, className, ...props }: NoteItemProps) {
   return (
     <NoteContextMenuContainer noteId={item.id}>
       <div
-        draggable
+        draggable={hasFinePointer()}
         onDrop={onDrop}
         onDragStart={onDrag}
         onDragEnter={onDragEnter}

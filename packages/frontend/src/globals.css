@@ -279,8 +279,31 @@
     border-radius: var(--radius-full);
     transition: width 250ms ease-out;
   }
+  :root {
+    /* Space the phone's status bar, notch and home indicator take. Android
+       gets them from Capacitor as --safe-area-inset-*; elsewhere env() has
+       them, and they are 0 on desktops. */
+    --dw-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --dw-safe-right: var(
+      --safe-area-inset-right,
+      env(safe-area-inset-right, 0px)
+    );
+    --dw-safe-bottom: var(
+      --safe-area-inset-bottom,
+      env(safe-area-inset-bottom, 0px)
+    );
+    --dw-safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  }
   #root {
     @apply w-full h-full m-0 p-0;
+    padding: var(--dw-safe-top) var(--dw-safe-right) var(--dw-safe-bottom)
+      var(--dw-safe-left);
+  }
+  /* The sidebar drawer sits outside #root's padding, at the screen edge. */
+  .drawer {
+    padding-top: var(--dw-safe-top);
+    padding-bottom: var(--dw-safe-bottom);
+    padding-left: var(--dw-safe-left);
   }
   .titlebar {
     -webkit-app-region: drag;

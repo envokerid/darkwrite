@@ -5,7 +5,7 @@ import { useSidebarWidthRange } from "./hooks/use-sidebar-width-range";
 import "./resize-handle.css";
 
 export default function SidebarResizeHandle() {
-  const { setWidth, isSidebarCollapsed } = useSidebar();
+  const { setWidth, isSidebarCollapsed, isCompact } = useSidebar();
   const { min, max } = useSidebarWidthRange();
   const { handleMouseDown } = useResizableSidebar({
     min,
@@ -18,7 +18,7 @@ export default function SidebarResizeHandle() {
       onMouseDown={handleMouseDown}
       className={cn(
         "w-px h-full flex cursor-ew-resize resize-handle relative shrink-0",
-        isSidebarCollapsed && "hidden",
+        (isSidebarCollapsed || isCompact) && "hidden",
       )}
     ></div>
   );

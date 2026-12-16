@@ -10,6 +10,8 @@ export interface WindowControlsOverlayGeometry {
 interface LayoutStore {
   isFullscreen: boolean;
   wco: WindowControlsOverlayGeometry;
+  /** Whether the sidebar drawer is open on phone-sized screens. */
+  isDrawerOpen: boolean;
 }
 
 const HIDDEN_OVERLAY: WindowControlsOverlayGeometry = {
@@ -21,7 +23,12 @@ const HIDDEN_OVERLAY: WindowControlsOverlayGeometry = {
 export const useLayoutStore = create<LayoutStore>()(() => ({
   isFullscreen: false,
   wco: HIDDEN_OVERLAY,
+  isDrawerOpen: false,
 }));
+
+export const setDrawerOpen = (isDrawerOpen: boolean) => {
+  useLayoutStore.setState({ isDrawerOpen });
+};
 
 export const setIsFullscreen = (isFullscreen: boolean) => {
   useLayoutStore.setState({ isFullscreen });

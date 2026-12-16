@@ -9,7 +9,9 @@ export default function SettingsCard({
   children,
 }: SettingsCardProps) {
   return (
-    <MinimalCard className={cn("flex flex-col w-160 p-4 gap-4", className)}>
+    <MinimalCard
+      className={cn("flex flex-col w-full max-w-160 p-4 gap-4", className)}
+    >
       {children}
     </MinimalCard>
   );

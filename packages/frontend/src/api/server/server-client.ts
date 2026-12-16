@@ -17,6 +17,7 @@ import {
   type ServerStreamReady,
 } from "@darkwrite/common";
 import { errAsync, okAsync, ResultAsync } from "neverthrow";
+import { ensureLocalNetworkAccess } from "@/lib/local-network";
 
 const unreachable = (url: string) => (cause: unknown) =>
   buildDwError(
@@ -250,7 +251,8 @@ export function checkServer(
   const fetchSafe = (path: string, init?: RequestInit) =>
     ResultAsync.fromPromise(fetch(base + path, init), unreachable(base));
 
-  return fetchSafe(ServerHttpPath.HEALTH)
+  return ensureLocalNetworkAccess(base)
+    .andThen(() => fetchSafe(ServerHttpPath.HEALTH))
     .andThen((res) =>
       ResultAsync.fromPromise(res.json(), () =>
         buildDwError(`${base} is not a Darkwrite server.`),

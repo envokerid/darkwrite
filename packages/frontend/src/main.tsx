@@ -14,6 +14,7 @@ import {
   InitializationFailureScreen,
   RootErrorBoundary,
 } from "./features/error/root-error-boundary";
+import { setupNativeApp } from "./features/mobile/native-app";
 import { ConnectScreen } from "./features/server/components/connect-screen";
 import { startLiveSync } from "./features/server/store/live-sync";
 import {
@@ -81,6 +82,7 @@ const connectAndStart = () => {
 const initialize = async () => {
   if (window.isElectron) await window.initPreload();
   DarkwriteAPIClient.initialize();
+  setupNativeApp();
   window.addEventListener("beforeunload", flushPendingEditorSaves);
   init({ data });
   initializeUserPrefs(store)
