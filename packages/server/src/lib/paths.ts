@@ -11,10 +11,15 @@ export function DataPaths(dataDir: string) {
     /** Live editing state, one Yjs file per note. Only the server writes
      * here; `notes/` keeps a JSON copy of every note. */
     YDOC_DIR: join(dataDir, "ydocs"),
+    /** Streaming copies of videos: qualities, previews, poster. They can
+     * be made again from the embeds, so backups leave them out. */
+    VIDEO_STREAMS_DIR: join(dataDir, "video-streams"),
     /** One folder per chat, where its agent works. */
     CHAT_WORKSPACES_DIR: join(dataDir, "chat-workspaces"),
     /** The agents chats can use, and how to start them. */
     CHAT_AGENTS_PATH: join(dataDir, "chat-agents.json"),
+    /** API keys of image and video providers, and the default models. */
+    MEDIA_SETTINGS_PATH: join(dataDir, "media-providers.json"),
   };
 }
 

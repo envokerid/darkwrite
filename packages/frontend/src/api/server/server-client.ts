@@ -135,6 +135,13 @@ export function ServerClient(
           call("chat.session.setConfigOption", threadId, configId, value),
       },
     },
+    video: {
+      getStream: (embedId) => call("video.getStream", embedId),
+    },
+    media: {
+      getSettings: () => call("media.getSettings"),
+      saveSettings: (patch) => call("media.saveSettings", patch),
+    },
   };
 
   /** Stores a file on the server and returns its embed record. */
@@ -229,6 +236,11 @@ export function ServerClient(
         download: "1",
       }),
     backupUrl: () => fileUrl(ServerHttpPath.BACKUP),
+    /** A file of a video's streaming copy; see `VIDEO_STREAM_FILES`. */
+    videoStreamUrl: (embedId: string, file: string) =>
+      fileUrl(
+        `${ServerHttpPath.VIDEO_STREAM}${encodeURIComponent(embedId)}/${file}`,
+      ),
   };
 }
 

@@ -8,11 +8,13 @@ import {
   type IDesktopFileLinkAPI,
   type IEmbedAPI,
   type IFileLinkAPI,
+  type IMediaAPI,
   type INoteAPI,
   type INoteFileAPI,
   type IOnboardingAPI,
   type ISettingsAPI,
   type IThemeAPI,
+  type IVideoAPI,
   type IWorkspaceAPI,
   type ServerConnection,
 } from "@darkwrite/common";
@@ -48,6 +50,8 @@ export class DarkwriteAPIClient {
   static fileLink: IFileLinkAPI;
   static checkUpdate: CheckUpdateFn;
   static chat: IChatAPI;
+  static media: IMediaAPI;
+  static video: IVideoAPI;
   static showAppMenu: DarkwriteIPCBridge["showAppMenu"];
   /** The server this app is connected to. Set by `connect`. */
   static server: IServerClient;
@@ -83,6 +87,8 @@ export class DarkwriteAPIClient {
     DarkwriteAPIClient.workspace = server.api.workspace;
     DarkwriteAPIClient.embed = EmbedAdapter(server);
     DarkwriteAPIClient.chat = server.api.chat;
+    DarkwriteAPIClient.media = server.api.media;
+    DarkwriteAPIClient.video = server.api.video;
     DarkwriteAPIClient.fileLink = FileLinkAdapter(
       server,
       DarkwriteAPIClient.deviceFileLinks,

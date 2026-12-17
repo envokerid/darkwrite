@@ -11,6 +11,7 @@ import {
   CodeBlockExtension,
   DefaultEditorExtensions,
   ImageExtension,
+  VideoExtension,
 } from "../extensions";
 import Bubble from "../extensions/bubble-menu";
 import { DragHandleExtension } from "../extensions/drag-handle";
@@ -34,6 +35,7 @@ export default function useEditorBuilder() {
     () => [
       ...DefaultEditorExtensions,
       ImageExtension(imageUploadConfig),
+      VideoExtension,
       CodeBlockExtension(() => codeBlockIndentSize),
       slashCommandExtension.configure({
         suggestion: {

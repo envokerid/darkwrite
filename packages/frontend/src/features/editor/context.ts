@@ -1,6 +1,7 @@
 import type { NoteDTO } from "@darkwrite/common";
 import type { Editor } from "@tiptap/core";
 import { createContext } from "react";
+import type { VideoSourceResolver } from "@/components/video/video-source";
 import type { CollabDoc } from "@/features/collab/lib/collab-docs";
 import type { ImageExtensionConfig } from "./extensions/image/image-config";
 import type { EditorContent, SlashCommandItem } from "./types";
@@ -14,6 +15,8 @@ export interface IDarkwriteEditorContext {
   commandItems: SlashCommandItem[];
   codeBlockIndentSize: number;
   embedSourceResolver: (id: string) => Promise<string>;
+  /** Without one, videos play their original file. */
+  videoSourceResolver?: VideoSourceResolver;
   imageUploadConfig: ImageExtensionConfig;
   noteId: string;
   showTextDirectionControls?: boolean;

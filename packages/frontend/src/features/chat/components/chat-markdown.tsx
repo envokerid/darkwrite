@@ -1,7 +1,14 @@
+import { ServerHttpPath } from "@darkwrite/common";
 import type { TextUIPart } from "ai";
 import type React from "react";
 import { createContext, useContext, useMemo } from "react";
-import { type Components, type ExtraProps, Streamdown } from "streamdown";
+import {
+  type Components,
+  defaultRemarkPlugins,
+  type ExtraProps,
+  Streamdown,
+} from "streamdown";
+import { DarkwriteAPIClient } from "@/api/api-client";
 import {
   CodeBlock,
   CodeBlockActions,
@@ -11,6 +18,8 @@ import {
   CodeBlockTitle,
 } from "@/components/ai-elements/code-block";
 import { useHighlightedCode } from "@/components/ai-elements/hooks/use-highlighted-code";
+import { EmbedVideo } from "@/components/video/embed-video";
+import { resolveServerVideoSource } from "@/components/video/video-source";
 import { cn } from "@/lib/utils";
 import { ChatCitation, type ChatCitationSource } from "./chat-sources";
 
@@ -23,11 +32,72 @@ const CitationsContext = createContext<Map<string, ChatCitationSource>>(
 
 const SAFE_LINK = /^(https?:|mailto:)/i;
 
-/** Keeps only web and mail links. Agent output can carry prompt-injected
- * links, and other schemes (file:, javascript:, app protocols) must not be
- * clickable. Everything else, including images, is dropped. */
-const urlTransform = (url: string, key: string) =>
-  key === "href" && SAFE_LINK.test(url.trim()) ? url : null;
+/** A file stored on this server, such as an image an agent generated. */
+const EMBED_SRC = /^embed:\/\/([A-Za-z0-9-]{1,64})$/;
+const EMBED_PATH = new RegExp(
+  `^${ServerHttpPath.EMBED_FILE}([A-Za-z0-9-]{1,64})$`,
+);
+
+/** The embed an image URL points at, if it is exactly this server's URL
+ * for one. */
+const serverEmbedId = (url: string) => {
+  if (!URL.canParse(url)) return null;
+  const id = EMBED_PATH.exec(new URL(url).pathname)?.[1];
+  return id && DarkwriteAPIClient.server.embedUrl(id) === url ? id : null;
+};
+
+type MarkdownNode = { type: string; url?: string; children?: MarkdownNode[] };
+
+const pointEmbedsAtServer = (node: MarkdownNode) => {
+  const id = node.type === "image" && node.url && EMBED_SRC.exec(node.url);
+  if (id) node.url = DarkwriteAPIClient.server.embedUrl(id[1]);
+  node.children?.forEach(pointEmbedsAtServer);
+};
+
+/** Turns `embed://id` images into this server's file URLs while the
+ * markdown is parsed. The sanitizer later drops any `src` that is not
+ * http(s), so this cannot wait until rendering. */
+const remarkServerEmbeds = () => pointEmbedsAtServer;
+
+const remarkPlugins = [
+  ...Object.values(defaultRemarkPlugins),
+  remarkServerEmbeds,
+];
+
+/** Keeps only web and mail links, and images of files on this server.
+ * Agent output can carry prompt-injected URLs: other link schemes (file:,
+ * javascript:, app protocols) must not be clickable, and an outside image
+ * would leak data to its server just by loading. Everything else is
+ * dropped. */
+const urlTransform = (url: string, key: string) => {
+  const value = url.trim();
+  if (key === "href") return SAFE_LINK.test(value) ? value : null;
+  if (key === "src") return serverEmbedId(value) ? value : null;
+  return null;
+};
+
+/** An image or video the agent stored on this server. Videos are written
+ * as `![video](embed://id)`, as in notes. */
+function MarkdownEmbed({ src, alt }: React.ComponentProps<"img"> & ExtraProps) {
+  const id = typeof src === "string" ? serverEmbedId(src) : null;
+  if (!id || typeof src !== "string") return null;
+  if (alt === "video")
+    return (
+      <EmbedVideo
+        embedId={id}
+        resolve={resolveServerVideoSource}
+        className="not-prose my-2 max-w-xl"
+      />
+    );
+  return (
+    <img
+      src={src}
+      alt={alt ?? ""}
+      loading="lazy"
+      className="my-2 block max-h-96 max-w-full rounded-md border"
+    />
+  );
+}
 
 function MarkdownLink({
   href,
@@ -80,6 +150,25 @@ function MarkdownCodeBlock({
   );
 }
 
+/** A paragraph holding only media becomes a block, since the video player
+ * cannot sit inside a `<p>`. */
+function MarkdownParagraph({
+  node,
+  children,
+  ...props
+}: React.ComponentProps<"p"> & ExtraProps) {
+  const onlyMedia =
+    !!node &&
+    node.children.some((c) => c.type === "element" && c.tagName === "img") &&
+    node.children.every(
+      (c) =>
+        (c.type === "element" && c.tagName === "img") ||
+        (c.type === "text" && c.value.trim() === ""),
+    );
+  if (onlyMedia) return <div {...props}>{children}</div>;
+  return <p {...props}>{children}</p>;
+}
+
 const LANGUAGE = /language-([\w-]+)/;
 
 function MarkdownCode({
@@ -107,7 +196,8 @@ function MarkdownCode({
 const components: Components = {
   a: MarkdownLink,
   code: MarkdownCode,
-  img: () => null,
+  img: MarkdownEmbed,
+  p: MarkdownParagraph,
 };
 
 export function ChatMarkdown({
@@ -146,6 +236,7 @@ export function ChatMarkdown({
         controls={false}
         skipHtml
         urlTransform={urlTransform}
+        remarkPlugins={remarkPlugins}
         components={components}
       >
         {children}

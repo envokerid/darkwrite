@@ -24,7 +24,7 @@ FROM node:22-bookworm-slim
 # them out, or list other npm packages that provide an ACP agent.
 ARG AGENTS="opencode-ai @agentclientprotocol/claude-agent-acp"
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates git \
+ && apt-get install -y --no-install-recommends ca-certificates git ffmpeg \
  && rm -rf /var/lib/apt/lists/* \
  && if [ -n "$AGENTS" ]; then npm install -g $AGENTS \
       && npm cache clean --force; fi

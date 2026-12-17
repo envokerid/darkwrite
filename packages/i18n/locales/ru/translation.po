@@ -1292,3 +1292,120 @@ msgstr "Сервер восстанавливает резервную копи�
 
 msgid "settings.workspace.restoreDialog.noReturn"
 msgstr "Сервер не вернулся. Он перезапускается сам только под Docker или другим супервизором."
+
+msgid "settings.media.title"
+msgstr "Генерация медиа"
+
+msgid "settings.media.defaults"
+msgstr "Модели по умолчанию"
+
+msgid "settings.media.defaultsDescription"
+msgstr "Агенты используют их, если не выбрали модель сами. Выберите провайдера, затем введите идентификатор модели или выберите подсказку."
+
+msgid "settings.media.defaultImageModel"
+msgstr "Модель изображений"
+
+msgid "settings.media.defaultVideoModel"
+msgstr "Модель видео"
+
+msgid "settings.media.provider"
+msgstr "Провайдер"
+
+msgid "settings.media.modelId"
+msgstr "Идентификатор модели"
+
+msgid "settings.media.setUpFirst"
+msgstr "Сначала настройте провайдера ниже."
+
+msgid "settings.media.imageQuality"
+msgstr "Качество изображений"
+
+msgid "settings.media.videoQuality"
+msgstr "Качество видео"
+
+msgid "settings.media.qualityHint"
+msgstr "Агентам сообщают это качество, и они передают его, если вы не попросите другое. auto оставляет выбор модели. Ниже — быстрее и дешевле. Качество принимают только {{providers}}."
+
+msgid "settings.media.providers"
+msgstr "Провайдеры"
+
+msgid "settings.media.providersDescription"
+msgstr "Агенты в чатах могут создавать изображения и видео через настроенных провайдеров. Ключи хранятся на сервере и больше не показываются."
+
+msgid "settings.media.configured"
+msgstr "Настроен"
+
+msgid "settings.media.notConfigured"
+msgstr "Не настроен"
+
+msgid "settings.media.setUp"
+msgstr "Настроить"
+
+msgid "settings.media.edit"
+msgstr "Изменить"
+
+msgid "settings.media.save"
+msgstr "Сохранить"
+
+msgid "settings.media.remove"
+msgstr "Удалить"
+
+msgid "settings.media.cancel"
+msgstr "Отмена"
+
+msgid "settings.media.optional"
+msgstr "(необязательно)"
+
+msgid "settings.media.secretSaved"
+msgstr "Сохранено. Введите новый, чтобы заменить."
+
+msgid "settings.media.saved"
+msgstr "Настройки медиа сохранены."
+
+msgid "settings.media.saveFailed"
+msgstr "Не удалось сохранить настройки медиа: {{message}}"
+
+msgid "settings.media.loadFailed"
+msgstr "Не удалось загрузить настройки медиа: {{message}}"
+
+msgid "settings.media.capability.images"
+msgstr "Изображения"
+
+msgid "settings.media.capability.videos"
+msgstr "Видео"
+
+msgid "settings.media.capability.referenceImages"
+msgstr "Референсные изображения"
+
+msgid "settings.media.capability.referenceVideos"
+msgstr "Референсные видео"
+
+msgid "settings.media.field.apiKey"
+msgstr "API-ключ"
+
+msgid "settings.media.field.apiToken"
+msgstr "API-токен"
+
+msgid "settings.media.field.project"
+msgstr "Проект"
+
+msgid "settings.media.field.location"
+msgstr "Регион"
+
+msgid "settings.media.field.serviceAccountJson"
+msgstr "JSON сервисного аккаунта"
+
+msgid "settings.media.field.region"
+msgstr "Регион"
+
+msgid "settings.media.field.accessKeyId"
+msgstr "ID ключа доступа"
+
+msgid "settings.media.field.secretAccessKey"
+msgstr "Секретный ключ доступа"
+
+msgid "settings.media.field.accessKey"
+msgstr "Ключ доступа"
+
+msgid "settings.media.field.secretKey"
+msgstr "Секретный ключ"

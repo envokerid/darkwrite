@@ -1291,3 +1291,120 @@ msgstr "The server is restoring the backup and restarting. Darkwrite reloads whe
 
 msgid "settings.workspace.restoreDialog.noReturn"
 msgstr "The server did not come back. It restarts only when run under Docker or another supervisor."
+
+msgid "settings.media.title"
+msgstr "Media generation"
+
+msgid "settings.media.defaults"
+msgstr "Default models"
+
+msgid "settings.media.defaultsDescription"
+msgstr "Agents use these when they don't pick a model. Pick a provider, then type its model id or choose a suggestion."
+
+msgid "settings.media.defaultImageModel"
+msgstr "Image model"
+
+msgid "settings.media.defaultVideoModel"
+msgstr "Video model"
+
+msgid "settings.media.provider"
+msgstr "Provider"
+
+msgid "settings.media.modelId"
+msgstr "Model id"
+
+msgid "settings.media.setUpFirst"
+msgstr "Set up a provider below first."
+
+msgid "settings.media.imageQuality"
+msgstr "Image quality"
+
+msgid "settings.media.videoQuality"
+msgstr "Video quality"
+
+msgid "settings.media.qualityHint"
+msgstr "Agents are told these qualities and pass them unless you ask for another. auto leaves it to the model. Lower is faster and cheaper. Only {{providers}} take a quality."
+
+msgid "settings.media.providers"
+msgstr "Providers"
+
+msgid "settings.media.providersDescription"
+msgstr "Agents in chats can make images and videos with the providers you set up. Keys are kept on the server and never shown again."
+
+msgid "settings.media.configured"
+msgstr "Set up"
+
+msgid "settings.media.notConfigured"
+msgstr "Not set up"
+
+msgid "settings.media.setUp"
+msgstr "Set up"
+
+msgid "settings.media.edit"
+msgstr "Edit"
+
+msgid "settings.media.save"
+msgstr "Save"
+
+msgid "settings.media.remove"
+msgstr "Remove"
+
+msgid "settings.media.cancel"
+msgstr "Cancel"
+
+msgid "settings.media.optional"
+msgstr "(optional)"
+
+msgid "settings.media.secretSaved"
+msgstr "Saved. Type a new one to replace it."
+
+msgid "settings.media.saved"
+msgstr "Media settings saved."
+
+msgid "settings.media.saveFailed"
+msgstr "Could not save the media settings: {{message}}"
+
+msgid "settings.media.loadFailed"
+msgstr "Could not load the media settings: {{message}}"
+
+msgid "settings.media.capability.images"
+msgstr "Images"
+
+msgid "settings.media.capability.videos"
+msgstr "Videos"
+
+msgid "settings.media.capability.referenceImages"
+msgstr "Reference images"
+
+msgid "settings.media.capability.referenceVideos"
+msgstr "Reference videos"
+
+msgid "settings.media.field.apiKey"
+msgstr "API key"
+
+msgid "settings.media.field.apiToken"
+msgstr "API token"
+
+msgid "settings.media.field.project"
+msgstr "Project"
+
+msgid "settings.media.field.location"
+msgstr "Location"
+
+msgid "settings.media.field.serviceAccountJson"
+msgstr "Service account JSON"
+
+msgid "settings.media.field.region"
+msgstr "Region"
+
+msgid "settings.media.field.accessKeyId"
+msgstr "Access key ID"
+
+msgid "settings.media.field.secretAccessKey"
+msgstr "Secret access key"
+
+msgid "settings.media.field.accessKey"
+msgstr "Access key"
+
+msgid "settings.media.field.secretKey"
+msgstr "Secret key"

@@ -37,15 +37,17 @@ The image builds the web app, so rebuild it after frontend changes:
 
 The data folder holds:
 
-| Path                | What it is                                               |
-| ------------------- | -------------------------------------------------------- |
-| `darkwrite.db`      | Notes, workspaces, chats and file links                  |
-| `notes/`            | Each note's content as JSON, readable without the server |
-| `ydocs/`            | Each note's live editing state                           |
-| `embeds/`           | Images and other files placed in notes                   |
-| `chat-agents.json`  | The chat agents the server can launch                    |
-| `chat-workspaces/`  | Default working folders for chats                        |
-| `instance.json`     | Changes when a backup is restored                        |
+| Path                   | What it is                                               |
+| ---------------------- | -------------------------------------------------------- |
+| `darkwrite.db`         | Notes, workspaces, chats and file links                  |
+| `notes/`               | Each note's content as JSON, readable without the server |
+| `ydocs/`               | Each note's live editing state                           |
+| `embeds/`              | Images and other files placed in notes                   |
+| `video-streams/`       | Streaming copies of videos, rebuilt when missing         |
+| `chat-agents.json`     | The chat agents the server can launch                    |
+| `media-providers.json` | API keys of image and video providers, default models    |
+| `chat-workspaces/`     | Default working folders for chats                        |
+| `instance.json`        | Changes when a backup is restored                        |
 
 ## HTTPS
 
@@ -98,6 +100,61 @@ Tools: `list_workspaces`, `list_notes`, `search_notes`, `read_note`,
 `create_note`, `update_note`, `append_to_note`, `move_note` and
 `archive_note`. Notes are read and written as Markdown. Edits show up live
 in open editors. Agents can move a note to Archived but cannot delete it.
+Images and videos in notes appear as `![](embed://<id>)` and
+`![video](embed://<id>)`.
+
+## Image and video generation
+
+Add provider API keys and default models in **Settings → Media
+generation**. The keys stay in `media-providers.json` (readable only by the
+server's user) and never go back to the apps. Backups leave them out.
+
+The MCP server above then also offers `list_media_models`,
+`get_model_schema`, `generate_image`, `generate_video` and
+`get_media_job`. A model is a provider and a model id as that provider
+names it, such as `replicate` with `openai/gpt-image-2.5-flare`. The
+settings list suggestions, and any model id the provider takes works.
+Results are stored as embeds, and added to a note when the agent passes
+`noteId`.
+
+Agents pass a quality with every image and video, such as `low` or
+`high` (OpenAI, Replicate and fal take one), or `auto` to leave it to the
+model. The default qualities in the settings are written into the tool
+descriptions, so agents know them before they call; the server does not
+fill them in. Agents read the descriptions when a chat starts, so a
+changed default applies to new chats.
+
+Other settings go in `providerOptions`. `get_model_schema` fetches the
+settings a Replicate or fal model takes, with their allowed values and
+defaults. Replicate needs its API token for this; other providers publish
+no schema.
+
+References come from an embed id, an `http(s)` URL, or a file in a chat's
+folder:
+
+- Images: input images to edit or follow, and a mask where the model takes
+  one.
+- Videos: a `start_frame`, a `last_frame`, and reference images or videos.
+  The AI SDK cannot combine a last frame with references.
+
+`list_media_models` says which inputs each provider takes. A request with a
+reference the provider cannot take fails before it is sent; inputs a single
+model ignores come back as warnings. A video takes minutes: the tool returns
+a job id after about 45 seconds, and `get_media_job` waits for the rest.
+
+## Video playback
+
+The server turns each video in a note into an HLS stream with up to four
+qualities (360p to 1080p, never above the source), timeline preview
+thumbnails and a poster. Players pick the quality that fits the
+connection, and the settings menu can fix one. This needs `ffmpeg` and
+`ffprobe`; the Docker image has them. Without them, videos play from the
+original file.
+
+A video streams once it is processed, which takes about as long as the
+video. Until then it plays from the original file. Streams live in
+`video-streams/`; backups leave them out, and the server rebuilds a
+missing one when the video is next opened.
 
 ## File links
 

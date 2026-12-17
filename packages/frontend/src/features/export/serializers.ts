@@ -8,6 +8,7 @@ import {
   DefaultEditorExtensions,
   DefaultMarkdownOptions,
   ImageExtension,
+  VideoExtension,
 } from "@/features/editor/extensions";
 import { Block, type EditorContent } from "@/features/editor/types";
 
@@ -16,6 +17,7 @@ const defaultExtensions = [
   CodeBlockExtension(() => 4),
   // biome-ignore lint/suspicious/noExplicitAny: This configuration is irrelevant for HTML export
   ImageExtension({} as any),
+  VideoExtension,
 ];
 
 export async function hydrateImages(content: EditorContent) {

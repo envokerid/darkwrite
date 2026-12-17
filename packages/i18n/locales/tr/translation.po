@@ -865,7 +865,6 @@ msgstr "Haftaya"
 msgid "settings.appearance.openThemeFolder"
 msgstr "Tema klasörünü aç"
 
-
 msgid "error.root.title"
 msgstr "Darkwrite çöktü."
 
@@ -892,7 +891,6 @@ msgstr "Düzenleyici çöktü."
 
 msgid "editor.error.description"
 msgstr "Bir hatadan dolayı düzenleyici çöktü. Eğer düzenleyici yeniden yükledikten sonra sorun çıkmaya devam ederse, lütfen aşağıdaki hata bilgileriyle beraber GitHub'da durumu bildirin. Rahatsızlık için özür dileriz."
-
 
 msgid "sidebar.title.chats"
 msgstr "Sohbetler"
@@ -1297,3 +1295,120 @@ msgstr "Sunucu yedeği geri yüklüyor ve yeniden başlıyor. Sunucu geri geldi�
 
 msgid "settings.workspace.restoreDialog.noReturn"
 msgstr "Sunucu geri gelmedi. Yalnızca Docker veya başka bir denetleyici altında çalışırken kendiliğinden yeniden başlar."
+
+msgid "settings.media.title"
+msgstr "Medya üretimi"
+
+msgid "settings.media.defaults"
+msgstr "Varsayılan modeller"
+
+msgid "settings.media.defaultsDescription"
+msgstr "Ajanlar bir model seçmediğinde bunları kullanır. Bir sağlayıcı seçin, ardından model kimliğini yazın ya da bir öneri seçin."
+
+msgid "settings.media.defaultImageModel"
+msgstr "Görsel modeli"
+
+msgid "settings.media.defaultVideoModel"
+msgstr "Video modeli"
+
+msgid "settings.media.provider"
+msgstr "Sağlayıcı"
+
+msgid "settings.media.modelId"
+msgstr "Model kimliği"
+
+msgid "settings.media.setUpFirst"
+msgstr "Önce aşağıda bir sağlayıcı kurun."
+
+msgid "settings.media.imageQuality"
+msgstr "Görsel kalitesi"
+
+msgid "settings.media.videoQuality"
+msgstr "Video kalitesi"
+
+msgid "settings.media.qualityHint"
+msgstr "Ajanlara bu kaliteler bildirilir ve siz başka bir şey istemedikçe bunları kullanırlar. auto seçimi modele bırakır. Düşük kalite daha hızlı ve ucuzdur. Kaliteyi yalnızca {{providers}} destekler."
+
+msgid "settings.media.providers"
+msgstr "Sağlayıcılar"
+
+msgid "settings.media.providersDescription"
+msgstr "Sohbetlerdeki ajanlar, kurduğunuz sağlayıcılarla görsel ve video oluşturabilir. Anahtarlar sunucuda saklanır ve bir daha gösterilmez."
+
+msgid "settings.media.configured"
+msgstr "Kuruldu"
+
+msgid "settings.media.notConfigured"
+msgstr "Kurulmadı"
+
+msgid "settings.media.setUp"
+msgstr "Kur"
+
+msgid "settings.media.edit"
+msgstr "Düzenle"
+
+msgid "settings.media.save"
+msgstr "Kaydet"
+
+msgid "settings.media.remove"
+msgstr "Kaldır"
+
+msgid "settings.media.cancel"
+msgstr "İptal"
+
+msgid "settings.media.optional"
+msgstr "(isteğe bağlı)"
+
+msgid "settings.media.secretSaved"
+msgstr "Kaydedildi. Değiştirmek için yenisini yazın."
+
+msgid "settings.media.saved"
+msgstr "Medya ayarları kaydedildi."
+
+msgid "settings.media.saveFailed"
+msgstr "Medya ayarları kaydedilemedi: {{message}}"
+
+msgid "settings.media.loadFailed"
+msgstr "Medya ayarları yüklenemedi: {{message}}"
+
+msgid "settings.media.capability.images"
+msgstr "Görseller"
+
+msgid "settings.media.capability.videos"
+msgstr "Videolar"
+
+msgid "settings.media.capability.referenceImages"
+msgstr "Referans görseller"
+
+msgid "settings.media.capability.referenceVideos"
+msgstr "Referans videolar"
+
+msgid "settings.media.field.apiKey"
+msgstr "API anahtarı"
+
+msgid "settings.media.field.apiToken"
+msgstr "API belirteci"
+
+msgid "settings.media.field.project"
+msgstr "Proje"
+
+msgid "settings.media.field.location"
+msgstr "Konum"
+
+msgid "settings.media.field.serviceAccountJson"
+msgstr "Hizmet hesabı JSON'u"
+
+msgid "settings.media.field.region"
+msgstr "Bölge"
+
+msgid "settings.media.field.accessKeyId"
+msgstr "Erişim anahtarı kimliği"
+
+msgid "settings.media.field.secretAccessKey"
+msgstr "Gizli erişim anahtarı"
+
+msgid "settings.media.field.accessKey"
+msgstr "Erişim anahtarı"
+
+msgid "settings.media.field.secretKey"
+msgstr "Gizli anahtar"

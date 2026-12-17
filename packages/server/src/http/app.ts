@@ -11,7 +11,7 @@ import {
   serializeResultAsync,
 } from "@darkwrite/common";
 import { serveStatic } from "@hono/node-server/serve-static";
-import { Hono, type MiddlewareHandler } from "hono";
+import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
@@ -23,8 +23,11 @@ import { embedToDto } from "@/embed/embed-mapper";
 import type { IEventHub } from "@/events/event-hub";
 import log from "@/lib/log";
 import { withRequestContext } from "@/lib/request-context";
+import type { IMediaTools } from "@/notes-mcp/media-tools";
 import { handleNotesMcpRequest } from "@/notes-mcp/notes-mcp";
 import type { INotesTools } from "@/notes-mcp/notes-tools";
+import type { IVideoStreamService } from "@/video/video-stream.service";
+import { withToken } from "@/video/video-transcode";
 import { RpcRouter } from "./rpc";
 
 const MAX_RPC_BYTES = 50 * 1024 * 1024;
@@ -53,6 +56,27 @@ function requireToken(token: string): MiddlewareHandler {
 }
 
 /** A file name that is safe inside a Content-Disposition header. */
+/** Sends a file whole, or the byte range the request asks for. Players
+ * need ranges to seek a video and to start it before it has all loaded. */
+function sendBytes(c: Context, buffer: Buffer) {
+  const size = buffer.byteLength;
+  c.header("Accept-Ranges", "bytes");
+  const match = /^bytes=(\d*)-(\d*)$/.exec(c.req.header("Range") ?? "");
+  if (!match || (!match[1] && !match[2])) return c.body(new Uint8Array(buffer));
+  // "bytes=-500" asks for the last 500 bytes
+  const start = match[1]
+    ? Number(match[1])
+    : Math.max(0, size - Number(match[2]));
+  const end =
+    match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  if (start >= size || start > end) {
+    c.header("Content-Range", `bytes */${size}`);
+    return c.body(null, 416);
+  }
+  c.header("Content-Range", `bytes ${start}-${end}/${size}`);
+  return c.body(new Uint8Array(buffer.subarray(start, end + 1)), 206);
+}
+
 const safeFileName = (name: string) =>
   name.replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "file";
 
@@ -64,6 +88,8 @@ export function createApp(deps: {
   backupService: IBackupService;
   events: IEventHub;
   notesTools: INotesTools;
+  videoStreams: IVideoStreamService;
+  mediaTools: IMediaTools;
   restoreService: IRestoreService;
   /** Called once a backup is staged; the server must restart to apply it. */
   onRestoreStaged: () => void;
@@ -79,8 +105,15 @@ export function createApp(deps: {
     "/api/*",
     cors({
       origin: "*",
-      allowHeaders: ["Authorization", "Content-Type", CLIENT_ID_HEADER],
+      allowHeaders: [
+        "Authorization",
+        "Content-Type",
+        "Range",
+        CLIENT_ID_HEADER,
+      ],
       allowMethods: ["GET", "POST", "OPTIONS"],
+      // players read these to fetch videos in parts
+      exposeHeaders: ["Content-Range", "Accept-Ranges", "Content-Length"],
     }),
   );
 
@@ -136,7 +169,21 @@ export function createApp(deps: {
       const fileName = safeFileName(name.endsWith(ext) ? name : name + ext);
       c.header("Content-Disposition", `attachment; filename="${fileName}"`);
     }
-    return c.body(new Uint8Array(buffer));
+    return sendBytes(c, buffer);
+  });
+
+  app.get(`${ServerHttpPath.VIDEO_STREAM}:id/:path{.+}`, async (c) => {
+    const path = c.req.param("path");
+    const result = await deps.videoStreams.file(c.req.param("id"), path);
+    if (result.isErr()) return c.json({ error: "Not found." }, 404);
+    const { buffer, contentType } = result.value;
+    c.header("Content-Type", contentType);
+    if (path.endsWith(".m3u8") || path.endsWith(".vtt")) {
+      c.header("Cache-Control", "private, no-cache");
+      return c.body(withToken(buffer.toString("utf8"), path, deps.token));
+    }
+    c.header("Cache-Control", "private, max-age=31536000, immutable");
+    return sendBytes(c, buffer);
   });
 
   app.get(ServerHttpPath.BACKUP, async (c) => {
@@ -174,7 +221,12 @@ export function createApp(deps: {
   );
 
   app.all(ServerHttpPath.MCP, (c) =>
-    handleNotesMcpRequest(c.req.raw, deps.notesTools, deps.version),
+    handleNotesMcpRequest(
+      c.req.raw,
+      deps.notesTools,
+      deps.mediaTools,
+      deps.version,
+    ),
   );
 
   app.get(ServerHttpPath.EVENTS, (c) => {

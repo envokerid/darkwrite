@@ -36,6 +36,10 @@ export const ServerHttpPath = {
   /** MCP server (Streamable HTTP) with tools to read and edit notes, for
    * chat agents and outside agents. */
   MCP: "/api/mcp",
+  /** `GET /api/video-streams/<embed id>/<file>` → a file of a video's
+   * streaming copy; see `VIDEO_STREAM_FILES`. Playlists come back with the
+   * token added to every address in them. */
+  VIDEO_STREAM: "/api/video-streams/",
 } as const;
 
 /** Header naming the app session that sent a call, so the server can
