@@ -27,6 +27,7 @@ import type { ThemesResponseDTO } from "./dto/response/theme.response";
 import type { EmbedResponseDTO } from "./embed";
 import type { Font } from "./font";
 import type { FileLinkMetadata } from "./link";
+import type { IMediaAPI } from "./media";
 import type {
   Note,
   NoteContentResponseDTO,
@@ -40,6 +41,7 @@ import type { LayerPlacement, RelativePlacement } from "./note-tree";
 import type { PageSize } from "./pdf";
 import type { DwError, DwResultAsync } from "./result";
 import type { DarkwriteUserSettings } from "./settings";
+import type { IVideoAPI } from "./video-stream";
 import type { WorkspaceResponseDTO, WorkspacesResponseDTO } from "./workspace";
 
 export type ApiResult<T> = ResultAsync<T, DwError>;
@@ -298,6 +300,8 @@ export type DarkwriteServerAPI = {
   embed: IServerEmbedAPI;
   chat: IChatAPI;
   fileLink: IServerFileLinkAPI;
+  media: IMediaAPI;
+  video: IVideoAPI;
 };
 
 /** What the desktop app's main process serves over IPC. Notes,

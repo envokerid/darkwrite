@@ -24,12 +24,19 @@ import { DataPaths } from "./lib/paths";
 import { SerialQueue } from "./lib/serial-queue";
 import { FileLinkAPI } from "./link/file-link.handler";
 import { FileLinkService } from "./link/file-link.service";
+import { MediaAPI } from "./media/media.handler";
+import { MediaGenerationService } from "./media/media-generation.service";
+import { MediaSettingsService } from "./media/media-settings.service";
+import { ModelSchemaService } from "./media/model-schema.service";
 import { NoteAPI } from "./note/note.handler";
 import { NoteService } from "./note/note.service";
 import { NoteQueryService } from "./note/note-query.service";
+import { MediaTools } from "./notes-mcp/media-tools";
 import { NoteMarkdown } from "./notes-mcp/note-markdown";
 import { NotesTools } from "./notes-mcp/notes-tools";
 import { DocumentService } from "./service/document.service";
+import { VideoAPI } from "./video/video.handler";
+import { VideoStreamService } from "./video/video-stream.service";
 import { WorkspaceAPI } from "./workspace/workspace.handler";
 import { WorkspaceService } from "./workspace/workspace.service";
 
@@ -86,6 +93,12 @@ async function main() {
     FileBlobStore(paths.YDOC_DIR),
   );
   const embedService = EmbedService(db, FileBlobStore(paths.EMBED_DIR));
+  const videoStreams = VideoStreamService({
+    dir: paths.VIDEO_STREAMS_DIR,
+    embeds: embedService,
+  });
+  const cleaned = await videoStreams.cleanUp();
+  if (cleaned.isErr()) fail(DwError.stringify(cleaned.error));
   const workspaceService = WorkspaceService(db, documentService);
   const noteService = NoteService(db, documentService);
 
@@ -107,6 +120,9 @@ async function main() {
   const agentProfiles = AgentProfileService(paths.CHAT_AGENTS_PATH);
   const loaded = await agentProfiles.load();
   if (loaded.isErr()) fail(DwError.stringify(loaded.error));
+  const mediaSettings = MediaSettingsService(paths.MEDIA_SETTINGS_PATH);
+  const mediaLoaded = await mediaSettings.load();
+  if (mediaLoaded.isErr()) fail(DwError.stringify(mediaLoaded.error));
   const chatStreams = ChatStreamService({
     chatService,
     agentProfiles,
@@ -136,6 +152,7 @@ async function main() {
     queue: SerialQueue(),
   });
   const workspaceApi = WorkspaceAPI(workspaceService, events);
+  const notesApi = { note: noteApi, workspace: workspaceApi };
 
   const app = createApp({
     token: config.token,
@@ -151,11 +168,27 @@ async function main() {
         agentProfiles,
         events,
       }),
+      media: MediaAPI(mediaSettings),
+      video: VideoAPI(videoStreams),
     },
-    notesTools: NotesTools(
-      { note: noteApi, workspace: workspaceApi },
-      NoteMarkdown(),
-    ),
+    videoStreams,
+    notesTools: NotesTools(notesApi, NoteMarkdown()),
+    mediaTools: MediaTools({
+      api: notesApi,
+      settings: mediaSettings,
+      schemas: ModelSchemaService({ settings: mediaSettings }),
+      generation: MediaGenerationService({
+        settings: mediaSettings,
+        embeds: embedService,
+        // agents may pass files from their chat folders as references
+        readableDirs: [paths.CHAT_WORKSPACES_DIR],
+        // start streaming copies right away, so they are ready when opened
+        onSaved: (file) => {
+          if (file.mediaType.startsWith("video/"))
+            videoStreams.status(file.embedId);
+        },
+      }),
+    }),
     embedService,
     backupService: BackupService(db, paths, collab),
     events,

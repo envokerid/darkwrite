@@ -1257,3 +1257,120 @@ msgstr "服务器正在恢复备份并重新启动。服务器恢复后 Darkwrit
 
 msgid "settings.workspace.restoreDialog.noReturn"
 msgstr "服务器没有恢复运行。只有在 Docker 或其他守护程序下运行时它才会自动重启。"
+
+msgid "settings.media.title"
+msgstr "媒体生成"
+
+msgid "settings.media.defaults"
+msgstr "默认模型"
+
+msgid "settings.media.defaultsDescription"
+msgstr "代理未指定模型时使用这些模型。先选择提供商，再输入模型 ID 或选择一个建议。"
+
+msgid "settings.media.defaultImageModel"
+msgstr "图像模型"
+
+msgid "settings.media.defaultVideoModel"
+msgstr "视频模型"
+
+msgid "settings.media.provider"
+msgstr "提供商"
+
+msgid "settings.media.modelId"
+msgstr "模型 ID"
+
+msgid "settings.media.setUpFirst"
+msgstr "请先在下方设置提供商。"
+
+msgid "settings.media.imageQuality"
+msgstr "图像质量"
+
+msgid "settings.media.videoQuality"
+msgstr "视频质量"
+
+msgid "settings.media.qualityHint"
+msgstr "代理会获知这些质量，除非你另有要求，否则会使用它们。auto 表示由模型决定。越低越快、越便宜。仅 {{providers}} 支持质量设置。"
+
+msgid "settings.media.providers"
+msgstr "提供商"
+
+msgid "settings.media.providersDescription"
+msgstr "聊天中的代理可以使用你设置的提供商生成图像和视频。密钥保存在服务器上，不会再次显示。"
+
+msgid "settings.media.configured"
+msgstr "已设置"
+
+msgid "settings.media.notConfigured"
+msgstr "未设置"
+
+msgid "settings.media.setUp"
+msgstr "设置"
+
+msgid "settings.media.edit"
+msgstr "编辑"
+
+msgid "settings.media.save"
+msgstr "保存"
+
+msgid "settings.media.remove"
+msgstr "移除"
+
+msgid "settings.media.cancel"
+msgstr "取消"
+
+msgid "settings.media.optional"
+msgstr "（可选）"
+
+msgid "settings.media.secretSaved"
+msgstr "已保存。输入新值以替换。"
+
+msgid "settings.media.saved"
+msgstr "媒体设置已保存。"
+
+msgid "settings.media.saveFailed"
+msgstr "无法保存媒体设置：{{message}}"
+
+msgid "settings.media.loadFailed"
+msgstr "无法加载媒体设置：{{message}}"
+
+msgid "settings.media.capability.images"
+msgstr "图像"
+
+msgid "settings.media.capability.videos"
+msgstr "视频"
+
+msgid "settings.media.capability.referenceImages"
+msgstr "参考图像"
+
+msgid "settings.media.capability.referenceVideos"
+msgstr "参考视频"
+
+msgid "settings.media.field.apiKey"
+msgstr "API 密钥"
+
+msgid "settings.media.field.apiToken"
+msgstr "API 令牌"
+
+msgid "settings.media.field.project"
+msgstr "项目"
+
+msgid "settings.media.field.location"
+msgstr "区域"
+
+msgid "settings.media.field.serviceAccountJson"
+msgstr "服务账号 JSON"
+
+msgid "settings.media.field.region"
+msgstr "区域"
+
+msgid "settings.media.field.accessKeyId"
+msgstr "访问密钥 ID"
+
+msgid "settings.media.field.secretAccessKey"
+msgstr "秘密访问密钥"
+
+msgid "settings.media.field.accessKey"
+msgstr "访问密钥"
+
+msgid "settings.media.field.secretKey"
+msgstr "密钥"

@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 import {
   type DarkwriteServerAPI,
   type DwResultAsync,
-  dwErrAsync,
   Note,
   Rank,
 } from "@darkwrite/common";
-import { okAsync, ResultAsync } from "neverthrow";
+import { okAsync } from "neverthrow";
+import { NoteLookup } from "./note-lookup";
 import type { INoteMarkdown } from "./note-markdown";
 
 type Api = Pick<DarkwriteServerAPI, "note" | "workspace">;
@@ -23,34 +23,7 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
  * once. Agents can archive notes but never delete them for good.
  */
 export function NotesTools(api: Api, markdown: INoteMarkdown) {
-  const workspaceIdOr = (workspaceId?: string): DwResultAsync<string> =>
-    workspaceId
-      ? okAsync(workspaceId)
-      : api.workspace
-          .getAll()
-          .andThen(({ workspaces }) =>
-            workspaces[0]
-              ? okAsync(workspaces[0].id)
-              : dwErrAsync("The server has no workspace."),
-          );
-
-  const notesIn = (workspaceId?: string) =>
-    workspaceIdOr(workspaceId).andThen((id) =>
-      api.note.getAllByWorkspaceId(id).map(({ notes }) => Object.values(notes)),
-    );
-
-  const noteById = (id: string) =>
-    api.workspace
-      .getAll()
-      .andThen(({ workspaces }) =>
-        ResultAsync.combine(
-          workspaces.map((w) => api.note.getAllByWorkspaceId(w.id)),
-        ),
-      )
-      .andThen((lists) => {
-        const note = lists.map(({ notes }) => notes[id]).find(Boolean);
-        return note ? okAsync(note) : dwErrAsync(`There is no note ${id}.`);
-      });
+  const { workspaceIdOr, notesIn, noteById } = NoteLookup(api);
 
   const markdownOf = (id: string) =>
     api.note

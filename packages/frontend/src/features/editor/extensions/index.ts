@@ -12,3 +12,4 @@ export * from "./slash-command/builtin-command-items";
 export * from "./slash-command/slash-command-extension";
 export * from "./slash-command/slash-command-renderer";
 export * from "./slash-command/slash-command-view";
+export * from "./video/video-extension";

@@ -31,6 +31,7 @@ export enum Block {
   Blockquote = "blockquote",
   CodeBlock = "codeBlock",
   Image = "dwimage",
+  Video = "dwvideo",
   HorizontalRule = "horizontalRule",
   LinkToPage = "linkToPage",
   LinkToLocalFile = "fileLink",

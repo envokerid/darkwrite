@@ -23,6 +23,9 @@ export function getCSP(serverUrl: string | null = null) {
       `img-src 'self' data: blob: http://localhost:5173 chrome-extension://*${server}`,
       "font-src 'self' data: chrome-extension://*",
       `connect-src 'self' ws://localhost:5173 http://localhost:5173 chrome-extension://*${server}`, // WebSocket for HMR
+      // videos stream from the server through MediaSource (blob:) and hls.js
+      `media-src 'self' blob:${server}`,
+      "worker-src 'self' blob:",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -35,6 +38,8 @@ export function getCSP(serverUrl: string | null = null) {
       `img-src 'self' data: blob: file:${server}`,
       "font-src 'self' data: file:",
       `connect-src 'self' file:${server}`,
+      `media-src 'self' blob: file:${server}`,
+      "worker-src 'self' blob:",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",

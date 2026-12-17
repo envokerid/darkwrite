@@ -75,6 +75,10 @@ export const readBinaryFile = (filepath: string) =>
 export const writeFileUtf8 = (filepath: string, content: string) =>
   fsResult(writeFile(filepath, content, "utf8"));
 
+/** Writes a file only its owner can read, for credentials. */
+export const writeSecretFileUtf8 = (filepath: string, content: string) =>
+  fsResult(writeFile(filepath, content, { encoding: "utf8", mode: 0o600 }));
+
 export const writeBinaryFile = (
   filepath: string,
   buffer: Buffer | Uint8Array,

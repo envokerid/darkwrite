@@ -1,5 +1,6 @@
 import { use } from "react";
 import { DarkwriteAPIClient } from "@/api/api-client";
+import { resolveServerVideoSource } from "@/components/video/video-source";
 import { useLocalStore } from "@/context/local-state";
 import { useCollabDoc } from "@/features/collab/hooks/use-collab-doc";
 import { useNoteFromURL } from "@/features/note/hooks/use-note-from-url";
@@ -67,6 +68,7 @@ export function EditorViewport({
           embedSourceResolver={async (id) =>
             DarkwriteAPIClient.server.embedUrl(id)
           }
+          videoSourceResolver={resolveServerVideoSource}
           key={noteId}
           onNavigateToNote={onNavigate ?? navigateToNote}
         />
