@@ -77,6 +77,11 @@ profile's `env` in `chat-agents.json` in the data folder. Edit that file
 to add other ACP agents; the default Claude profile runs it through `npx`,
 so change its command to `claude-agent-acp` to use the installed copy.
 
+Files pasted or attached to a message are saved in `attachments/` inside
+the chat's folder, and the agent is told their paths, so its tools can open
+and edit them. Nothing there is overwritten: a second `image.png` becomes
+`image-2.png`.
+
 Agents that support MCP over HTTP get the notes tools below on their own.
 
 ## Notes for outside agents (MCP)

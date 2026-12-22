@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import type {
   AvailableCommand,
   ContentBlock,
@@ -10,14 +11,23 @@ import type {
   ChatHistoryEntry,
   DarkwriteChatMessage,
 } from "@darkwrite/common";
+import { parseDataUrl } from "./chat-attachments";
 
 /** Renders earlier messages as plain text. A thread outlives the agent's
  * session (the app restarts, a message is edited or retried), so a fresh
- * session gets the conversation so far in its first prompt. */
-export function transcriptOf(history: ChatHistoryEntry[]) {
+ * session gets the conversation so far in its first prompt.
+ * @param attachments where the files of earlier messages are saved, by
+ * message id */
+export function transcriptOf(
+  history: ChatHistoryEntry[],
+  attachments: Map<string, string[]> = new Map(),
+) {
   const lines = history
     .map((m) => {
-      const text = m.text.trim();
+      const paths = attachments.get(m.id) ?? [];
+      const text = [m.text.trim(), ...paths.map((p) => `[Attached: ${p}]`)]
+        .filter(Boolean)
+        .join("\n");
       if (!text) return null;
       return `${m.role === "user" ? "User" : "Assistant"}: ${text}`;
     })
@@ -31,8 +41,6 @@ export function transcriptOf(history: ChatHistoryEntry[]) {
   ].join("\n\n");
 }
 
-const DATA_URL = /^data:([^;,]+)(?:;[^,]*)?;base64,(.*)$/s;
-
 const TEXT_TYPES =
   /^(text\/|application\/(json|xml|yaml|x-yaml|javascript|typescript|toml|x-sh|sql))/;
 
@@ -44,21 +52,28 @@ export interface PromptCapabilities {
 
 /** Turns the person's message into ACP prompt content. Images and files go
  * in as their own blocks when the agent takes them; text files are inlined
- * otherwise. */
+ * otherwise. A last block says where the files are saved, so the agent can
+ * open, edit or pass on the files themselves.
+ * @param paths where each file part is saved, from `saveAttachments` */
 export function promptBlocksOf(
   message: DarkwriteChatMessage,
   can: PromptCapabilities,
+  paths: (string | null)[],
 ): ContentBlock[] {
-  return message.parts.flatMap((part): ContentBlock[] => {
+  const fileParts = message.parts.filter((part) => part.type === "file");
+  const blocks = message.parts.flatMap((part): ContentBlock[] => {
     if (part.type === "text") return [{ type: "text", text: part.text }];
     if (part.type !== "file") return [];
 
-    const match = DATA_URL.exec(part.url);
+    const parsed = parseDataUrl(part.url);
     const name = part.filename ?? "attachment";
-    if (!match)
+    if (!parsed)
       return [{ type: "resource_link", uri: part.url, name, mimeType: null }];
-    const [, mimeType, data] = match;
-    const uri = `file:///${encodeURIComponent(name)}`;
+    const { mimeType, data } = parsed;
+    const path = paths[fileParts.indexOf(part)];
+    const uri = path
+      ? pathToFileURL(path).href
+      : `file:///${encodeURIComponent(name)}`;
 
     if (mimeType.startsWith("image/") && can.images)
       return [{ type: "image", mimeType, data, uri }];
@@ -70,13 +85,18 @@ export function promptBlocksOf(
     }
     if (can.files)
       return [{ type: "resource", resource: { uri, mimeType, blob: data } }];
-    return [
-      {
-        type: "text",
-        text: `[The person attached "${name}" (${mimeType}), which this agent cannot read.]`,
-      },
-    ];
+    return [];
   });
+
+  const saved = paths.filter((path) => path !== null);
+  if (saved.length === 0) return blocks;
+  const note = [
+    "<attached-files>",
+    "The person attached these files. They are saved in your folder:",
+    ...saved,
+    "</attached-files>",
+  ].join("\n");
+  return [...blocks, { type: "text", text: note }];
 }
 
 /** The well-known config option categories ACP defines. */
