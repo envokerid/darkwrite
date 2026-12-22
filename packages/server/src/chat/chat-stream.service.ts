@@ -16,6 +16,7 @@ import {
   type ChatAgentProfile,
   type ChatAnswerValue,
   type ChatConfigValue,
+  type ChatHistoryEntry,
   type ChatMessageMetadata,
   type ChatQuestionData,
   type ChatSessionState,
@@ -37,6 +38,7 @@ import { AcpChunkMapper, type IAcpChunkMapper } from "./acp/acp-chunk-mapper";
 import { contentOf, questionsOf } from "./acp/elicitation-form";
 import type { IAgentProfileService } from "./agent-profile.service";
 import type { IChatService } from "./chat.service";
+import { saveAttachments } from "./chat-attachments";
 import {
   commandsOf,
   configChangesOf,
@@ -491,6 +493,35 @@ export function ChatStreamService(deps: {
 
   // --- Turns ---------------------------------------------------------------
 
+  /** Saves the files of earlier messages in the agent's folder and returns
+   * their paths by message id. The transcript a fresh session starts from
+   * names them, since it has no room for the files. */
+  const historyAttachments = (
+    session: Session,
+    history: ChatHistoryEntry[],
+  ): DwResultAsync<Map<string, string[]>> => {
+    if (session.seen.length > 0 || history.length === 0)
+      return okAsync(new Map());
+    const ids = new Set(history.map((m) => m.id));
+    return deps.chatService.getMessages(session.threadId).andThen((messages) =>
+      messages
+        .filter((m) => m.role === "user" && ids.has(m.id))
+        .reduce<DwResultAsync<Map<string, string[]>>>(
+          // one at a time, so files with the same name keep their order
+          (result, message) =>
+            result.andThen((saved) =>
+              saveAttachments(session.cwd, message).map((paths) =>
+                saved.set(
+                  message.id,
+                  paths.filter((path) => path !== null),
+                ),
+              ),
+            ),
+          okAsync(new Map()),
+        ),
+    );
+  };
+
   /** @param send delivers the turn's events to the app that started it */
   const start = (
     send: (event: ChatStreamEvent) => void,
@@ -511,7 +542,16 @@ export function ChatStreamService(deps: {
           : okAsync(session),
       )
       .andThrough((session) => applyConfig(session, request.config))
-      .map((session) => {
+      .andThen((session) =>
+        historyAttachments(session, history).andThen((earlier) =>
+          saveAttachments(session.cwd, message).map((paths) => ({
+            session,
+            earlier,
+            paths,
+          })),
+        ),
+      )
+      .map(({ session, earlier, paths }) => {
         const preamble: ContentBlock[] = [];
         if (session.seen.length === 0) {
           if (session.systemPrompt && !session.systemPromptApplied)
@@ -519,7 +559,7 @@ export function ChatStreamService(deps: {
               type: "text",
               text: `<instructions>\n${session.systemPrompt}\n</instructions>`,
             });
-          const transcript = transcriptOf(history);
+          const transcript = transcriptOf(history, earlier);
           if (transcript) preamble.push({ type: "text", text: transcript });
         }
 
@@ -556,10 +596,14 @@ export function ChatStreamService(deps: {
           send({ streamId, type: "end" });
         };
 
-        const blocks = promptBlocksOf(message, {
-          images: session.state.acceptsImages,
-          files: session.state.acceptsFiles,
-        });
+        const blocks = promptBlocksOf(
+          message,
+          {
+            images: session.state.acceptsImages,
+            files: session.state.acceptsFiles,
+          },
+          paths,
+        );
         session.connection
           .prompt(session.sessionId, [...preamble, ...blocks])
           .match(
